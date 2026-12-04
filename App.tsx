@@ -8,6 +8,7 @@ import { loadTrips, saveTrips } from './src/storage';
 import TripListScreen from './src/screens/TripListScreen';
 import TripDetailScreen from './src/screens/TripDetailScreen';
 import TripForm from './src/components/TripForm';
+import ConfirmHost from './src/components/ConfirmHost';
 
 export default function App() {
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -85,6 +86,7 @@ export default function App() {
           setOpenId(t.id);
         }}
       />
+      <ConfirmHost />
     </SafeAreaProvider>
   );
 }

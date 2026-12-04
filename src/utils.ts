@@ -107,11 +107,19 @@ export const DEFAULT_PACKING = [
   'Naqd pul va karta',
 ];
 
+type ConfirmHandler = (title: string, message: string, onOk: () => void) => void;
+let webConfirm: ConfirmHandler | null = null;
+/** Web'da tasdiqlash oynasini ko'rsatuvchi komponentni ro'yxatdan o'tkazish */
+export const setConfirmHandler = (h: ConfirmHandler | null) => {
+  webConfirm = h;
+};
+
 /** Web va mobil uchun tasdiqlash oynasi */
 export function confirm(title: string, message: string, onOk: () => void) {
   if (Platform.OS === 'web') {
-    // eslint-disable-next-line no-alert
-    if (typeof window !== 'undefined' && window.confirm(`${title}\n\n${message}`)) onOk();
+    // Brauzerning window.confirm'i ba'zi joylarda (masalan, iframe ichida) bloklanadi,
+    // shuning uchun ilovaning o'z oynasi ishlatiladi.
+    webConfirm?.(title, message, onOk);
     return;
   }
   Alert.alert(title, message, [
