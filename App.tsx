@@ -46,7 +46,10 @@ export default function App() {
     return () => sub.remove();
   }, [openId]);
 
-  const upsert = (t: Trip) => setTrips((prev) => (prev.some((x) => x.id === t.id) ? prev.map((x) => (x.id === t.id ? t : x)) : [...prev, t]));
+  const upsert = (trip: Trip) => {
+    const t = { ...trip, updatedAt: Date.now() };
+    setTrips((prev) => (prev.some((x) => x.id === t.id) ? prev.map((x) => (x.id === t.id ? t : x)) : [...prev, t]));
+  };
 
   const openTrip = trips.find((t) => t.id === openId) ?? null;
 

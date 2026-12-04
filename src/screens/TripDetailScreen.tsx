@@ -5,7 +5,6 @@ import { colors } from '../theme';
 import {
   CATEGORIES,
   categoryInfo,
-  confirm,
   formatDate,
   formatMoney,
   formatRange,
@@ -14,9 +13,14 @@ import {
   tripStatus,
   uid,
 } from '../utils';
+import { confirm } from '../confirm';
 import { Button, Card, Empty, Fab, ProgressBar } from '../components/ui';
 import ActivityForm from '../components/ActivityForm';
 import ExpenseForm from '../components/ExpenseForm';
+import SuggestionCard from '../components/SuggestionCard';
+import TripPlanSheet from '../components/TripPlanSheet';
+import { applyPlan, firstPlannableDay, matchCity } from '../planner';
+import { CITIES } from '../destinations/data';
 
 type Tab = 'plan' | 'budget' | 'packing';
 
@@ -38,6 +42,10 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
   const [activityForm, setActivityForm] = useState<{ open: boolean; item: Activity | null }>({ open: false, item: null });
   const [expenseForm, setExpenseForm] = useState<{ open: boolean; item: Expense | null }>({ open: false, item: null });
   const [newItem, setNewItem] = useState('');
+  const [planSheet, setPlanSheet] = useState(false);
+  const city = useMemo(() => matchCity(trip.destination), [trip.destination]);
+  const firstDay = firstPlannableDay(trip);
+  const showSuggestions = !!city && !!firstDay && day >= firstDay;
 
   const status = tripStatus(trip.startDate, trip.endDate);
 
@@ -136,7 +144,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 
       {tab === 'plan' && (
         <View style={{ flex: 1 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={st.days}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={st.days}>
             {days.map((d, i) => {
               const active = d === day;
               const count = trip.activities.filter((a) => a.date === d).length;
@@ -150,8 +158,31 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
             })}
           </ScrollView>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
+            {city && firstDay && (
+              <Pressable onPress={() => setPlanSheet(true)} style={({ pressed }) => [st.planAll, pressed && { opacity: 0.85 }]}>
+                <Text style={{ fontSize: 24 }}>🗓️</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.planAllTitle}>Butun sayohatga reja tuzish</Text>
+                  <Text style={st.planAllSub}>
+                    {city.flag} {city.name} · har kunga yaqin joylar va ovqatlanish
+                  </Text>
+                </View>
+                <Text style={st.planAllChev}>›</Text>
+              </Pressable>
+            )}
+            {!city && trip.activities.length === 0 && (
+              <View style={st.noCity}>
+                <Text style={st.noCityText}>
+                  🌍 “{trip.destination}” hali Zento bazasida yo'q — rejani “+” orqali o'zingiz tuzasiz. Tayyor reja
+                  taklif qilinadigan shaharlar: {CITIES.map((c) => c.name).join(', ')}.
+                </Text>
+              </View>
+            )}
             <Text style={st.section}>{formatDate(day, true)}</Text>
-            {dayActivities.length === 0 ? (
+            {showSuggestions && city && (
+              <SuggestionCard trip={trip} city={city} date={day} onApply={(items) => onChange(applyPlan(trip, day, items))} />
+            )}
+            {dayActivities.length === 0 && showSuggestions ? null : dayActivities.length === 0 ? (
               <Empty icon="🗺️" title="Bu kun uchun reja yo'q" hint="“+” tugmasi orqali joy, tadbir yoki ish qo'shing." />
             ) : (
               <View style={{ gap: 10 }}>
@@ -318,6 +349,18 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
         onClose={() => setActivityForm({ open: false, item: null })}
         onSave={saveActivity}
       />
+      {city && (
+        <TripPlanSheet
+          visible={planSheet}
+          trip={trip}
+          city={city}
+          onClose={() => setPlanSheet(false)}
+          onApply={(plans) => {
+            onChange(plans.reduce((t, p) => applyPlan(t, p.date, p.items), trip));
+            setPlanSheet(false);
+          }}
+        />
+      )}
       <ExpenseForm
         visible={expenseForm.open}
         currency={trip.currency}
@@ -348,11 +391,25 @@ const st = StyleSheet.create({
   dayNum: { fontWeight: '700', color: colors.text, fontSize: 14 },
   dayDate: { fontSize: 12, color: colors.muted, marginTop: 2 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, marginTop: 4 },
+  planAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.primary,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 14,
+  },
+  planAllTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  planAllSub: { color: '#CDE8E7', fontSize: 13, marginTop: 2 },
+  planAllChev: { color: '#fff', fontSize: 26, fontWeight: '700' },
+  noCity: { backgroundColor: colors.card, borderRadius: 14, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border },
+  noCityText: { fontSize: 13, color: colors.muted, lineHeight: 19 },
   section: { fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 10, marginTop: 4 },
   check: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.primary },
   checkMark: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  time: { backgroundColor: colors.primaryLight, color: colors.primaryDark, fontWeight: '700', fontSize: 13, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
+  time: { backgroundColor: colors.primaryLight, color: colors.primaryDark, fontWeight: '700', fontSize: 13, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', flexShrink: 0 },
   actTitle: { fontSize: 16, fontWeight: '600', color: colors.text, flexShrink: 1 },
   doneText: { textDecorationLine: 'line-through', color: colors.muted },
   meta: { fontSize: 13, color: colors.muted, marginTop: 4 },

@@ -1,0 +1,45 @@
+/** Joy turlari */
+export type PlaceKind = 'tarix' | 'din' | 'muzey' | 'bozor' | 'tabiat' | 'tajriba' | 'manzara' | 'sayr' | 'ovqat';
+
+/** Kunning qaysi qismida borish yaxshiroq */
+export type DayPart = 'ertalab' | 'kunduz' | 'kechqurun' | 'istalgan';
+
+/** Byudjet uslubi: 1 — tejamkor, 2 — o'rtacha, 3 — hashamatli */
+export type BudgetStyle = 1 | 2 | 3;
+
+export type MealType = 'tushlik' | 'kechki' | 'shirinlik';
+
+export type Place = {
+  id: string;
+  name: string;
+  kind: PlaceKind;
+  /** Hudud: bir kunda yaqin joylarni guruhlash uchun. "*" — istalgan hududda topiladi */
+  area: string;
+  /** Taxminiy davomiyligi (soat) */
+  hours: number;
+  /** Taxminiy narx, AQSh dollarida, 1 kishi uchun (0 — bepul) */
+  cost: number;
+  time: DayPart;
+  /** 1 — albatta ko'rish kerak, 2 — tavsiya, 3 — vaqt bo'lsa */
+  priority: 1 | 2 | 3;
+  tip: string;
+  /** Yopiq kunlar: 0 — yakshanba ... 6 — shanba */
+  closed?: number[];
+  icon?: string;
+  /** Faqat ovqatlanish joylari uchun */
+  tier?: BudgetStyle;
+  meal?: MealType;
+};
+
+export type City = {
+  id: string;
+  name: string;
+  country: string;
+  flag: string;
+  /** Foydalanuvchi yozishi mumkin bo'lgan nomlar (kichik harfda, apostrofsiz) */
+  aliases: string[];
+  /** Hududlar — yaqinlik tartibida (qo'shnilar yonma-yon) */
+  areas: string[];
+  intro: string;
+  places: Place[];
+};

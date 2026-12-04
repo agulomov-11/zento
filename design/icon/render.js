@@ -16,13 +16,13 @@ const jobs = [
   ['zento-icon-android-bg.svg', 'assets/android-icon-background.png', 1024, false],
   ['zento-icon-android-mono.svg', 'assets/android-icon-monochrome.png', 1024, true],
   ['zento-splash.svg', 'assets/splash-icon.png', 1024, true],
-  ['zento-icon.svg', 'swift-ios/Zento/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png', 1024, false],
+  ['zento-icon.svg', 'archive/swift-ios/Zento/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png', 1024, false],
   ['zento-icon.svg', 'store/appstore-icon-1024.png', 1024, false],
   ['zento-icon.svg', 'store/playstore-icon-512.png', 512, false],
 ];
 const densities = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
 for (const [d, px] of Object.entries(densities)) {
-  const dir = `kotlin-android/app/src/main/res/mipmap-${d}`;
+  const dir = `archive/kotlin-android/app/src/main/res/mipmap-${d}`;
   jobs.push(['zento-icon-android-fg.svg', `${dir}/ic_launcher_foreground.png`, px, true]);
   jobs.push(['zento-icon-android-bg.svg', `${dir}/ic_launcher_background.png`, px, false]);
   jobs.push(['zento-icon-android-mono.svg', `${dir}/ic_launcher_monochrome.png`, px, true]);

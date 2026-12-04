@@ -1,4 +1,3 @@
-import { Alert, Platform } from 'react-native';
 import { ExpenseCategory } from './types';
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -106,24 +105,3 @@ export const DEFAULT_PACKING = [
   'Dori-darmonlar',
   'Naqd pul va karta',
 ];
-
-type ConfirmHandler = (title: string, message: string, onOk: () => void) => void;
-let webConfirm: ConfirmHandler | null = null;
-/** Web'da tasdiqlash oynasini ko'rsatuvchi komponentni ro'yxatdan o'tkazish */
-export const setConfirmHandler = (h: ConfirmHandler | null) => {
-  webConfirm = h;
-};
-
-/** Web va mobil uchun tasdiqlash oynasi */
-export function confirm(title: string, message: string, onOk: () => void) {
-  if (Platform.OS === 'web') {
-    // Brauzerning window.confirm'i ba'zi joylarda (masalan, iframe ichida) bloklanadi,
-    // shuning uchun ilovaning o'z oynasi ishlatiladi.
-    webConfirm?.(title, message, onOk);
-    return;
-  }
-  Alert.alert(title, message, [
-    { text: 'Bekor qilish', style: 'cancel' },
-    { text: "O'chirish", style: 'destructive', onPress: onOk },
-  ]);
-}

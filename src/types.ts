@@ -6,6 +6,11 @@ export type Activity = {
   place: string;
   note: string;
   done: boolean;
+  /** Zento bazasidagi joy (taklifdan qo'shilgan bo'lsa) */
+  placeId?: string;
+  kind?: string;
+  /** Taxminiy narx, USD, 1 kishi uchun */
+  cost?: number;
 };
 
 export type ExpenseCategory = 'transport' | 'turar' | 'ovqat' | 'kongilochar' | 'xarid' | 'boshqa';
@@ -36,4 +41,8 @@ export type Trip = {
   expenses: Expense[];
   packing: PackingItem[];
   createdAt: number;
+  /** Byudjet uslubi: 1 — tejamkor, 2 — o'rtacha, 3 — hashamatli */
+  style?: 1 | 2 | 3;
+  /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
+  updatedAt?: number;
 };

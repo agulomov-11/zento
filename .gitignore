@@ -41,10 +41,10 @@ yarn-error.*
 /android
 
 # Kotlin / Gradle
-kotlin-android/.gradle/
-kotlin-android/build/
-kotlin-android/app/build/
-kotlin-android/local.properties
+archive/kotlin-android/.gradle/
+archive/kotlin-android/build/
+archive/kotlin-android/app/build/
+archive/kotlin-android/local.properties
 # Xcode
-swift-ios/*.xcodeproj/xcuserdata/
-swift-ios/DerivedData/
+archive/swift-ios/*.xcodeproj/xcuserdata/
+archive/swift-ios/DerivedData/

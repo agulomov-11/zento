@@ -1,19 +1,21 @@
 # Zento — Travel Planner 🧳
 
-**Zento** — sayohatlarni rejalashtirish uchun mobil ilova. Bitta ilovaning uchta versiyasi bor:
+**Zento** — sayohatlarni rejalashtirish uchun ilova. Bitta kod (TypeScript, Expo / React Native) Android, iPhone va brauzerda (web) ishlaydi.
 
-| Papka | Til | Platforma | Qanday ochiladi |
-|---|---|---|---|
-| `/` (ildiz) | TypeScript (Expo / React Native) | Android + iOS + Web | VS Code, `npx expo start` |
-| `kotlin-android/` | Kotlin (Jetpack Compose) | Android | Android Studio |
-| `swift-ios/` | Swift (SwiftUI) | iPhone | Xcode (faqat Mac) |
+> Avvalgi Kotlin (Android) va Swift (iOS) versiyalari `archive/` papkasida saqlangan va endi yangilanmaydi — qarang: [archive/README.md](archive/README.md).
 
 ## Imkoniyatlar
+- **✨ Aqlli kunlik reja**: foydalanuvchi faqat shahar nomini yozadi — Zento har kunga ishlarni taklif qiladi:
+  - joylar har kuni bitta hududda jamlanadi (bugun Eski shahar, ertaga Bosfor bo'yi…), yopiq kunlar hisobga olinadi;
+  - tushlik va kechki ovqat yaqin joydan, **byudjet uslubiga** qarab (🎒 Tejamkor / 🧳 O'rtacha / 💎 Hashamatli);
+  - **moslashuv**: oldingi kuni nechta ishga ulgurgan bo'lsangiz, shuncha ish taklif qilinadi (hammasiga ulgursangiz — ko'proq), ulgurmaganlari keyingi kunga o'tadi;
+  - har bir taklifni belgilash yoki 🔄 bilan boshqasiga almashtirish, yoki **butun sayohatga** bir bosishda reja tuzish.
+  - Bazadagi shaharlar: Istanbul, Antalya, Dubay, Samarqand, Buxoro, Xiva, Parij, Rim, London, Xelsinki.
 - **Sayohatlar ro'yxati**: manzil, sanalar, holat (kutilmoqda / davom etmoqda / yakunlangan)
 - **Kunlik reja**: har bir kun uchun vaqt, joy va izoh bilan tadbirlar, bajarilganini belgilash
 - **Byudjet**: xarajatlar toifalar bo'yicha, qolgan summa, kunlik o'rtacha limit
 - **Jomadon ro'yxati**: standart buyumlar + o'zingiz qo'shganlar, tayyorgarlik foizi
-- Barcha ma'lumotlar qurilmada saqlanadi (AsyncStorage), internet kerak emas
+- Ma'lumotlar qurilmada saqlanadi (AsyncStorage). Keyingi bosqich: email bilan ro'yxatdan o'tish va telefon ↔ sayt sinxronlash (Supabase)
 
 ## Ishga tushirish
 ```bash
@@ -28,6 +30,9 @@ Brauzerda ko'rish uchun: `npx expo start --web`.
 App.tsx                    – asosiy holat va navigatsiya
 src/screens/               – TripListScreen, TripDetailScreen
 src/components/            – formalar (TripForm, ActivityForm, ExpenseForm) va UI elementlari
+src/components/SuggestionCard.tsx, TripPlanSheet.tsx – Zento takliflari (kunlik / butun sayohat)
+src/planner.ts             – reja tuzuvchi: hudud, byudjet, moslashuv, ovqatlanish
+src/destinations/          – shaharlar bazasi (joylar, ish vaqtlari, narxlar, maslahatlar)
 src/utils.ts               – sana, pul formatlash, yordamchi funksiyalar
 src/storage.ts             – ma'lumotlarni saqlash
 ```
@@ -44,23 +49,5 @@ src/storage.ts             – ma'lumotlarni saqlash
 - Android APK: `npm i -g eas-cli`, `eas login`, `eas build -p android --profile preview` → APK havolasi.
 - iPhone: Apple Developer Program a'zoligi kerak (yiliga $99). So'ng `eas build -p ios` va `eas submit -p ios` → TestFlight orqali o'rnatasiz.
 
-## Kotlin (Android) versiyasi
-1. Android Studio'ni o'rnating.
-2. **File → Open** → `kotlin-android` papkasini tanlang.
-3. Gradle sinxronlanishini kuting, so'ng ▶️ **Run** (emulyator yoki USB orqali ulangan telefon).
-
-Terminaldan: `cd kotlin-android && ./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
-
-## Swift (iOS) versiyasi
-Mac va Xcode 15+ kerak.
-1. `brew install xcodegen`
-2. `cd swift-ios && xcodegen` → `Zento.xcodeproj` yaratiladi
-3. Xcode'da oching va ▶️ Run (iPhone simulyatori yoki telefon).
-
-XcodeGen'siz: Xcode → New Project → iOS App (nomi `Zento`, SwiftUI) → `swift-ios/Zento` ichidagi `.swift` fayllarni loyihaga sudrab tashlang.
-
 ## GitHub Actions
-Har bir `push` da avtomatik tekshiruv ishlaydi (**Actions** bo'limi):
-- **Expo** — TypeScript tekshiruvi va web build
-- **Android (Kotlin)** — APK yig'iladi, uni *Artifacts* bo'limidan yuklab olib telefonga o'rnatish mumkin
-- **iOS (Swift)** — macOS serverda Swift kodi kompilyatsiya qilinadi (Mac'siz tekshirish)
+Har bir `push` da avtomatik tekshiruv ishlaydi (**Actions** bo'limi): TypeScript tekshiruvi va web build.

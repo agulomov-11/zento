@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
-import { setConfirmHandler } from '../utils';
+import { setConfirmHandler } from '../confirm';
 
 type Pending = { title: string; message: string; onOk: () => void };
 
