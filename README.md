@@ -1,4 +1,4 @@
-# Zento 🧳
+# Zento — Travel Planner 🧳
 
 **Zento** — sayohatlarni rejalashtirish uchun mobil ilova. Bitta ilovaning uchta versiyasi bor:
 

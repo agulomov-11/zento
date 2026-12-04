@@ -68,6 +68,7 @@ fun TripListScreen(trips: List<Trip>, onOpen: (String) -> Unit, onAdd: () -> Uni
                     .statusBarsPadding()
                     .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 22.dp),
             ) {
+                Text("ZENTO · TRAVEL PLANNER", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp, modifier = Modifier.padding(bottom = 6.dp))
                 Text("Salom, sayohatchi! 👋", color = OnPrimarySoft, fontSize = 15.sp)
                 Text("Mening sayohatlarim", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }

@@ -27,6 +27,7 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
   return (
     <View style={{ flex: 1 }}>
       <View style={st.header}>
+        <Text style={st.brand}>ZENTO · TRAVEL PLANNER</Text>
         <Text style={st.hello}>Salom, sayohatchi! 👋</Text>
         <Text style={st.title}>Mening sayohatlarim</Text>
       </View>
@@ -72,6 +73,7 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
 
 const st = StyleSheet.create({
   header: { backgroundColor: colors.primary, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 22, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  brand: { color: colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 1.5, marginBottom: 6 },
   hello: { color: '#CDE8E7', fontSize: 15 },
   title: { color: '#fff', fontSize: 26, fontWeight: '800', marginTop: 4 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },

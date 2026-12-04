@@ -59,6 +59,7 @@ struct TripListView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
+            Text("ZENTO · TRAVEL PLANNER").font(.caption.weight(.heavy)).tracking(1.5).foregroundStyle(Theme.accent).padding(.bottom, 4)
             Text("Salom, sayohatchi! 👋").foregroundStyle(Theme.onPrimarySoft)
             Text("Mening sayohatlarim").font(.system(size: 26, weight: .heavy)).foregroundStyle(.white)
         }
