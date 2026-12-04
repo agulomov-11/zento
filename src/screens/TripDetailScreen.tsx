@@ -14,7 +14,7 @@ import {
   uid,
 } from '../utils';
 import { confirm } from '../confirm';
-import { Button, Card, Empty, Fab, Icon, IconButton, IconName, Pill, ProgressBar } from '../components/ui';
+import { Button, Card, Empty, Fab, Icon, IconButton, Pill, ProgressBar } from '../components/ui';
 import CityImage from '../components/CityImage';
 import { LinearGradient } from 'expo-linear-gradient';
 import ActivityForm from '../components/ActivityForm';
@@ -22,10 +22,11 @@ import ExpenseForm from '../components/ExpenseForm';
 import SuggestionCard from '../components/SuggestionCard';
 import { kindStyle } from '../kinds';
 import TripPlanSheet from '../components/TripPlanSheet';
+import RouteView from '../components/RouteView';
 import { applyPlan, firstPlannableDay, matchCity, placeById } from '../planner';
 import { CITIES } from '../destinations/data';
 
-type Tab = 'plan' | 'budget' | 'packing';
+type Tab = 'plan' | 'route' | 'budget' | 'packing';
 
 type Props = {
   trip: Trip;
@@ -141,20 +142,21 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
       <View style={st.tabs}>
         {(
           [
-            ['plan', 'map', 'Reja'],
-            ['budget', 'credit-card', 'Byudjet'],
-            ['packing', 'package', 'Jomadon'],
-          ] as [Tab, IconName, string][]
-        ).map(([k, icon, label]) => (
+            ['plan', 'Reja'],
+            ['route', "Yo'nalish"],
+            ['budget', 'Byudjet'],
+            ['packing', 'Jomadon'],
+          ] as [Tab, string][]
+        ).map(([k, label]) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && st.tabActive]}>
-            <Icon name={icon} size={16} color={tab === k ? '#fff' : colors.muted} />
-            <Text style={[st.tabText, tab === k && st.tabTextActive]}>{label}</Text>
+            <Text style={[st.tabText, tab === k && st.tabTextActive]} numberOfLines={1}>
+              {label}
+            </Text>
           </Pressable>
         ))}
       </View>
 
-      {tab === 'plan' && (
-        <View style={{ flex: 1 }}>
+      {(tab === 'plan' || tab === 'route') && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={st.days}>
             {days.map((d, i) => {
               const active = d === day;
@@ -168,6 +170,17 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
               );
             })}
           </ScrollView>
+      )}
+
+      {tab === 'route' && (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
+          <Text style={st.section}>{formatDate(day, true)}</Text>
+          <RouteView city={city} activities={dayActivities} onGoPlan={() => setTab('plan')} />
+        </ScrollView>
+      )}
+
+      {tab === 'plan' && (
+        <View style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
             {city && firstDay && (
               <Pressable onPress={() => setPlanSheet(true)} style={({ pressed }) => [st.planAll, pressed && { opacity: 0.85 }]}>
@@ -407,14 +420,14 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 
 const st = StyleSheet.create({
   kind: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  hero: { height: 250, marginHorizontal: 12, marginTop: 8, borderRadius: 28, padding: 14, justifyContent: 'space-between' },
+  hero: { height: 210, marginHorizontal: 12, marginTop: 8, borderRadius: 28, padding: 14, justifyContent: 'space-between' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroText: { gap: 6 },
   heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
   title: { color: '#fff', fontSize: 26, fontWeight: '800' },
   sub: { color: '#E6E6FF', fontSize: 13, marginRight: 8 },
   tabs: { flexDirection: 'row', backgroundColor: colors.card, margin: 12, marginBottom: 0, padding: 5, borderRadius: 999, gap: 4 },
-  tab: { flex: 1, flexDirection: 'row', gap: 6, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
+  tab: { flex: 1, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
   tabActive: { backgroundColor: colors.primary },
   tabText: { fontSize: 14, color: colors.muted, fontWeight: '700' },
   tabTextActive: { color: '#fff' },
