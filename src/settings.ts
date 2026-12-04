@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { todayISO } from './utils';
+import { CurrencyCode, DEFAULT_CURRENCY } from './currency';
 
 export type Tier = 'free' | 'plus' | 'pro';
 
@@ -13,6 +14,8 @@ export type Settings = {
   /** AI so'rovlari: qaysi kun va nechta ishlatildi */
   aiDate: string;
   aiUsed: number;
+  /** Narxlar ko'rsatiladigan valyuta (yangi sayohat uchun ham standart) */
+  currency: CurrencyCode;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -22,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   aiDate: '',
   aiUsed: 0,
+  currency: DEFAULT_CURRENCY,
 };
 
 const KEY = 'zento.settings.v1';

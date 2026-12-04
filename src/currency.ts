@@ -1,0 +1,58 @@
+import { createContext, useContext } from 'react';
+
+/** Ilovada tanlash mumkin bo'lgan valyutalar */
+export type CurrencyCode = "so'm" | 'USD' | 'RUB';
+
+export type CurrencyInfo = {
+  code: CurrencyCode;
+  label: string;
+  /** 1 AQSh dollari necha birlik (taxminiy kurs) */
+  perUsd: number;
+  /** Narxni yaxlitlash qadami */
+  step: number;
+};
+
+/**
+ * Taxminiy kurslar. Narxlar bazada dollarda saqlanadi va shu kurs bilan ko'rsatiladi.
+ * Backend ulanganda kunlik kurs bilan almashtiriladi.
+ */
+export const CURRENCIES: CurrencyInfo[] = [
+  { code: "so'm", label: "So'm", perUsd: 12700, step: 1000 },
+  { code: 'USD', label: 'USD $', perUsd: 1, step: 1 },
+  { code: 'RUB', label: 'RUB ₽', perUsd: 82, step: 10 },
+];
+
+export const DEFAULT_CURRENCY: CurrencyCode = "so'm";
+
+/** Eski sayohatlardagi erkin yozilgan valyutani tanilgan kodga aylantiradi */
+export function normCurrency(c: string | undefined | null): CurrencyCode {
+  const s = (c ?? '').trim().toLowerCase().replace(/[‘’`ʻʼ]/g, "'");
+  if (['usd', '$', 'dollar', 'доллар'].includes(s)) return 'USD';
+  if (['rub', 'rubl', '₽', 'руб', 'рубль', 'rur'].includes(s)) return 'RUB';
+  return "so'm";
+}
+
+export const currencyInfo = (c: string) => CURRENCIES.find((x) => x.code === normCurrency(c)) ?? CURRENCIES[0];
+
+const group = (n: number) => String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/** Dollardagi narxni tanlangan valyutada: "~$12", "~152 000 so'm", "~990 ₽"; 0 — "Bepul" */
+export function formatPrice(usd: number, c: string): string {
+  if (usd === 0) return 'Bepul';
+  const info = currencyInfo(c);
+  if (info.code === 'USD') return `~$${Math.max(1, Math.round(usd))}`;
+  const v = Math.max(info.step, Math.round((usd * info.perUsd) / info.step) * info.step);
+  return info.code === 'RUB' ? `~${group(v)} ₽` : `~${group(v)} so'm`;
+}
+
+/** Tanlangan valyutadagi summani dollarga (byudjetni solishtirish uchun) */
+export const toUsd = (amount: number, c: string) => amount / currencyInfo(c).perUsd;
+
+/** Joriy ko'rinishdagi valyuta: ilova sozlamasi yoki ochiq sayohatniki */
+export const CurrencyContext = createContext<CurrencyCode>(DEFAULT_CURRENCY);
+
+/** Komponentlar uchun: dollardagi narxni joriy valyutada formatlaydi */
+export function usePrice(): (usd: number) => string {
+  const c = useContext(CurrencyContext);
+  return (usd: number) => formatPrice(usd, c);
+}

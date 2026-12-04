@@ -53,7 +53,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
     setBusy(true);
     onSpend();
     try {
-      const reply = await askZento(question, { trips, trip });
+      const reply = await askZento(question, { trips, trip, currency: settings.currency });
       setMessages((m) => [...m, newMessage('assistant', reply.text, reply.actions)]);
       setChips(reply.chips ?? []);
     } catch {

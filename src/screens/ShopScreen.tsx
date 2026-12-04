@@ -6,7 +6,8 @@ import { formatRange, todayISO, toISO } from '../utils';
 import { Icon, IconName, Sheet } from '../components/ui';
 import CityImage from '../components/CityImage';
 import { CITIES } from '../destinations/data';
-import { formatUsd, matchCity } from '../planner';
+import { matchCity } from '../planner';
+import { usePrice } from '../currency';
 import { kindStyle, KindStyle } from '../kinds';
 import { DEPARTURES, departureName, flightLinks, hotelLinks, LinkItem, trainLinks, TripQuery } from '../links';
 
@@ -20,6 +21,7 @@ type Target = { key: string; label: string; query: TripQuery; trip?: Trip };
 
 /** Bron va chiptalar: Zento sotmaydi — eng yaxshi saytlarga yo'naltiradi */
 export default function ShopScreen({ trips, departure, onDeparture }: Props) {
+  const formatUsd = usePrice();
   const targets: Target[] = useMemo(() => {
     const today = todayISO();
     const own = trips

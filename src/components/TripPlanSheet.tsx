@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
-import { areaLabel, DayPlan, formatUsd, MEAL_LABEL, STYLE_INFO, suggestTrip } from '../planner';
+import { usePrice } from '../currency';
+import { areaLabel, DayPlan, MEAL_LABEL, STYLE_INFO, suggestTrip } from '../planner';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
@@ -18,6 +19,7 @@ type Props = {
 
 /** Butun sayohat uchun kunma-kun reja taklifi: "bugun shu, ertaga shu" */
 export default function TripPlanSheet({ visible, trip, city, onClose, onApply }: Props) {
+  const formatUsd = usePrice();
   const plans = useMemo(() => (visible ? suggestTrip(trip, city) : []), [visible, trip, city]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const days = tripDays(trip.startDate, trip.endDate);

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City, MealType, Place } from '../destinations/types';
-import { areaLabel, DayPlan, formatUsd, nearbyMeals, PlanItem, scheduleDay, suggestDayInTrip } from '../planner';
+import { usePrice } from '../currency';
+import { areaLabel, DayPlan, nearbyMeals, PlanItem, scheduleDay, suggestDayInTrip } from '../planner';
 import { colors, shadow } from '../theme';
 import { Trip } from '../types';
 import { kindStyle } from '../kinds';
@@ -25,6 +26,7 @@ const MAX_MEALS = 4;
  * "Ovqatlanish" — tanlangan joylarga yaqin 3–4 ta variant (tushlik va kechki ovqat).
  */
 export default function SuggestionCard({ trip, city, date, onApply }: Props) {
+  const formatUsd = usePrice();
   // Faqat rejaga ta'sir qiladigan o'zgarishlarda qayta hisoblanadi (jomadon va h.k. emas)
   const plan: DayPlan = useMemo(
     () => suggestDayInTrip(trip, city, date),
@@ -230,6 +232,7 @@ function MealGroup({
   onChange: (id: string | null) => void;
   timeOf: Map<string, string>;
 }) {
+  const formatUsd = usePrice();
   if (!options.length) return null;
   return (
     <>

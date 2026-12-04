@@ -23,6 +23,7 @@ import SuggestionCard from '../components/SuggestionCard';
 import { kindStyle } from '../kinds';
 import TripPlanSheet from '../components/TripPlanSheet';
 import RouteView from '../components/RouteView';
+import { CurrencyContext, normCurrency } from '../currency';
 import { applyPlan, firstPlannableDay, matchCity, placeById } from '../planner';
 import { CITIES } from '../destinations/data';
 
@@ -105,6 +106,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
   const defaultExpenseDate = today >= trip.startDate && today <= trip.endDate ? today : trip.startDate;
 
   return (
+    <CurrencyContext.Provider value={normCurrency(trip.currency)}>
     <View style={{ flex: 1 }}>
       {/* Sarlavha: shahar rasmi */}
       <CityImage destination={trip.destination} style={st.hero} shade>
@@ -415,6 +417,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
         onSave={saveExpense}
       />
     </View>
+    </CurrencyContext.Provider>
   );
 }
 

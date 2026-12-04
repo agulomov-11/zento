@@ -9,7 +9,8 @@
 import { Trip } from './types';
 import { CITIES } from './destinations/data';
 import { City, Place } from './destinations/types';
-import { DayPlan, formatUsd, matchCity, placeIcon, PlanItem, suggestDayInTrip, suggestTrip, areaLabel } from './planner';
+import { DEFAULT_CURRENCY, formatPrice } from './currency';
+import { DayPlan, matchCity, placeIcon, PlanItem, suggestDayInTrip, suggestTrip, areaLabel } from './planner';
 import { formatDate, todayISO, tripDays, uid } from './utils';
 
 /** Javobdagi tugma bosilganda bajariladigan amal */
@@ -29,7 +30,11 @@ export type ChatMessage = {
 
 export type AIReply = { text: string; actions?: AIAction[]; chips?: string[] };
 
-export type AIContext = { trips: Trip[]; trip: Trip | null };
+export type AIContext = { trips: Trip[]; trip: Trip | null; currency?: string };
+
+/** Javobdagi narxlar valyutasi (askZento har chaqirilganda o'rnatiladi) */
+let currency: string = DEFAULT_CURRENCY;
+const formatUsd = (usd: number) => formatPrice(usd, currency);
 
 /** Suhbat boshlash uchun tayyor savollar (sayohatga qarab) */
 export function starterChips(trip: Trip | null): string[] {
@@ -49,6 +54,7 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
   const q = norm(question);
   const named = CITIES.find((c) => c.aliases.some((a) => q.includes(a)) || q.includes(norm(c.name)));
   const trip = ctx.trip;
+  currency = trip?.currency ?? ctx.currency ?? DEFAULT_CURRENCY;
   const city = trip ? matchCity(trip.destination) : null;
 
   if (has(q, 'chipta', 'mehmonxona', 'bron', 'avia', 'samolyot', 'otel', 'hotel', 'poyezd')) {
@@ -174,7 +180,7 @@ function cityCost(city: City): AIReply {
   const sights = city.places.filter((p) => p.kind !== 'ovqat' && p.priority === 1);
   const sum = sights.reduce((s, p) => s + p.cost, 0);
   return {
-    text: `${city.flag} ${city.name}: asosiy ${sights.length} ta joyga kirish taxminan ${formatUsd(sum)}, kuniga ovqat ~$${city.country === "O'zbekiston" ? 15 : 35}. Mehmonxona va chiptasiz hisob.`,
+    text: `${city.flag} ${city.name}: asosiy ${sights.length} ta joyga kirish taxminan ${formatUsd(sum)}, kuniga ovqat ${formatUsd(city.country === "O'zbekiston" ? 15 : 35)}. Mehmonxona va chiptasiz hisob.`,
     actions: [{ type: 'newTrip', label: `${city.name}ga sayohat tuzish`, destination: city.name }],
   };
 }

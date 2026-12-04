@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Trip } from '../types';
 import { colors } from '../theme';
 import { DEFAULT_PACKING, parseAmount, parseDate, todayISO, toISO, uid } from '../utils';
+import { CURRENCIES, CurrencyCode, normCurrency } from '../currency';
+import DateRangeCalendar from './DateRangeCalendar';
 import { Button, Field, Sheet } from './ui';
 import { matchCity, STYLE_INFO } from '../planner';
 import { CITIES } from '../destinations/data';
@@ -13,17 +15,26 @@ type Props = {
   initial?: Trip | null;
   /** Bosh sahifadan tanlangan shahar (yangi sayohat uchun) */
   preset?: string;
+  /** Yangi sayohat uchun standart valyuta (profil sozlamasi) */
+  defaultCurrency: CurrencyCode;
   onClose: () => void;
   onSave: (trip: Trip) => void;
 };
 
-export default function TripForm({ visible, initial, preset, onClose, onSave }: Props) {
+export default function TripForm({ visible, initial, preset, defaultCurrency, onClose, onSave }: Props) {
   const [name, setName] = useState('');
   const [destination, setDestination] = useState('');
   const [startDate, setStart] = useState('');
   const [endDate, setEnd] = useState('');
   const [budget, setBudget] = useState('');
-  const [currency, setCurrency] = useState("so'm");
+  const [currency, setCurrency] = useState<CurrencyCode>(defaultCurrency);
+  const [openKey, setOpenKey] = useState(0);
+  // Rasm har harf yozilganda emas, yozib bo'lgach yangilansin
+  const [photoFor, setPhotoFor] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setPhotoFor(destination.trim().length >= 3 ? destination : ''), 600);
+    return () => clearTimeout(t);
+  }, [destination]);
   const [style, setStyle] = useState<BudgetStyle>(2);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -35,18 +46,18 @@ export default function TripForm({ visible, initial, preset, onClose, onSave }: 
     setStart(initial?.startDate ?? todayISO());
     setEnd(initial?.endDate ?? toISO(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 3)));
     setBudget(initial ? String(initial.budget || '') : '');
-    setCurrency(initial?.currency ?? "so'm");
+    setCurrency(initial ? normCurrency(initial.currency) : defaultCurrency);
+    setPhotoFor(initial?.destination ?? preset ?? '');
+    setOpenKey((k) => k + 1);
     setStyle(initial?.style ?? 2);
     setErrors({});
-  }, [visible, initial, preset]);
+  }, [visible, initial, preset, defaultCurrency]);
 
   const submit = () => {
     const e: Record<string, string> = {};
     if (!name.trim()) e.name = 'Sayohat nomini kiriting';
     if (!destination.trim()) e.destination = "Manzilni kiriting";
-    if (!parseDate(startDate)) e.startDate = 'Format: YYYY-MM-DD';
-    if (!parseDate(endDate)) e.endDate = 'Format: YYYY-MM-DD';
-    if (!e.startDate && !e.endDate && endDate < startDate) e.endDate = 'Tugash sanasi boshlanishdan oldin';
+    if (!parseDate(startDate) || !parseDate(endDate) || endDate < startDate) e.dates = 'Kalendardan sanalarni tanlang';
     const b = budget.trim() ? parseAmount(budget) : 0;
     if (Number.isNaN(b) || b < 0) e.budget = "Raqam kiriting";
     setErrors(e);
@@ -59,7 +70,7 @@ export default function TripForm({ visible, initial, preset, onClose, onSave }: 
       startDate,
       endDate,
       budget: b,
-      currency: currency.trim() || "so'm",
+      currency,
       activities: initial?.activities ?? [],
       expenses: initial?.expenses ?? [],
       packing: initial?.packing ?? DEFAULT_PACKING.map((n) => ({ id: uid(), name: n, packed: false })),
@@ -74,22 +85,38 @@ export default function TripForm({ visible, initial, preset, onClose, onSave }: 
       <Field label="Sayohat nomi" value={name} onChangeText={setName} placeholder="Masalan: Yozgi ta'til" error={errors.name} />
       <Field label="Manzil (shahar)" value={destination} onChangeText={setDestination} placeholder="Masalan: Istanbul" error={errors.destination} />
       <CityHint destination={destination} />
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Field label="Boshlanish" value={startDate} onChangeText={setStart} placeholder="2026-12-20" error={errors.startDate} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field label="Tugash" value={endDate} onChangeText={setEnd} placeholder="2026-12-25" error={errors.endDate} />
-        </View>
+      <Text style={st.label}>Sanalar</Text>
+      <DateRangeCalendar
+        key={openKey}
+        destination={photoFor}
+        start={startDate}
+        end={endDate}
+        minDate={initial ? undefined : todayISO()}
+        onChange={(a, b) => {
+          setStart(a);
+          setEnd(b);
+        }}
+      />
+      {errors.dates ? <Text style={st.error}>{errors.dates}</Text> : null}
+      <Text style={st.label}>Valyuta</Text>
+      <View style={st.chips}>
+        {CURRENCIES.map((c) => {
+          const on = c.code === currency;
+          return (
+            <Pressable key={c.code} onPress={() => setCurrency(c.code)} style={[st.chip, on && st.chipOn]}>
+              <Text style={[st.chipText, on && st.chipTextOn]}>{c.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 2 }}>
-          <Field label="Byudjet (ixtiyoriy)" value={budget} onChangeText={setBudget} keyboardType="numeric" placeholder="5 000 000" error={errors.budget} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field label="Valyuta" value={currency} onChangeText={setCurrency} placeholder="so'm" />
-        </View>
-      </View>
+      <Field
+        label={`Byudjet (ixtiyoriy), ${currency}`}
+        value={budget}
+        onChangeText={setBudget}
+        keyboardType="numeric"
+        placeholder={currency === 'USD' ? '1 500' : currency === 'RUB' ? '120 000' : '15 000 000'}
+        error={errors.budget}
+      />
       <Text style={st.label}>Sayohat uslubi</Text>
       <View style={st.styles}>
         {([1, 2, 3] as BudgetStyle[]).map((k) => {
@@ -130,6 +157,12 @@ function CityHint({ destination }: { destination: string }) {
 }
 
 const st = StyleSheet.create({
+  error: { color: colors.danger, fontSize: 13, marginTop: -8, marginBottom: 12 },
+  chips: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+  chip: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: '#FAFBFC' },
+  chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  chipText: { fontSize: 14, fontWeight: '700', color: colors.text },
+  chipTextOn: { color: colors.primary },
   hint: { fontSize: 13, color: colors.muted, marginTop: -6, marginBottom: 14, lineHeight: 18 },
   label: { fontSize: 13, color: colors.muted, marginBottom: 8, fontWeight: '600' },
   styles: { flexDirection: 'row', gap: 8 },

@@ -5,6 +5,7 @@ import { colors, shadow } from '../theme';
 import { Icon, IconName, Sheet } from '../components/ui';
 import { aiLeft, aiLimit, Settings, TIERS } from '../settings';
 import { DEPARTURES, departureName } from '../links';
+import { CURRENCIES, currencyInfo } from '../currency';
 import { PHOTO_CREDITS } from '../destinations/photos';
 import { CITIES } from '../destinations/data';
 
@@ -16,7 +17,7 @@ type Props = {
 };
 
 export default function ProfileScreen({ trips, settings, onChange, onTariffs }: Props) {
-  const [sheet, setSheet] = useState<null | 'departure' | 'language' | 'credits' | 'about'>(null);
+  const [sheet, setSheet] = useState<null | 'departure' | 'currency' | 'language' | 'credits' | 'about'>(null);
   const [name, setName] = useState(settings.name);
   const tier = TIERS.find((t) => t.id === settings.tier) ?? TIERS[0];
   const left = aiLeft(settings);
@@ -69,6 +70,7 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs }: 
       <Text style={st.section}>Sozlamalar</Text>
       <View style={st.group}>
         <Row icon="send" title="Uchish shahri" value={`${departureName(settings.departure)} (${settings.departure})`} onPress={() => setSheet('departure')} />
+        <Row icon="dollar-sign" title="Valyuta" value={currencyInfo(settings.currency).label} onPress={() => setSheet('currency')} />
         <Row icon="globe" title="Til" value="O'zbekcha" onPress={() => setSheet('language')} />
         <Row icon="user-check" title="Hisob" value="Tez orada" last />
       </View>
@@ -94,6 +96,29 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs }: 
             {d.code === settings.departure && <Icon name="check" size={18} color={colors.primary} />}
           </Pressable>
         ))}
+      </Sheet>
+
+      <Sheet visible={sheet === 'currency'} title="Narxlar qaysi valyutada?" onClose={() => setSheet(null)}>
+        {CURRENCIES.map((c) => {
+          const on = c.code === settings.currency;
+          return (
+            <Pressable
+              key={c.code}
+              onPress={() => {
+                onChange({ currency: c.code });
+                setSheet(null);
+              }}
+              style={st.option}
+            >
+              <Text style={[st.optionText, on && { color: colors.primary, fontWeight: '800' }]}>{c.label}</Text>
+              <Text style={st.optionCode}>{c.code === 'USD' ? '' : `1$ ≈ ${c.perUsd.toLocaleString('ru-RU')}`}</Text>
+              {on && <Icon name="check" size={18} color={colors.primary} />}
+            </Pressable>
+          );
+        })}
+        <Text style={[st.about, { marginTop: 12 }]}>
+          Kurs taxminiy. Har bir sayohatning valyutasini sayohat oynasida alohida tanlash mumkin.
+        </Text>
       </Sheet>
 
       <Sheet visible={sheet === 'language'} title="Til" onClose={() => setSheet(null)}>

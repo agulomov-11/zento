@@ -7,7 +7,7 @@ import { colors } from '../theme';
 import { Icon } from './ui';
 import { kindStyle, MODE_STYLE } from '../kinds';
 import { dayRoute, directionsUrl, formatMin, Leg, placeUrl, Stop, wholeDayUrl } from '../route';
-import { formatUsd } from '../planner';
+import { usePrice } from '../currency';
 
 type Props = {
   city: City | null;
@@ -16,6 +16,7 @@ type Props = {
 };
 
 export default function RouteView({ city, activities, onGoPlan }: Props) {
+  const formatUsd = usePrice();
   const route = useMemo(() => dayRoute(city, activities), [city, activities]);
   const transit = city ? TRANSIT[city.id] : undefined;
   const [tipsOpen, setTipsOpen] = useState(false);
@@ -136,6 +137,7 @@ function StopRow({ stop, index }: { stop: Stop; index: number }) {
 }
 
 function LegRow({ leg, from, to }: { leg: Leg; from: Stop; to: Stop }) {
+  const formatUsd = usePrice();
   const m = leg.mode ? MODE_STYLE[leg.mode] : null;
   const color = m?.color ?? colors.muted;
   const info = [leg.min ? `~${formatMin(leg.min)}` : '', leg.mode && leg.min ? (leg.cost ? formatUsd(leg.cost) : 'Bepul') : '']

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
-import { formatUsd } from '../planner';
+import { usePrice } from '../currency';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import CityImage from './CityImage';
@@ -15,6 +15,7 @@ type Props = {
 
 /** Mashhur yo'nalish haqida qisqacha: rasm, tavsif va albatta ko'rish kerak bo'lgan joylar */
 export default function CitySheet({ city, onClose, onPlan }: Props) {
+  const formatUsd = usePrice();
   if (!city) return <Sheet visible={false} title="" onClose={onClose}>{null}</Sheet>;
   const sights = city.places.filter((p) => p.kind !== 'ovqat');
   const food = city.places.length - sights.length;

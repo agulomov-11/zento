@@ -6,6 +6,7 @@ import { Trip } from './src/types';
 import { colors } from './src/theme';
 import { loadTrips, saveTrips } from './src/storage';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from './src/settings';
+import { CurrencyContext } from './src/currency';
 import { todayISO } from './src/utils';
 import { applyPlan } from './src/planner';
 import { AIAction, ChatMessage } from './src/ai';
@@ -158,6 +159,7 @@ export default function App() {
   };
 
   return (
+    <CurrencyContext.Provider value={settings.currency}>
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <SafeAreaView style={st.safe} edges={['top']}>
@@ -174,6 +176,7 @@ export default function App() {
       </SafeAreaView>
       <TripForm
         visible={form.open}
+        defaultCurrency={settings.currency}
         initial={form.trip}
         preset={form.preset}
         onClose={() => setForm({ open: false, trip: null })}
@@ -194,6 +197,7 @@ export default function App() {
       />
       <ConfirmHost />
     </SafeAreaProvider>
+    </CurrencyContext.Provider>
   );
 }
 
