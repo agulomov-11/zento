@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Trip } from '../types';
 import { colors, shadow } from '../theme';
@@ -7,7 +7,9 @@ import { formatRange, todayISO, tripStatus } from '../utils';
 import { Icon, IconButton, Pill, Sheet } from '../components/ui';
 import CityImage from '../components/CityImage';
 import CitySheet from '../components/CitySheet';
-import { CITIES } from '../destinations/data';
+import { CITIES, POPULAR } from '../destinations/data';
+import PopularCarousel from '../components/PopularCarousel';
+import CitySearchSheet from '../components/CitySearchSheet';
 import { City } from '../destinations/types';
 import { aiLeft, Settings } from '../settings';
 
@@ -32,6 +34,8 @@ const TIPS = [
 export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onGoAI, onGoShop, onGoProfile }: Props) {
   const [city, setCity] = useState<City | null>(null);
   const [bell, setBell] = useState(false);
+  const [search, setSearch] = useState(false);
+  const popular = useMemo(() => POPULAR.map((id) => CITIES.find((c) => c.id === id)).filter((c): c is City => !!c), []);
 
   /** Davom etayotgan yoki eng yaqin sayohat */
   const next = useMemo(() => {
@@ -40,6 +44,12 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
       .filter((t) => t.endDate >= today)
       .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   }, [trips]);
+
+  /** Qidiruv oynasi yopilgach keyingisini ochish (iPhone'da ikki oyna bir vaqtda ochilmaydi) */
+  const afterSearch = (fn: () => void) => {
+    setSearch(false);
+    setTimeout(fn, Platform.OS === 'ios' ? 450 : 0);
+  };
 
   const left = aiLeft(settings);
   const name = settings.name.trim() || 'Sayohatchi';
@@ -61,13 +71,15 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
       </View>
 
       {/* Qidiruv */}
-      <Pressable onPress={() => onNewTrip()} style={({ pressed }) => [st.search, pressed && { opacity: 0.85 }]}>
-        <Icon name="search" size={20} color={colors.muted} />
-        <Text style={st.searchText}>Qayerga borasiz?</Text>
-        <View style={st.searchBtn}>
+      <View style={st.search}>
+        <Pressable onPress={() => setSearch(true)} style={st.searchTap}>
+          <Icon name="search" size={20} color={colors.muted} />
+          <Text style={st.searchText}>Qayerga borasiz?</Text>
+        </Pressable>
+        <Pressable onPress={() => onNewTrip()} style={st.searchBtn} accessibilityLabel="Yangi sayohat">
           <Icon name="plus" size={18} color="#fff" />
-        </View>
-      </Pressable>
+        </Pressable>
+      </View>
 
       {/* Navbatdagi sayohat */}
       {next && status && (
@@ -105,29 +117,12 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
       {/* Mashhur yo'nalishlar */}
       <View style={[st.row, { justifyContent: 'space-between', marginTop: 22, marginBottom: 12 }]}>
         <Text style={[st.section, { marginTop: 0, marginBottom: 0 }]}>Mashhur yo'nalishlar</Text>
-        <Text style={st.count}>{CITIES.length} ta shahar</Text>
+        <Pressable onPress={() => setSearch(true)} hitSlop={8} style={st.row}>
+          <Text style={st.all}>Barchasi · {CITIES.length}</Text>
+          <Icon name="chevron-right" size={16} color={colors.primary} />
+        </Pressable>
       </View>
-      <FlatList
-        horizontal
-        data={CITIES}
-        keyExtractor={(c) => c.id}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12, paddingRight: 20 }}
-        style={{ marginHorizontal: -20, paddingLeft: 20, flexGrow: 0 }}
-        renderItem={({ item }) => (
-          <Pressable onPress={() => setCity(item)} style={({ pressed }) => [pressed && { opacity: 0.9 }]}>
-            <CityImage cityId={item.id} style={st.cityCard} shade>
-              <View style={st.flag}>
-                <Text style={{ fontSize: 15 }}>{item.flag}</Text>
-              </View>
-              <View>
-                <Text style={st.cityName} numberOfLines={1}>{item.name}</Text>
-                <Text style={st.cityCountry} numberOfLines={1}>{item.country}</Text>
-              </View>
-            </CityImage>
-          </Pressable>
-        )}
-      />
+      <PopularCarousel cities={popular} onOpen={setCity} />
 
       {/* Zento AI */}
       <Pressable onPress={onGoAI} style={({ pressed }) => [{ marginTop: 22 }, pressed && { opacity: 0.9 }]}>
@@ -164,6 +159,12 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
         ))}
       </View>
 
+      <CitySearchSheet
+        visible={search}
+        onClose={() => setSearch(false)}
+        onPick={(c) => afterSearch(() => setCity(c))}
+        onNewTrip={(d) => afterSearch(() => onNewTrip(d))}
+      />
       <CitySheet
         city={city}
         onClose={() => setCity(null)}
@@ -191,20 +192,17 @@ const st = StyleSheet.create({
   welcome: { fontSize: 13, color: colors.muted },
   name: { fontSize: 19, fontWeight: '800', color: colors.text, marginTop: 1 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 999, paddingLeft: 18, paddingRight: 6, paddingVertical: 6, marginTop: 20, ...shadow },
+  searchTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   searchText: { flex: 1, fontSize: 15, color: colors.muted },
+  all: { fontSize: 14, fontWeight: '700', color: colors.primary },
   searchBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   section: { fontSize: 18, fontWeight: '800', color: colors.text, marginTop: 22, marginBottom: 12 },
-  count: { fontSize: 13, color: colors.muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   nextCard: { height: 210, borderRadius: 28, padding: 16, justifyContent: 'space-between' },
   nextName: { color: '#fff', fontSize: 24, fontWeight: '800' },
   nextMeta: { color: '#E6E6FF', fontSize: 13 },
   openBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   openText: { color: colors.primary, fontWeight: '800', fontSize: 14 },
-  cityCard: { width: 150, height: 196, borderRadius: 24, padding: 12, justifyContent: 'space-between' },
-  flag: { alignSelf: 'flex-end', width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
-  cityName: { color: '#fff', fontSize: 17, fontWeight: '800' },
-  cityCountry: { color: '#E6E6FF', fontSize: 12, marginTop: 1 },
   ai: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, padding: 16 },
   aiIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   aiTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },

@@ -1,0 +1,109 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { CITIES, POPULAR } from '../destinations/data';
+import { City } from '../destinations/types';
+import { colors } from '../theme';
+import CityImage from './CityImage';
+import { Icon, Sheet } from './ui';
+
+type Props = {
+  visible: boolean;
+  onClose: () => void;
+  onPick: (c: City) => void;
+  /** Bazada yo'q shahar uchun sayohat ochish */
+  onNewTrip: (destination: string) => void;
+};
+
+const norm = (s: string) => s.toLowerCase().replace(/[ʻʼ'`‘’\s-]/g, '');
+
+/** Mashhurlar oldinda, keyin qolganlari alifbo bo'yicha */
+const ORDERED: City[] = [
+  ...POPULAR.map((id) => CITIES.find((c) => c.id === id)).filter((c): c is City => !!c),
+  ...CITIES.filter((c) => !POPULAR.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name)),
+];
+
+export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }: Props) {
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    if (visible) setQ('');
+  }, [visible]);
+
+  const list = useMemo(() => {
+    const k = norm(q);
+    if (!k) return ORDERED;
+    return ORDERED.filter((c) => norm(c.name).includes(k) || norm(c.country).includes(k) || c.aliases.some((a) => norm(a).includes(k)));
+  }, [q]);
+  const typed = q.trim();
+
+  return (
+    <Sheet visible={visible} title="Qayerga borasiz?" onClose={onClose}>
+      <View style={st.search}>
+        <Icon name="search" size={18} color={colors.muted} />
+        <TextInput
+          value={q}
+          onChangeText={setQ}
+          placeholder="Shahar yoki davlat nomi"
+          placeholderTextColor={colors.muted}
+          style={st.input}
+          autoFocus
+          autoCorrect={false}
+        />
+        {q ? (
+          <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel="Tozalash">
+            <Icon name="x-circle" size={18} color={colors.muted} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      {!typed && <Text style={st.caption}>Zento bazasida {CITIES.length} ta shahar — har biriga kunlik tayyor reja</Text>}
+
+      {list.map((c) => (
+        <Pressable key={c.id} onPress={() => onPick(c)} style={({ pressed }) => [st.row, pressed && { opacity: 0.7 }]}>
+          <CityImage cityId={c.id} style={st.thumb} />
+          <View style={{ flex: 1 }}>
+            <Text style={st.name}>{c.name}</Text>
+            <Text style={st.country}>
+              {c.flag} {c.country}
+            </Text>
+          </View>
+          {POPULAR.includes(c.id) && (
+            <View style={st.badge}>
+              <Text style={st.badgeText}>Mashhur</Text>
+            </View>
+          )}
+          <Icon name="chevron-right" size={18} color={colors.muted} />
+        </Pressable>
+      ))}
+
+      {typed.length >= 2 && list.length === 0 && (
+        <Pressable onPress={() => onNewTrip(typed)} style={({ pressed }) => [st.newTrip, pressed && { opacity: 0.85 }]}>
+          <View style={st.newIcon}>
+            <Icon name="plus" size={18} color="#fff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={st.newTitle}>“{typed}”ga sayohat tuzish</Text>
+            <Text style={st.newSub}>
+              Bu shahar hali bazada yo'q — Zento AI to'liq reja tuzib beradi (tez orada)
+            </Text>
+          </View>
+        </Pressable>
+      )}
+    </Sheet>
+  );
+}
+
+const st = StyleSheet.create({
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg, borderRadius: 999, paddingHorizontal: 16, marginBottom: 10 },
+  input: { flex: 1, minWidth: 0, fontSize: 16, color: colors.text, paddingVertical: 12, outlineWidth: 0 },
+  caption: { fontSize: 13, color: colors.muted, marginBottom: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
+  thumb: { width: 48, height: 48, borderRadius: 14 },
+  name: { fontSize: 16, fontWeight: '700', color: colors.text },
+  country: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  badge: { backgroundColor: colors.primaryLight, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { fontSize: 11, fontWeight: '800', color: colors.primary },
+  newTrip: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, backgroundColor: colors.primaryLight, borderRadius: 18, padding: 12 },
+  newIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  newTitle: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
+  newSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
+});
