@@ -1,15 +1,36 @@
+/**
+ * Zento dizayn tizimi — "Qutb shafag'i": ko'k-binafsha asosiy rang,
+ * shafaqning yashil-moviy va pushti ranglari kichik urg'ular uchun.
+ */
 export const colors = {
-  primary: '#0E7C7B',
-  primaryDark: '#0A5E5D',
-  primaryLight: '#E3F2F1',
-  accent: '#F4A259',
-  danger: '#D64545',
-  bg: '#F4F6F7',
+  primary: '#5B5BD6',
+  primaryDark: '#4343B0',
+  primaryLight: '#ECECFC',
+  /** Shafaqning yashil-moviy rangi (muvaffaqiyat, "davom etmoqda") */
+  aurora: '#1FB38E',
+  auroraLight: '#E2F7F0',
+  /** Pushti urg'u ("kutilmoqda") */
+  rose: '#D9468F',
+  roseLight: '#FCE8F2',
+  /** Iliq urg'u (Zento taklifi, ogohlantirishlar) */
+  accent: '#F08A3C',
+  accentLight: '#FFF1E6',
+  night: '#141432',
+  danger: '#DC4B4B',
+  bg: '#F3F3F9',
   card: '#FFFFFF',
-  text: '#1C2B33',
-  muted: '#6B7C85',
-  border: '#E1E6E9',
-  success: '#2E9E5B',
+  text: '#1B1B2F',
+  muted: '#8A8AA3',
+  border: '#E7E7F1',
+  success: '#1FB38E',
 };
 
-export const radius = 14;
+export const radius = 22;
+
+export const shadow = {
+  shadowColor: '#2B2B6B',
+  shadowOpacity: 0.07,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 3,
+} as const;

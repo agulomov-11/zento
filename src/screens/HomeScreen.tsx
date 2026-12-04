@@ -1,0 +1,219 @@
+import React, { useMemo, useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Trip } from '../types';
+import { colors, shadow } from '../theme';
+import { formatRange, todayISO, tripStatus } from '../utils';
+import { Icon, IconButton, Pill, Sheet } from '../components/ui';
+import CityImage from '../components/CityImage';
+import CitySheet from '../components/CitySheet';
+import { CITIES } from '../destinations/data';
+import { City } from '../destinations/types';
+import { aiLeft, Settings } from '../settings';
+
+type Props = {
+  trips: Trip[];
+  settings: Settings;
+  onOpenTrip: (id: string) => void;
+  onNewTrip: (destination?: string) => void;
+  onGoAI: () => void;
+  onGoShop: () => void;
+  onGoProfile: () => void;
+};
+
+/** Kun maslahatlari — bildirishnomalar oynasida ko'rsatiladi */
+const TIPS = [
+  "Muzeylarga ochilishidan 15 daqiqa oldin boring — navbat ancha qisqa bo'ladi.",
+  "Pasport va chiptalarning nusxasini telefoningizga ham saqlab qo'ying.",
+  "Mahalliy bozorlarda savdolashish — odatiy hol. Birinchi narxning yarmidan boshlang.",
+  "Uzoq yo'lda suv va powerbank albatta yoningizda bo'lsin.",
+];
+
+export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onGoAI, onGoShop, onGoProfile }: Props) {
+  const [city, setCity] = useState<City | null>(null);
+  const [bell, setBell] = useState(false);
+
+  /** Davom etayotgan yoki eng yaqin sayohat */
+  const next = useMemo(() => {
+    const today = todayISO();
+    return [...trips]
+      .filter((t) => t.endDate >= today)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+  }, [trips]);
+
+  const left = aiLeft(settings);
+  const name = settings.name.trim() || 'Sayohatchi';
+  const status = next ? tripStatus(next.startDate, next.endDate) : null;
+  const todayCount = next ? next.activities.filter((a) => a.date === todayISO()).length : 0;
+
+  return (
+    <ScrollView contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false}>
+      {/* Salomlashish */}
+      <View style={st.header}>
+        <Pressable onPress={onGoProfile} style={st.avatar} accessibilityLabel="Profil">
+          <Text style={st.avatarText}>{name[0].toUpperCase()}</Text>
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          <Text style={st.welcome}>Xush kelibsiz</Text>
+          <Text style={st.name} numberOfLines={1}>{name}</Text>
+        </View>
+        <IconButton name="bell" onPress={() => setBell(true)} size={48} label="Bildirishnomalar" />
+      </View>
+
+      {/* Qidiruv */}
+      <Pressable onPress={() => onNewTrip()} style={({ pressed }) => [st.search, pressed && { opacity: 0.85 }]}>
+        <Icon name="search" size={20} color={colors.muted} />
+        <Text style={st.searchText}>Qayerga borasiz?</Text>
+        <View style={st.searchBtn}>
+          <Icon name="plus" size={18} color="#fff" />
+        </View>
+      </Pressable>
+
+      {/* Navbatdagi sayohat */}
+      {next && status && (
+        <>
+          <Text style={st.section}>{status.kind === 'active' ? 'Hozirgi sayohat' : 'Navbatdagi sayohat'}</Text>
+          <Pressable onPress={() => onOpenTrip(next.id)} style={({ pressed }) => [pressed && { opacity: 0.92 }]}>
+            <CityImage destination={next.destination} style={st.nextCard} shade>
+              <Pill
+                text={status.label}
+                icon={status.kind === 'active' ? 'navigation' : 'clock'}
+                color={status.kind === 'active' ? colors.aurora : colors.rose}
+                bg="rgba(255,255,255,0.94)"
+              />
+              <View>
+                <Text style={st.nextName} numberOfLines={1}>{next.name}</Text>
+                <View style={st.row}>
+                  <Icon name="calendar" size={14} color="#E6E6FF" />
+                  <Text style={st.nextMeta}>{formatRange(next.startDate, next.endDate)}</Text>
+                </View>
+                <View style={[st.row, { justifyContent: 'space-between', marginTop: 10 }]}>
+                  <Text style={st.nextMeta}>
+                    {status.kind === 'active' ? `Bugun: ${todayCount} ta reja` : `${next.activities.length} ta reja tuzilgan`}
+                  </Text>
+                  <View style={st.openBtn}>
+                    <Text style={st.openText}>Ochish</Text>
+                    <Icon name="arrow-right" size={15} color={colors.primary} />
+                  </View>
+                </View>
+              </View>
+            </CityImage>
+          </Pressable>
+        </>
+      )}
+
+      {/* Mashhur yo'nalishlar */}
+      <View style={[st.row, { justifyContent: 'space-between', marginTop: 22, marginBottom: 12 }]}>
+        <Text style={[st.section, { marginTop: 0, marginBottom: 0 }]}>Mashhur yo'nalishlar</Text>
+        <Text style={st.count}>{CITIES.length} ta shahar</Text>
+      </View>
+      <FlatList
+        horizontal
+        data={CITIES}
+        keyExtractor={(c) => c.id}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 12, paddingRight: 20 }}
+        style={{ marginHorizontal: -20, paddingLeft: 20, flexGrow: 0 }}
+        renderItem={({ item }) => (
+          <Pressable onPress={() => setCity(item)} style={({ pressed }) => [pressed && { opacity: 0.9 }]}>
+            <CityImage cityId={item.id} style={st.cityCard} shade>
+              <View style={st.flag}>
+                <Text style={{ fontSize: 15 }}>{item.flag}</Text>
+              </View>
+              <View>
+                <Text style={st.cityName} numberOfLines={1}>{item.name}</Text>
+                <Text style={st.cityCountry} numberOfLines={1}>{item.country}</Text>
+              </View>
+            </CityImage>
+          </Pressable>
+        )}
+      />
+
+      {/* Zento AI */}
+      <Pressable onPress={onGoAI} style={({ pressed }) => [{ marginTop: 22 }, pressed && { opacity: 0.9 }]}>
+        <LinearGradient colors={['#4343B0', '#5B5BD6', '#1FB38E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.ai}>
+          <View style={st.aiIcon}>
+            <Icon name="message-circle" size={24} color="#fff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={st.aiTitle}>Zento AI yordamchisi</Text>
+            <Text style={st.aiSub}>
+              {left === null ? 'Cheksiz savollar' : `Bugun ${left} ta bepul savol`} · rejangizni birga tuzamiz
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={22} color="#fff" />
+        </LinearGradient>
+      </Pressable>
+
+      {/* Xaridlar */}
+      <Text style={st.section}>Bron va chiptalar</Text>
+      <View style={st.shopRow}>
+        {(
+          [
+            ['home', 'Mehmonxona'],
+            ['send', 'Aviachipta'],
+            ['tag', 'Joy chiptalari'],
+          ] as const
+        ).map(([icon, label]) => (
+          <Pressable key={label} onPress={onGoShop} style={({ pressed }) => [st.shopItem, pressed && { opacity: 0.8 }]}>
+            <View style={st.shopIcon}>
+              <Icon name={icon} size={22} color={colors.primary} />
+            </View>
+            <Text style={st.shopLabel}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <CitySheet
+        city={city}
+        onClose={() => setCity(null)}
+        onPlan={(c) => {
+          setCity(null);
+          onNewTrip(c.name);
+        }}
+      />
+      <Sheet visible={bell} title="Bildirishnomalar" onClose={() => setBell(false)}>
+        <Text style={st.empty}>Hozircha yangi bildirishnoma yo'q.</Text>
+        <View style={st.tip}>
+          <Icon name="sun" size={18} color={colors.accent} />
+          <Text style={st.tipText}>{TIPS[new Date().getDate() % TIPS.length]}</Text>
+        </View>
+      </Sheet>
+    </ScrollView>
+  );
+}
+
+const st = StyleSheet.create({
+  scroll: { padding: 20, paddingBottom: 40 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
+  avatarText: { fontSize: 20, fontWeight: '800', color: colors.primary },
+  welcome: { fontSize: 13, color: colors.muted },
+  name: { fontSize: 19, fontWeight: '800', color: colors.text, marginTop: 1 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 999, paddingLeft: 18, paddingRight: 6, paddingVertical: 6, marginTop: 20, ...shadow },
+  searchText: { flex: 1, fontSize: 15, color: colors.muted },
+  searchBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  section: { fontSize: 18, fontWeight: '800', color: colors.text, marginTop: 22, marginBottom: 12 },
+  count: { fontSize: 13, color: colors.muted },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  nextCard: { height: 210, borderRadius: 28, padding: 16, justifyContent: 'space-between' },
+  nextName: { color: '#fff', fontSize: 24, fontWeight: '800' },
+  nextMeta: { color: '#E6E6FF', fontSize: 13 },
+  openBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  openText: { color: colors.primary, fontWeight: '800', fontSize: 14 },
+  cityCard: { width: 150, height: 196, borderRadius: 24, padding: 12, justifyContent: 'space-between' },
+  flag: { alignSelf: 'flex-end', width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
+  cityName: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  cityCountry: { color: '#E6E6FF', fontSize: 12, marginTop: 1 },
+  ai: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, padding: 16 },
+  aiIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  aiTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  aiSub: { color: '#E6E6FF', fontSize: 13, marginTop: 2 },
+  shopRow: { flexDirection: 'row', gap: 10 },
+  shopItem: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 22, paddingVertical: 16, ...shadow },
+  shopIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  shopLabel: { fontSize: 13, fontWeight: '700', color: colors.text },
+  empty: { fontSize: 15, color: colors.muted, marginBottom: 14 },
+  tip: { flexDirection: 'row', gap: 10, backgroundColor: colors.accentLight, borderRadius: 18, padding: 14 },
+  tipText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
+});

@@ -14,7 +14,9 @@ import {
   uid,
 } from '../utils';
 import { confirm } from '../confirm';
-import { Button, Card, Empty, Fab, ProgressBar } from '../components/ui';
+import { Button, Card, Empty, Fab, Icon, IconButton, IconName, Pill, ProgressBar } from '../components/ui';
+import CityImage from '../components/CityImage';
+import { LinearGradient } from 'expo-linear-gradient';
 import ActivityForm from '../components/ActivityForm';
 import ExpenseForm from '../components/ExpenseForm';
 import SuggestionCard from '../components/SuggestionCard';
@@ -102,41 +104,49 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 
   return (
     <View style={{ flex: 1 }}>
-      {/* Sarlavha */}
-      <View style={st.header}>
+      {/* Sarlavha: shahar rasmi */}
+      <CityImage destination={trip.destination} style={st.hero} shade>
         <View style={st.headerRow}>
-          <Pressable onPress={onBack} hitSlop={12}>
-            <Text style={st.headerBtn}>‹ Orqaga</Text>
-          </Pressable>
-          <View style={{ flexDirection: 'row', gap: 18 }}>
-            <Pressable onPress={onEdit} hitSlop={10}>
-              <Text style={st.headerBtn}>✏️</Text>
-            </Pressable>
-            <Pressable
+          <IconButton name="arrow-left" onPress={onBack} bg="rgba(255,255,255,0.92)" label="Orqaga" />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <IconButton name="edit-2" onPress={onEdit} bg="rgba(255,255,255,0.92)" label="Tahrirlash" />
+            <IconButton
+              name="trash-2"
+              color={colors.danger}
+              bg="rgba(255,255,255,0.92)"
+              label="O'chirish"
               onPress={() => confirm("Sayohatni o'chirish", `“${trip.name}” va undagi barcha ma'lumotlar o'chiriladi.`, onDelete)}
-              hitSlop={10}
-            >
-              <Text style={st.headerBtn}>🗑️</Text>
-            </Pressable>
+            />
           </View>
         </View>
-        <Text style={st.dest}>📍 {trip.destination}</Text>
-        <Text style={st.title}>{trip.name}</Text>
-        <Text style={st.sub}>
-          {formatRange(trip.startDate, trip.endDate)} · {days.length} kun · {status.label}
-        </Text>
-      </View>
+        <View style={st.heroText}>
+          <Pill
+            text={status.label}
+            icon={status.kind === 'active' ? 'navigation' : status.kind === 'upcoming' ? 'clock' : 'check-circle'}
+            color={status.kind === 'active' ? colors.aurora : status.kind === 'upcoming' ? colors.rose : colors.muted}
+            bg="rgba(255,255,255,0.94)"
+          />
+          <Text style={st.title} numberOfLines={2}>{trip.name}</Text>
+          <View style={st.heroMeta}>
+            <Icon name="map-pin" size={14} color="#E6E6FF" />
+            <Text style={st.sub} numberOfLines={1}>{trip.destination}</Text>
+            <Icon name="calendar" size={14} color="#E6E6FF" />
+            <Text style={st.sub}>{formatRange(trip.startDate, trip.endDate)} · {days.length} kun</Text>
+          </View>
+        </View>
+      </CityImage>
 
       {/* Tablar */}
       <View style={st.tabs}>
         {(
           [
-            ['plan', '🗺️ Reja'],
-            ['budget', '💰 Byudjet'],
-            ['packing', '🎒 Jomadon'],
-          ] as [Tab, string][]
-        ).map(([k, label]) => (
+            ['plan', 'map', 'Reja'],
+            ['budget', 'credit-card', 'Byudjet'],
+            ['packing', 'package', 'Jomadon'],
+          ] as [Tab, IconName, string][]
+        ).map(([k, icon, label]) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && st.tabActive]}>
+            <Icon name={icon} size={16} color={tab === k ? '#fff' : colors.muted} />
             <Text style={[st.tabText, tab === k && st.tabTextActive]}>{label}</Text>
           </Pressable>
         ))}
@@ -151,8 +161,8 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
               return (
                 <Pressable key={d} onPress={() => setSelectedDay(d)} style={[st.dayChip, active && st.dayChipActive]}>
                   <Text style={[st.dayNum, active && { color: '#fff' }]}>{i + 1}-kun</Text>
-                  <Text style={[st.dayDate, active && { color: '#E3F2F1' }]}>{formatDate(d)}</Text>
-                  {count > 0 && <View style={[st.dot, active && { backgroundColor: colors.accent }]} />}
+                  <Text style={[st.dayDate, active && { color: '#DCDCFF' }]}>{formatDate(d)}</Text>
+                  <View style={[st.dot, count === 0 && { backgroundColor: 'transparent' }, active && count > 0 && { backgroundColor: '#fff' }]} />
                 </Pressable>
               );
             })}
@@ -160,14 +170,16 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
             {city && firstDay && (
               <Pressable onPress={() => setPlanSheet(true)} style={({ pressed }) => [st.planAll, pressed && { opacity: 0.85 }]}>
-                <Text style={{ fontSize: 24 }}>🗓️</Text>
+                <View style={st.planAllIcon}>
+                  <Icon name="calendar" size={22} color="#fff" />
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={st.planAllTitle}>Butun sayohatga reja tuzish</Text>
                   <Text style={st.planAllSub}>
                     {city.flag} {city.name} · har kunga yaqin joylar va ovqatlanish
                   </Text>
                 </View>
-                <Text style={st.planAllChev}>›</Text>
+                <Icon name="chevron-right" size={22} color="#fff" />
               </Pressable>
             )}
             {!city && trip.activities.length === 0 && (
@@ -189,18 +201,28 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
                 {dayActivities.map((a) => (
                   <Card key={a.id} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
                     <Pressable onPress={() => toggleActivity(a.id)} hitSlop={8} style={[st.check, a.done && st.checkOn]}>
-                      {a.done && <Text style={st.checkMark}>✓</Text>}
+                      {a.done && <Icon name="check" size={15} color="#fff" />}
                     </Pressable>
                     <Pressable style={{ flex: 1 }} onPress={() => setActivityForm({ open: true, item: a })}>
                       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                         {a.time ? <Text style={st.time}>{a.time}</Text> : null}
                         <Text style={[st.actTitle, a.done && st.doneText]}>{a.title}</Text>
                       </View>
-                      {a.place ? <Text style={st.meta}>📍 {a.place}</Text> : null}
-                      {a.note ? <Text style={st.meta}>📝 {a.note}</Text> : null}
+                      {a.place ? (
+                        <View style={st.metaRow}>
+                          <Icon name="map-pin" size={13} color={colors.muted} />
+                          <Text style={st.meta}>{a.place}</Text>
+                        </View>
+                      ) : null}
+                      {a.note ? (
+                        <View style={st.metaRow}>
+                          <Icon name="info" size={13} color={colors.muted} />
+                          <Text style={[st.meta, { flex: 1 }]}>{a.note}</Text>
+                        </View>
+                      ) : null}
                     </Pressable>
                     <Pressable onPress={() => removeActivity(a)} hitSlop={8}>
-                      <Text style={st.remove}>✕</Text>
+                      <Icon name="x" size={18} color={colors.muted} />
                     </Pressable>
                   </Card>
                 ))}
@@ -278,7 +300,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
                       </View>
                       <Text style={st.amount}>{formatMoney(e.amount)}</Text>
                       <Pressable onPress={() => removeExpense(e)} hitSlop={8}>
-                        <Text style={st.remove}>✕</Text>
+                        <Icon name="x" size={18} color={colors.muted} />
                       </Pressable>
                     </Card>
                   </Pressable>
@@ -313,7 +335,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
               onChangeText={setNewItem}
               onSubmitEditing={addPacking}
               placeholder="Yangi buyum qo'shish..."
-              placeholderTextColor="#A0AEB5"
+              placeholderTextColor="#A3A3BC"
               returnKeyType="done"
               style={st.addInput}
             />
@@ -329,11 +351,11 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
                 .map((p, i, arr) => (
                   <View key={p.id} style={[st.packRow, i < arr.length - 1 && st.divider]}>
                     <Pressable onPress={() => togglePacking(p.id)} style={st.packMain} hitSlop={6}>
-                      <View style={[st.check, p.packed && st.checkOn]}>{p.packed && <Text style={st.checkMark}>✓</Text>}</View>
+                      <View style={[st.check, p.packed && st.checkOn]}>{p.packed && <Icon name="check" size={15} color="#fff" />}</View>
                       <Text style={[st.packText, p.packed && st.doneText]}>{p.name}</Text>
                     </Pressable>
                     <Pressable onPress={() => removePacking(p.id)} hitSlop={8}>
-                      <Text style={st.remove}>✕</Text>
+                      <Icon name="x" size={18} color={colors.muted} />
                     </Pressable>
                   </View>
                 ))
@@ -374,19 +396,19 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 }
 
 const st = StyleSheet.create({
-  header: { backgroundColor: colors.primary, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 18 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  headerBtn: { color: '#fff', fontSize: 17, fontWeight: '600' },
-  dest: { color: '#CDE8E7', fontSize: 14, fontWeight: '600' },
-  title: { color: '#fff', fontSize: 24, fontWeight: '800', marginTop: 2 },
-  sub: { color: '#CDE8E7', fontSize: 13, marginTop: 4 },
-  tabs: { flexDirection: 'row', backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border },
-  tab: { flex: 1, paddingVertical: 13, alignItems: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabActive: { borderBottomColor: colors.primary },
-  tabText: { fontSize: 14, color: colors.muted, fontWeight: '600' },
-  tabTextActive: { color: colors.primary },
+  hero: { height: 250, marginHorizontal: 12, marginTop: 8, borderRadius: 28, padding: 14, justifyContent: 'space-between' },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  heroText: { gap: 6 },
+  heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
+  title: { color: '#fff', fontSize: 26, fontWeight: '800' },
+  sub: { color: '#E6E6FF', fontSize: 13, marginRight: 8 },
+  tabs: { flexDirection: 'row', backgroundColor: colors.card, margin: 12, marginBottom: 0, padding: 5, borderRadius: 999, gap: 4 },
+  tab: { flex: 1, flexDirection: 'row', gap: 6, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
+  tabActive: { backgroundColor: colors.primary },
+  tabText: { fontSize: 14, color: colors.muted, fontWeight: '700' },
+  tabTextActive: { color: '#fff' },
   days: { paddingHorizontal: 12, paddingVertical: 12, gap: 8 },
-  dayChip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', minWidth: 76 },
+  dayChip: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', minWidth: 76 },
   dayChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   dayNum: { fontWeight: '700', color: colors.text, fontSize: 14 },
   dayDate: { fontSize: 12, color: colors.muted, marginTop: 2 },
@@ -396,23 +418,24 @@ const st = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.primary,
-    borderRadius: 16,
+    borderRadius: 22,
     padding: 14,
     marginBottom: 14,
   },
+  planAllIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   planAllTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
-  planAllSub: { color: '#CDE8E7', fontSize: 13, marginTop: 2 },
-  planAllChev: { color: '#fff', fontSize: 26, fontWeight: '700' },
-  noCity: { backgroundColor: colors.card, borderRadius: 14, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border },
+  planAllSub: { color: '#DCDCFF', fontSize: 13, marginTop: 2 },
+  noCity: { backgroundColor: colors.card, borderRadius: 18, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border },
   noCityText: { fontSize: 13, color: colors.muted, lineHeight: 19 },
   section: { fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 10, marginTop: 4 },
-  check: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 24, height: 24, borderRadius: 8, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.primary },
   checkMark: { color: '#fff', fontWeight: '800', fontSize: 14 },
   time: { backgroundColor: colors.primaryLight, color: colors.primaryDark, fontWeight: '700', fontSize: 13, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', flexShrink: 0 },
   actTitle: { fontSize: 16, fontWeight: '600', color: colors.text, flexShrink: 1 },
   doneText: { textDecorationLine: 'line-through', color: colors.muted },
-  meta: { fontSize: 13, color: colors.muted, marginTop: 4 },
+  meta: { fontSize: 13, color: colors.muted },
+  metaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 5, marginTop: 5 },
   remove: { color: colors.muted, fontSize: 16, paddingHorizontal: 4 },
   muted: { color: colors.muted, fontSize: 13 },
   big: { fontSize: 28, fontWeight: '800', color: colors.text, marginTop: 2 },
@@ -420,7 +443,7 @@ const st = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   catLabel: { fontSize: 14, color: colors.text },
   amount: { fontSize: 15, fontWeight: '700', color: colors.text },
-  addInput: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, fontSize: 16, backgroundColor: colors.card, color: colors.text },
+  addInput: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 12, fontSize: 16, backgroundColor: colors.card, color: colors.text },
   packRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
   packMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   packText: { fontSize: 16, color: colors.text },

@@ -5,22 +5,40 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Trip } from './src/types';
 import { colors } from './src/theme';
 import { loadTrips, saveTrips } from './src/storage';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from './src/settings';
+import { todayISO } from './src/utils';
+import { applyPlan } from './src/planner';
+import { AIAction, ChatMessage } from './src/ai';
+import HomeScreen from './src/screens/HomeScreen';
 import TripListScreen from './src/screens/TripListScreen';
 import TripDetailScreen from './src/screens/TripDetailScreen';
+import ShopScreen from './src/screens/ShopScreen';
+import AIScreen from './src/screens/AIScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
 import TripForm from './src/components/TripForm';
+import TariffsSheet from './src/components/TariffsSheet';
+import TabBar, { TabId } from './src/components/TabBar';
 import ConfirmHost from './src/components/ConfirmHost';
 
 export default function App() {
   const [trips, setTrips] = useState<Trip[]>([]);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [loaded, setLoaded] = useState(false);
+  const [tab, setTab] = useState<TabId>('home');
   const [openId, setOpenId] = useState<string | null>(null);
-  const [form, setForm] = useState<{ open: boolean; trip: Trip | null }>({ open: false, trip: null });
+  const [form, setForm] = useState<{ open: boolean; trip: Trip | null; preset?: string }>({ open: false, trip: null });
+  const [tariffs, setTariffs] = useState<null | 'welcome' | 'limit' | 'profile'>(null);
+  const [chat, setChat] = useState<ChatMessage[]>([]);
   const firstSave = useRef(true);
+  const firstSettings = useRef(true);
 
   useEffect(() => {
-    loadTrips().then((t) => {
+    Promise.all([loadTrips(), loadSettings()]).then(([t, s]) => {
       setTrips(t);
+      setSettings(s);
       setLoaded(true);
+      // Birinchi ochilishda tariflarni tanishtiramiz
+      if (!s.onboarded) setTariffs('welcome');
     });
   }, []);
 
@@ -34,6 +52,15 @@ export default function App() {
     saveTrips(trips);
   }, [trips, loaded]);
 
+  useEffect(() => {
+    if (!loaded) return;
+    if (firstSettings.current) {
+      firstSettings.current = false;
+      return;
+    }
+    saveSettings(settings);
+  }, [settings, loaded]);
+
   // Android "orqaga" tugmasi
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -41,52 +68,128 @@ export default function App() {
         setOpenId(null);
         return true;
       }
+      if (tab !== 'home') {
+        setTab('home');
+        return true;
+      }
       return false;
     });
     return () => sub.remove();
-  }, [openId]);
+  }, [openId, tab]);
 
   const upsert = (trip: Trip) => {
     const t = { ...trip, updatedAt: Date.now() };
     setTrips((prev) => (prev.some((x) => x.id === t.id) ? prev.map((x) => (x.id === t.id ? t : x)) : [...prev, t]));
   };
 
+  const patch = (p: Partial<Settings>) => setSettings((s) => ({ ...s, ...p }));
+
+  const spendAI = () =>
+    setSettings((s) => {
+      const today = todayISO();
+      return { ...s, aiDate: today, aiUsed: (s.aiDate === today ? s.aiUsed : 0) + 1 };
+    });
+
+  const runAction = (a: AIAction): boolean => {
+    if (a.type === 'openShop') {
+      setTab('shop');
+      return true;
+    }
+    if (a.type === 'newTrip') {
+      setForm({ open: true, trip: null, preset: a.destination });
+      return true;
+    }
+    const trip = trips.find((t) => t.id === a.tripId);
+    if (!trip) return false;
+    upsert(applyPlan(trip, a.date, a.items));
+    return true;
+  };
+
   const openTrip = trips.find((t) => t.id === openId) ?? null;
+
+  const screen = () => {
+    if (openTrip) {
+      return (
+        <TripDetailScreen
+          key={openTrip.id}
+          trip={openTrip}
+          onBack={() => setOpenId(null)}
+          onEdit={() => setForm({ open: true, trip: openTrip })}
+          onDelete={() => {
+            setTrips((prev) => prev.filter((t) => t.id !== openTrip.id));
+            setOpenId(null);
+          }}
+          onChange={upsert}
+        />
+      );
+    }
+    switch (tab) {
+      case 'trips':
+        return <TripListScreen trips={trips} onOpen={setOpenId} onAdd={() => setForm({ open: true, trip: null })} />;
+      case 'ai':
+        return (
+          <AIScreen
+            trips={trips}
+            settings={settings}
+            messages={chat}
+            setMessages={setChat}
+            onSpend={spendAI}
+            onLimit={() => setTariffs('limit')}
+            onAction={runAction}
+          />
+        );
+      case 'shop':
+        return <ShopScreen trips={trips} departure={settings.departure} onDeparture={(d) => patch({ departure: d })} />;
+      case 'profile':
+        return <ProfileScreen trips={trips} settings={settings} onChange={patch} onTariffs={() => setTariffs('profile')} />;
+      default:
+        return (
+          <HomeScreen
+            trips={trips}
+            settings={settings}
+            onOpenTrip={setOpenId}
+            onNewTrip={(d) => setForm({ open: true, trip: null, preset: d })}
+            onGoAI={() => setTab('ai')}
+            onGoShop={() => setTab('shop')}
+            onGoProfile={() => setTab('profile')}
+          />
+        );
+    }
+  };
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <SafeAreaView style={st.safe} edges={['top']}>
         <View style={st.body}>
           {!loaded ? (
             <View style={st.center}>
               <ActivityIndicator size="large" color={colors.primary} />
             </View>
-          ) : openTrip ? (
-            <TripDetailScreen
-              key={openTrip.id}
-              trip={openTrip}
-              onBack={() => setOpenId(null)}
-              onEdit={() => setForm({ open: true, trip: openTrip })}
-              onDelete={() => {
-                setTrips((prev) => prev.filter((t) => t.id !== openTrip.id));
-                setOpenId(null);
-              }}
-              onChange={upsert}
-            />
           ) : (
-            <TripListScreen trips={trips} onOpen={setOpenId} onAdd={() => setForm({ open: true, trip: null })} />
+            screen()
           )}
         </View>
+        {loaded && !openTrip && <TabBar tab={tab} onChange={setTab} />}
       </SafeAreaView>
       <TripForm
         visible={form.open}
         initial={form.trip}
+        preset={form.preset}
         onClose={() => setForm({ open: false, trip: null })}
         onSave={(t) => {
           upsert(t);
           setForm({ open: false, trip: null });
           setOpenId(t.id);
+        }}
+      />
+      <TariffsSheet
+        visible={tariffs !== null}
+        reason={tariffs ?? 'profile'}
+        current={settings.tier}
+        onClose={() => {
+          if (tariffs === 'welcome') patch({ onboarded: true });
+          setTariffs(null);
         }}
       />
       <ConfirmHost />
@@ -95,7 +198,7 @@ export default function App() {
 }
 
 const st = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.primary },
+  safe: { flex: 1, backgroundColor: colors.bg },
   body: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

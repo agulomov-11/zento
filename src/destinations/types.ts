@@ -29,6 +29,8 @@ export type Place = {
   /** Faqat ovqatlanish joylari uchun */
   tier?: BudgetStyle;
   meal?: MealType;
+  /** Oldindan chipta olish tavsiya etiladi — rasmiy sayt manzili */
+  ticket?: string;
 };
 
 export type City = {
@@ -41,5 +43,7 @@ export type City = {
   /** Hududlar — yaqinlik tartibida (qo'shnilar yonma-yon) */
   areas: string[];
   intro: string;
+  /** Aeroport/shahar IATA kodi (aviachipta havolalari uchun) */
+  iata: string;
   places: Place[];
 };

@@ -11,11 +11,13 @@ import { BudgetStyle } from '../destinations/types';
 type Props = {
   visible: boolean;
   initial?: Trip | null;
+  /** Bosh sahifadan tanlangan shahar (yangi sayohat uchun) */
+  preset?: string;
   onClose: () => void;
   onSave: (trip: Trip) => void;
 };
 
-export default function TripForm({ visible, initial, onClose, onSave }: Props) {
+export default function TripForm({ visible, initial, preset, onClose, onSave }: Props) {
   const [name, setName] = useState('');
   const [destination, setDestination] = useState('');
   const [startDate, setStart] = useState('');
@@ -28,15 +30,15 @@ export default function TripForm({ visible, initial, onClose, onSave }: Props) {
   useEffect(() => {
     if (!visible) return;
     const t = new Date();
-    setName(initial?.name ?? '');
-    setDestination(initial?.destination ?? '');
+    setName(initial?.name ?? (preset ? `${preset} sayohati` : ''));
+    setDestination(initial?.destination ?? preset ?? '');
     setStart(initial?.startDate ?? todayISO());
     setEnd(initial?.endDate ?? toISO(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 3)));
     setBudget(initial ? String(initial.budget || '') : '');
     setCurrency(initial?.currency ?? "so'm");
     setStyle(initial?.style ?? 2);
     setErrors({});
-  }, [visible, initial]);
+  }, [visible, initial, preset]);
 
   const submit = () => {
     const e: Record<string, string> = {};

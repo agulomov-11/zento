@@ -12,7 +12,61 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { colors, radius } from '../theme';
+import { Feather } from '@expo/vector-icons';
+import { colors, radius, shadow } from '../theme';
+
+export type IconName = React.ComponentProps<typeof Feather>['name'];
+
+/** Ingichka chiziqli ikonka (Feather to'plami) */
+export function Icon({ name, size = 20, color = colors.text }: { name: IconName; size?: number; color?: string }) {
+  return <Feather name={name} size={size} color={color} />;
+}
+
+/** Aylana ichidagi ikonka-tugma (orqaga, qo'ng'iroqcha va h.k.) */
+export function IconButton({
+  name,
+  onPress,
+  size = 44,
+  color = colors.text,
+  bg = colors.card,
+  style,
+  label,
+}: {
+  name: IconName;
+  onPress?: () => void;
+  size?: number;
+  color?: string;
+  bg?: string;
+  style?: ViewStyle;
+  label?: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      style={({ pressed }) => [
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' },
+        bg !== 'transparent' && s.iconBtnBorder,
+        pressed && { opacity: 0.7 },
+        style,
+      ]}
+    >
+      <Feather name={name} size={Math.round(size * 0.45)} color={color} />
+    </Pressable>
+  );
+}
+
+/** Kichik rangli belgi: "Kutilmoqda", "Davom etmoqda" */
+export function Pill({ text, color, bg, icon }: { text: string; color: string; bg: string; icon?: IconName }) {
+  return (
+    <View style={[s.pill, { backgroundColor: bg }]}>
+      {icon && <Feather name={icon} size={12} color={color} />}
+      <Text style={[s.pillText, { color }]}>{text}</Text>
+    </View>
+  );
+}
 
 export function Button({
   title,
@@ -36,7 +90,7 @@ export function Button({
       style={({ pressed }) => [
         s.btn,
         { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 },
-        variant === 'ghost' && { borderWidth: 1, borderColor: colors.primary },
+        variant === 'ghost' && { borderWidth: 1.5, borderColor: colors.primary },
         style,
       ]}
     >
@@ -77,9 +131,7 @@ export function Sheet({
         <View style={s.sheet}>
           <View style={s.sheetHeader}>
             <Text style={s.sheetTitle}>{title}</Text>
-            <Pressable onPress={onClose} hitSlop={12}>
-              <Text style={s.close}>✕</Text>
-            </Pressable>
+            <IconButton name="x" onPress={onClose} size={36} bg={colors.bg} label="Yopish" />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
             {children}
@@ -107,7 +159,7 @@ export function Empty({ icon, title, hint }: { icon: string; title: string; hint
 export function Fab({ onPress, label = '+' }: { onPress: () => void; label?: string }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.fab, pressed && { opacity: 0.85 }]}>
-      <Text style={s.fabText}>{label}</Text>
+      {label === '+' ? <Feather name="plus" size={28} color="#fff" /> : <Text style={s.fabText}>{label}</Text>}
     </Pressable>
   );
 }
@@ -122,25 +174,28 @@ export function ProgressBar({ value, color = colors.primary }: { value: number; 
 }
 
 const s = StyleSheet.create({
-  btn: { paddingVertical: 13, paddingHorizontal: 18, borderRadius: 12, alignItems: 'center' },
+  btn: { paddingVertical: 14, paddingHorizontal: 20, borderRadius: 999, alignItems: 'center' },
+  iconBtnBorder: { borderWidth: 1, borderColor: colors.border },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  pillText: { fontSize: 12, fontWeight: '700' },
   btnText: { fontSize: 16, fontWeight: '600' },
   label: { fontSize: 13, color: colors.muted, marginBottom: 6, fontWeight: '600' },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: 16,
     color: colors.text,
-    backgroundColor: '#FAFBFC',
+    backgroundColor: '#F7F7FC',
   },
   error: { color: colors.danger, fontSize: 12, marginTop: 4 },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(20,20,50,0.4)' },
   sheet: {
     backgroundColor: colors.card,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingHorizontal: 20,
     paddingTop: 16,
     maxHeight: '90%',
@@ -155,11 +210,7 @@ const s = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radius,
     padding: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    ...shadow,
   },
   empty: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 },
   emptyTitle: { fontSize: 17, fontWeight: '600', color: colors.text, marginTop: 12, textAlign: 'center' },
@@ -167,20 +218,20 @@ const s = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: 20,
-    bottom: 28,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: colors.accent,
+    bottom: 24,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   fabText: { color: '#fff', fontSize: 30, fontWeight: '500', marginTop: -2 },
-  track: { height: 8, backgroundColor: colors.border, borderRadius: 4, overflow: 'hidden' },
+  track: { height: 8, backgroundColor: colors.primaryLight, borderRadius: 4, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 4 },
 });
