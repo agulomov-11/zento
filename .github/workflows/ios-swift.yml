@@ -1,0 +1,24 @@
+name: iOS (Swift)
+
+on:
+  push:
+    paths: ["swift-ios/**", ".github/workflows/ios-swift.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: swift-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen o'rnatish
+        run: brew install xcodegen
+      - name: Xcode loyihasini yaratish
+        run: xcodegen
+      - name: Simulyator uchun kompilyatsiya (imzosiz)
+        run: |
+          xcodebuild -project SayohatRejasi.xcodeproj -scheme SayohatRejasi \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
