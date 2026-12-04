@@ -340,6 +340,34 @@ export function suggestTrip(trip: Trip, city: City): DayPlan[] {
     .filter((p) => p.items.length > 0);
 }
 
+/**
+ * Bitta kun uchun taklif, lekin butun sayohat kontekstida: oldingi (hali rejasiz)
+ * kunlarga taklif qilinadigan joylar va restoranlar bu kunga takrorlanmaydi.
+ */
+export function suggestDayInTrip(trip: Trip, city: City, date: string): DayPlan {
+  const first = firstPlannableDay(trip);
+  if (!first || date <= first) return suggestDay(trip, city, date);
+  const used: Used = { places: new Set(), meals: new Set() };
+  const pace = computePace(trip, first);
+  for (const d of tripDays(trip.startDate, trip.endDate)) {
+    if (d < first || d >= date) continue;
+    if (trip.activities.some((a) => a.date === d && isSight(a))) {
+      // O'z rejasi bor kunning restoranlari ham takrorlanmasin
+      trip.activities.filter((a) => a.date === d && a.kind === 'ovqat' && a.placeId).forEach((a) => used.meals.add(a.placeId as string));
+      continue;
+    }
+    suggestDay(trip, city, d, used, pace);
+  }
+  return suggestDay(trip, city, date, used);
+}
+
+/** Kun hududi uchun o'qishli yozuv: "Eski shahar atrofida", "Shahar tashqarisida" */
+export function areaLabel(area: string): string {
+  if (area === 'Atrof') return 'Shahar tashqarisida';
+  if (/atrofi$/i.test(area)) return area.replace(/atrofi$/i, 'atrofida');
+  return `${area} atrofida`;
+}
+
 /** Taklif qilingan elementni rejadagi ishga aylantiradi */
 export function toActivity(item: PlanItem, date: string): Activity {
   const p = item.place;

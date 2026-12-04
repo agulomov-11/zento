@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
-import { DayPlan, formatUsd, MEAL_LABEL, placeIcon, STYLE_INFO, suggestTrip } from '../planner';
+import { areaLabel, DayPlan, formatUsd, MEAL_LABEL, placeIcon, STYLE_INFO, suggestTrip } from '../planner';
 import { colors } from '../theme';
 import { Trip } from '../types';
 import { formatDate, tripDays } from '../utils';
@@ -55,7 +55,7 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
               </Text>
               <Text style={st.cost}>{formatUsd(p.estCost)}</Text>
             </View>
-            {p.area && <Text style={st.area}>📍 {p.area} atrofida</Text>}
+            {p.area && <Text style={st.area}>📍 {areaLabel(p.area)}</Text>}
             {p.items.map((it) => (
               <Text key={it.key} style={[st.item, it.meal && { color: colors.muted }]} numberOfLines={1}>
                 <Text style={st.time}>{it.time}</Text> {placeIcon(it.place)} {it.meal ? `${MEAL_LABEL[it.meal]}: ` : ''}

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City, Place } from '../destinations/types';
-import { DayPlan, formatUsd, MEAL_LABEL, PlanItem, placeIcon, suggestDay } from '../planner';
+import { areaLabel, DayPlan, formatUsd, MEAL_LABEL, PlanItem, placeIcon, suggestDayInTrip } from '../planner';
 import { colors } from '../theme';
 import { Trip } from '../types';
 import { Button } from './ui';
@@ -20,7 +20,7 @@ type Props = {
 export default function SuggestionCard({ trip, city, date, onApply }: Props) {
   // Faqat rejaga ta'sir qiladigan o'zgarishlarda qayta hisoblanadi (jomadon va h.k. emas)
   const plan: DayPlan = useMemo(
-    () => suggestDay(trip, city, date),
+    () => suggestDayInTrip(trip, city, date),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [trip.activities, trip.style, trip.startDate, trip.endDate, city, date]
   );
@@ -39,7 +39,13 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
 
   useEffect(() => setOpen(!hasOwnPlan), [date, hasOwnPlan]);
 
-  if (plan.items.length === 0 && plan.alternatives.length === 0) return null;
+  if (plan.items.length === 0 && plan.alternatives.length === 0) {
+    return hasOwnPlan ? null : (
+      <View style={st.collapsed}>
+        <Text style={st.collapsedText}>🌿 Shahardagi asosiy joylar oldingi kunlarga taqsimlandi — bu kun erkin dam olish uchun.</Text>
+      </View>
+    );
+  }
 
   const shownIds = new Set(items.map((i) => i.place.id));
 
@@ -86,8 +92,10 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
           <Text style={st.title}>✨ Zento taklifi</Text>
           <Text style={st.sub}>
             {sightCount > 0
-              ? `${sightCount} ta ish${plan.area ? ` · ${plan.area} atrofida` : ''} · ${formatUsd(plan.estCost)}`
-              : "Bu kun rejangiz to'la. Vaqt qolsa, quyidagilarni ko'ring:"}
+              ? `${sightCount} ta ish${plan.area ? ` · ${areaLabel(plan.area)}` : ''} · ${formatUsd(plan.estCost)}`
+              : hasOwnPlan
+                ? "Bu kun rejangiz to'la. Vaqt qolsa, quyidagilarni ko'ring:"
+                : "Asosiy joylar oldingi kunlarga taqsimlandi. Bu kunni dam olishga yoki quyidagilarga qoldiring:"}
           </Text>
         </View>
         {hasOwnPlan && (
