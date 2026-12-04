@@ -5,7 +5,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Sayohat">
+        android:theme="@style/Theme.Zento">
         <activity
             android:name=".MainActivity"
             android:exported="true"

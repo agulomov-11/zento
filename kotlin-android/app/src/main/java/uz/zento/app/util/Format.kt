@@ -1,4 +1,4 @@
-package uz.sayohat.app.util
+package uz.zento.app.util
 
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols

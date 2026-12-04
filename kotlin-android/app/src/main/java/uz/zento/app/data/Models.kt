@@ -1,4 +1,4 @@
-package uz.sayohat.app.data
+package uz.zento.app.data
 
 import kotlinx.serialization.Serializable
 

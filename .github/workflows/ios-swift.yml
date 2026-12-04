@@ -19,6 +19,6 @@ jobs:
         run: xcodegen
       - name: Simulyator uchun kompilyatsiya (imzosiz)
         run: |
-          xcodebuild -project SayohatRejasi.xcodeproj -scheme SayohatRejasi \
+          xcodebuild -project Zento.xcodeproj -scheme Zento \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build

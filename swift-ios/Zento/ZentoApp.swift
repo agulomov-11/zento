@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct SayohatRejasiApp: App {
+struct ZentoApp: App {
     @StateObject private var store = TripStore()
 
     var body: some Scene {

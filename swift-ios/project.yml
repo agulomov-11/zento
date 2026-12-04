@@ -1,21 +1,21 @@
-# XcodeGen konfiguratsiyasi: `brew install xcodegen && xcodegen` -> SayohatRejasi.xcodeproj
-name: SayohatRejasi
+# XcodeGen konfiguratsiyasi: `brew install xcodegen && xcodegen` -> Zento.xcodeproj
+name: Zento
 options:
-  bundleIdPrefix: uz.sayohat
+  bundleIdPrefix: uz.zento
   deploymentTarget:
     iOS: "16.0"
 targets:
-  SayohatRejasi:
+  Zento:
     type: application
     platform: iOS
-    sources: [SayohatRejasi]
+    sources: [Zento]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: uz.sayohat.app
+        PRODUCT_BUNDLE_IDENTIFIER: uz.zento.app
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "Sayohat Rejasi"
+        INFOPLIST_KEY_CFBundleDisplayName: "Zento"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         SWIFT_VERSION: "5.0"

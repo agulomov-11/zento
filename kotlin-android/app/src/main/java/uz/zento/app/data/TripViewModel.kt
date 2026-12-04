@@ -1,4 +1,4 @@
-package uz.sayohat.app.data
+package uz.zento.app.data
 
 import android.app.Application
 import androidx.compose.runtime.getValue

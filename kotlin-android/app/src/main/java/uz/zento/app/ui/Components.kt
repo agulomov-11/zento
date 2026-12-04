@@ -1,4 +1,4 @@
-package uz.sayohat.app.ui
+package uz.zento.app.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,10 +28,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import uz.sayohat.app.ui.theme.BorderColor
-import uz.sayohat.app.ui.theme.Danger
-import uz.sayohat.app.ui.theme.Muted
-import uz.sayohat.app.ui.theme.Primary
+import uz.zento.app.ui.theme.BorderColor
+import uz.zento.app.ui.theme.Danger
+import uz.zento.app.ui.theme.Muted
+import uz.zento.app.ui.theme.Primary
 
 @Composable
 fun AppCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {

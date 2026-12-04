@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Sayohat Rejasi",
-    "slug": "sayohat",
+    "name": "Zento",
+    "slug": "zento",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "uz.sayohat.rejasi"
+      "bundleIdentifier": "uz.zento.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "uz.sayohat.rejasi"
+      "package": "uz.zento.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"

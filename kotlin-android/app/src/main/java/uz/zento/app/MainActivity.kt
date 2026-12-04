@@ -1,4 +1,4 @@
-package uz.sayohat.app
+package uz.zento.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -17,19 +17,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import uz.sayohat.app.data.Trip
-import uz.sayohat.app.data.TripViewModel
-import uz.sayohat.app.ui.TripDetailScreen
-import uz.sayohat.app.ui.TripFormSheet
-import uz.sayohat.app.ui.TripListScreen
-import uz.sayohat.app.ui.theme.SayohatTheme
+import uz.zento.app.data.Trip
+import uz.zento.app.data.TripViewModel
+import uz.zento.app.ui.TripDetailScreen
+import uz.zento.app.ui.TripFormSheet
+import uz.zento.app.ui.TripListScreen
+import uz.zento.app.ui.theme.ZentoTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SayohatTheme {
+            ZentoTheme {
                 val vm: TripViewModel = viewModel()
                 val trips by vm.trips.collectAsStateWithLifecycle()
                 var openId by rememberSaveable { mutableStateOf<String?>(null) }

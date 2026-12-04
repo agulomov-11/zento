@@ -1,4 +1,4 @@
-package uz.sayohat.app.ui.theme
+package uz.zento.app.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
@@ -34,6 +34,6 @@ private val scheme = lightColorScheme(
 )
 
 @Composable
-fun SayohatTheme(content: @Composable () -> Unit) {
+fun ZentoTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }

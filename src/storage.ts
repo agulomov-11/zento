@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Trip } from './types';
 
-const KEY = 'sayohat.trips.v1';
+const KEY = 'zento.trips.v1';
 
 export async function loadTrips(): Promise<Trip[]> {
   try {

@@ -1,6 +1,6 @@
-# Sayohat Rejasi 🧳
+# Zento 🧳
 
-Sayohatlarni rejalashtirish uchun mobil ilova. Bitta ilovaning uchta versiyasi bor:
+**Zento** — sayohatlarni rejalashtirish uchun mobil ilova. Bitta ilovaning uchta versiyasi bor:
 
 | Papka | Til | Platforma | Qanday ochiladi |
 |---|---|---|---|
@@ -54,10 +54,10 @@ Terminaldan: `cd kotlin-android && ./gradlew assembleDebug` → `app/build/outpu
 ## Swift (iOS) versiyasi
 Mac va Xcode 15+ kerak.
 1. `brew install xcodegen`
-2. `cd swift-ios && xcodegen` → `SayohatRejasi.xcodeproj` yaratiladi
+2. `cd swift-ios && xcodegen` → `Zento.xcodeproj` yaratiladi
 3. Xcode'da oching va ▶️ Run (iPhone simulyatori yoki telefon).
 
-XcodeGen'siz: Xcode → New Project → iOS App (nomi `SayohatRejasi`, SwiftUI) → `swift-ios/SayohatRejasi` ichidagi `.swift` fayllarni loyihaga sudrab tashlang.
+XcodeGen'siz: Xcode → New Project → iOS App (nomi `Zento`, SwiftUI) → `swift-ios/Zento` ichidagi `.swift` fayllarni loyihaga sudrab tashlang.
 
 ## GitHub Actions
 Har bir `push` da avtomatik tekshiruv ishlaydi (**Actions** bo'limi):

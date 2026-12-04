@@ -1,4 +1,4 @@
-package uz.sayohat.app.ui
+package uz.zento.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,18 +27,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import uz.sayohat.app.data.Trip
-import uz.sayohat.app.ui.theme.Accent
-import uz.sayohat.app.ui.theme.Bg
-import uz.sayohat.app.ui.theme.Danger
-import uz.sayohat.app.ui.theme.Muted
-import uz.sayohat.app.ui.theme.OnPrimarySoft
-import uz.sayohat.app.ui.theme.Primary
-import uz.sayohat.app.ui.theme.Success
-import uz.sayohat.app.util.StatusKind
-import uz.sayohat.app.util.formatMoney
-import uz.sayohat.app.util.formatRange
-import uz.sayohat.app.util.tripStatus
+import uz.zento.app.data.Trip
+import uz.zento.app.ui.theme.Accent
+import uz.zento.app.ui.theme.Bg
+import uz.zento.app.ui.theme.Danger
+import uz.zento.app.ui.theme.Muted
+import uz.zento.app.ui.theme.OnPrimarySoft
+import uz.zento.app.ui.theme.Primary
+import uz.zento.app.ui.theme.Success
+import uz.zento.app.util.StatusKind
+import uz.zento.app.util.formatMoney
+import uz.zento.app.util.formatRange
+import uz.zento.app.util.tripStatus
 
 fun statusColor(kind: StatusKind) = when (kind) {
     StatusKind.UPCOMING -> Accent

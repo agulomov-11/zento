@@ -1,4 +1,4 @@
-package uz.sayohat.app.ui
+package uz.zento.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,28 +47,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import uz.sayohat.app.data.Activity
-import uz.sayohat.app.data.Expense
-import uz.sayohat.app.data.ExpenseCategory
-import uz.sayohat.app.data.PackingItem
-import uz.sayohat.app.data.Trip
-import uz.sayohat.app.ui.theme.Accent
-import uz.sayohat.app.ui.theme.Bg
-import uz.sayohat.app.ui.theme.BorderColor
-import uz.sayohat.app.ui.theme.Danger
-import uz.sayohat.app.ui.theme.Muted
-import uz.sayohat.app.ui.theme.OnPrimarySoft
-import uz.sayohat.app.ui.theme.Primary
-import uz.sayohat.app.ui.theme.PrimaryDark
-import uz.sayohat.app.ui.theme.PrimaryLight
-import uz.sayohat.app.ui.theme.Success
-import uz.sayohat.app.util.formatDate
-import uz.sayohat.app.util.formatMoney
-import uz.sayohat.app.util.formatRange
-import uz.sayohat.app.util.today
-import uz.sayohat.app.util.tripDays
-import uz.sayohat.app.util.tripStatus
-import uz.sayohat.app.util.uid
+import uz.zento.app.data.Activity
+import uz.zento.app.data.Expense
+import uz.zento.app.data.ExpenseCategory
+import uz.zento.app.data.PackingItem
+import uz.zento.app.data.Trip
+import uz.zento.app.ui.theme.Accent
+import uz.zento.app.ui.theme.Bg
+import uz.zento.app.ui.theme.BorderColor
+import uz.zento.app.ui.theme.Danger
+import uz.zento.app.ui.theme.Muted
+import uz.zento.app.ui.theme.OnPrimarySoft
+import uz.zento.app.ui.theme.Primary
+import uz.zento.app.ui.theme.PrimaryDark
+import uz.zento.app.ui.theme.PrimaryLight
+import uz.zento.app.ui.theme.Success
+import uz.zento.app.util.formatDate
+import uz.zento.app.util.formatMoney
+import uz.zento.app.util.formatRange
+import uz.zento.app.util.today
+import uz.zento.app.util.tripDays
+import uz.zento.app.util.tripStatus
+import uz.zento.app.util.uid
 
 private val TABS = listOf("🗺️ Reja", "💰 Byudjet", "🎒 Jomadon")
 

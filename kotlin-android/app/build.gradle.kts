@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "uz.sayohat.app"
+    namespace = "uz.zento.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "uz.sayohat.app"
+        applicationId = "uz.zento.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
