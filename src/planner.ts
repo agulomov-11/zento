@@ -116,8 +116,19 @@ const weekday = (date: string) => parseDate(date)?.getDay() ?? -1;
 
 const isOpen = (p: Place, date: string) => !p.closed?.includes(weekday(date));
 
+/** Hudud qaysi uzoq guruhga tegishli (guruhlar bo'lmasa — 0) */
+export const regionOf = (city: City, area: string) => {
+  if (!city.regions || area === '*') return 0;
+  const i = city.regions.findIndex((r) => r.includes(area));
+  return i < 0 ? 0 : i;
+};
+
+/** Ikki hudud bir kunda birlasha oladimi */
+const sameRegion = (city: City, a: string | null, b: string) => !a || !city.regions || regionOf(city, a) === regionOf(city, b);
+
 const areaDistance = (city: City, a: string, b: string) => {
   if (a === '*' || b === '*') return 0;
+  if (!sameRegion(city, a, b)) return 99;
   const i = city.areas.indexOf(a);
   const j = city.areas.indexOf(b);
   return i < 0 || j < 0 ? 3 : Math.abs(i - j);
@@ -171,13 +182,13 @@ export type DayPlan = {
   estCost: number;
 };
 
-type Used = { places: Set<string>; meals: Set<string> };
+type Used = { places: Set<string>; meals: Set<string>; /** oldingi kunning uzoq guruhi */ region?: number };
 
 function chooseMeal(city: City, meal: MealType, style: BudgetStyle, area: string | null, used: Set<string>): Place | null {
   // Ball qancha kichik bo'lsa, shuncha yaxshi:
   // byudjetdan qimmat joy — katta jarima, arzonroq joy — kichik jarima,
   // uzoq hudud — har qadam uchun jarima, takror joy — o'rtacha jarima.
-  const pool = city.places.filter((p) => p.kind === 'ovqat' && p.meal === meal);
+  const pool = city.places.filter((p) => p.kind === 'ovqat' && p.meal === meal && sameRegion(city, area, p.area));
   let best: Place | null = null;
   let bestScore = Infinity;
   for (const p of pool) {
@@ -244,8 +255,16 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
         .sort((x, y) => eff(x) - eff(y))
         .slice(0, Math.max(1, freeSlots))
         .reduce((sum, p) => sum + Math.max(0.5, 4 - eff(p)) ** 2, 0);
-    area = [...city.areas].sort((a, b) => score(b) - score(a) || city.areas.indexOf(a) - city.areas.indexOf(b))[0];
+    // Uzoq guruhlar bo'lsa — joy qolguncha oldingi kundagi guruhda davom etamiz
+    let pool = city.areas;
+    if (city.regions) {
+      const cur = used?.region ?? 0;
+      const inCur = city.areas.filter((a) => regionOf(city, a) === cur && score(a) > 0);
+      pool = inCur.length ? inCur : city.areas.filter((a) => score(a) > 0);
+    }
+    area = [...pool].sort((a, b) => score(b) - score(a) || city.areas.indexOf(a) - city.areas.indexOf(b))[0] ?? null;
   }
+  if (used && area && city.regions) used.region = regionOf(city, area);
 
   if (area && freeSlots > 0) {
     const ordered = [...candidates].sort(
@@ -306,14 +325,14 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
 
   // 4) Almashtirish uchun variantlar
   const alternatives = candidates
-    .filter((p) => !usedPlaces.has(p.id))
+    .filter((p) => !usedPlaces.has(p.id) && sameRegion(city, area, p.area))
     .sort(
       (a, b) =>
         (area ? areaDistance(city, area, a.area) - areaDistance(city, area, b.area) : 0) || eff(a) - eff(b)
     )
     .slice(0, 6);
   const mealAlternatives = city.places
-    .filter((p) => p.kind === 'ovqat' && p.id !== lunch?.id && p.id !== dinner?.id && (p.tier ?? 2) <= Math.max(style, 1))
+    .filter((p) => p.kind === 'ovqat' && p.id !== lunch?.id && p.id !== dinner?.id && (p.tier ?? 2) <= Math.max(style, 1) && sameRegion(city, area, p.area))
     .sort((a, b) => Math.abs((a.tier ?? 2) - style) - Math.abs((b.tier ?? 2) - style))
     .slice(0, 6);
 

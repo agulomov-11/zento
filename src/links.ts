@@ -104,8 +104,19 @@ export function flightLinks(q: TripQuery, from: string): LinkItem[] {
   return items;
 }
 
-/** O'zbekiston ichidagi sayohat uchun poyezd */
+/** Poyezd: O'zbekiston ichida va Makka–Madina tezyurar poyezdi */
 export function trainLinks(q: TripQuery): LinkItem[] {
+  if (q.city?.id === 'makka') {
+    return [
+      {
+        id: 'haramain',
+        title: 'Haramayn tezyurar poyezdi',
+        subtitle: "Makka ↔ Madina, ~2,5 soat — chiptani oldindan oling",
+        icon: 'navigation',
+        url: 'https://sar.hhr.sa',
+      },
+    ];
+  }
   if (q.city?.country !== "O'zbekiston") return [];
   return [
     {
@@ -118,8 +129,8 @@ export function trainLinks(q: TripQuery): LinkItem[] {
   ];
 }
 
-/** Bron saytlari qidiruvi uchun inglizcha nom */
-function searchName(c: City): string {
+/** Bron saytlari va xarita qidiruvi uchun inglizcha nom */
+export function searchName(c: City): string {
   const EN: Record<string, string> = {
     istanbul: 'Istanbul',
     antalya: 'Antalya',

@@ -31,6 +31,33 @@ export type Place = {
   meal?: MealType;
   /** Oldindan chipta olish tavsiya etiladi — rasmiy sayt manzili */
   ticket?: string;
+  /** Xaritada qidirish uchun nom (lotin/mahalliy), agar o'zbekcha nomdan farq qilsa */
+  map?: string;
+};
+
+/** Shahar ichidagi transport turi */
+export type TransitMode = 'piyoda' | 'metro' | 'tramvay' | 'avtobus' | 'parom' | 'taksi' | 'poyezd' | 'funikulyor' | 'kanat' | 'monorels';
+
+/** Ikki hudud orasida qanday borish mumkin */
+export type TransitLink = {
+  a: string;
+  b: string;
+  mode: TransitMode;
+  /** Masalan: "T1 tramvay: Sultanahmet → Kabataş" */
+  line: string;
+  /** Taxminiy vaqt, daqiqa */
+  min: number;
+  /** Taxminiy narx, USD, 1 kishi */
+  cost: number;
+};
+
+export type Transit = {
+  /** Transport kartasi / chipta haqida bir jumla */
+  card: string;
+  tips: string[];
+  links: TransitLink[];
+  /** Aniq yo'l topilmasa */
+  fallback: Omit<TransitLink, 'a' | 'b'>;
 };
 
 export type City = {
@@ -45,5 +72,10 @@ export type City = {
   intro: string;
   /** Aeroport/shahar IATA kodi (aviachipta havolalari uchun) */
   iata: string;
+  /**
+   * Bir-biridan uzoq hudud guruhlari (masalan, Makka va Madina). Bir kunda faqat bitta
+   * guruhdagi joylar taklif qilinadi va kunlar guruhlar bo'yicha ketma-ket boradi.
+   */
+  regions?: string[][];
   places: Place[];
 };

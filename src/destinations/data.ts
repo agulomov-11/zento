@@ -1,4 +1,6 @@
-import { BudgetStyle, City, DayPart, MealType, Place, PlaceKind } from './types';
+import { City } from './types';
+import { CHURCH, f, s } from './helpers';
+import { MORE_CITIES } from './data2';
 
 /*
  * Zento joylar bazasi.
@@ -6,39 +8,9 @@ import { BudgetStyle, City, DayPart, MealType, Place, PlaceKind } from './types'
  * ilova foydalanuvchiga buni eslatib turadi.
  */
 
-/** Diqqatga sazovor joy */
-const s = (
-  id: string,
-  name: string,
-  kind: PlaceKind,
-  area: string,
-  hours: number,
-  cost: number,
-  time: DayPart,
-  priority: 1 | 2 | 3,
-  tip: string,
-  extra: Partial<Place> = {}
-): Place => ({ id, name, kind, area, hours, cost, time, priority, tip, ...extra });
 
-/** Ovqatlanish joyi */
-const f = (id: string, name: string, area: string, tier: BudgetStyle, cost: number, meal: MealType, tip: string): Place => ({
-  id,
-  name,
-  kind: 'ovqat',
-  area,
-  hours: meal === 'shirinlik' ? 0.5 : 1,
-  cost,
-  time: meal === 'kechki' ? 'kechqurun' : 'kunduz',
-  priority: 2,
-  tip,
-  tier,
-  meal,
-  icon: meal === 'shirinlik' ? '🍰' : undefined,
-});
 
-const CHURCH = { icon: '⛪' };
-
-export const CITIES: City[] = [
+const BASE_CITIES: City[] = [
   // ───────────────────────── TURKIYA ─────────────────────────
   {
     id: 'istanbul',
@@ -111,6 +83,10 @@ export const CITIES: City[] = [
       f('ant-port-baliq', 'Portdagi baliq restoranlari', 'Kaleiçi', 2, 30, 'kechki', "Yangi baliq. Narxni buyurtmadan oldin so'rang."),
       f('ant-7mehmet', '7 Mehmet', 'Konyaaltı', 2, 35, 'kechki', "1937-yildan beri ishlab kelayotgan mashhur restoran."),
       f('ant-seraser', 'Seraser Fine Dining', 'Kaleiçi', 3, 80, 'kechki', "Kaleiçi'dagi hashamatli O'rta yer dengizi oshxonasi."),
+      f('ant-konyaalti-cafe', "Konyaaltı qirg'og'i kafelari", 'Konyaaltı', 1, 10, 'tushlik', "Plyaj yonida gözleme, ko'fta va salatlar."),
+      f('ant-markaz-kabob', 'Shahar markazidagi kabobxonalar', 'Shahar markazi', 1, 12, 'kechki', "Adana va urfa kabob — mahalliylar ovqatlanadigan joylar."),
+      f('ant-dondurma', "Maraş muzqaymog'i", 'Kaleiçi', 1, 3, 'shirinlik', "Cho'ziluvchan turk muzqaymog'i — sotuvchining o'yinlari bilan."),
+      f('ant-baklava', 'Baqlavaxonalar', 'Shahar markazi', 1, 5, 'shirinlik', 'Pistali baqlava va turk choyi.'),
     ],
   },
   // ───────────────────────── BAA ─────────────────────────
@@ -145,6 +121,9 @@ export const CITIES: City[] = [
       f('dxb-pier7', "Pier 7 restoranlari", 'Marina', 2, 40, 'kechki', "Marina manzarali bir nechta restoranlar bir binoda."),
       f('dxb-atmosphere', 'At.mosphere (Burj Xalifa)', 'Downtown', 3, 150, 'kechki', "Burj Xalifaning 122-qavatidagi restoran."),
       f('dxb-pierchic', 'Pierchic', 'Jumeira', 3, 120, 'kechki', "Dengiz ustidagi baliq restorani, Burj al-Arab manzarasi."),
+      f('dxb-jbr-lunch', "JBR qirg'og'i kafelari", 'Marina', 1, 15, 'tushlik', "Dengiz bo'yida shaurma, salatlar va sharbatlar."),
+      f('dxb-luqaimat', 'Luqaymat va kunafa', 'Eski Dubay', 1, 4, 'shirinlik', 'Asalli luqaymat va issiq kunafa.'),
+      f('dxb-camel', "Tuya suti shirinliklari", 'Downtown', 1, 5, 'shirinlik', "Dubay Mall'da tuya sutidan muzqaymoq va shokolad."),
     ],
   },
   // ───────────────────────── O'ZBEKISTON ─────────────────────────
@@ -173,6 +152,10 @@ export const CITIES: City[] = [
       f('sam-karimbek', 'Karimbek', 'Registon', 2, 15, 'kechki', "Milliy taomlar va keng zal."),
       f('sam-platan', 'Platan', 'Registon', 2, 15, 'kechki', "Ko'p yillik mashhur restoran, milliy va yevropa taomlari."),
       f('sam-silkroad', 'Silk Road Samarkand majmuasi restoranlari', 'Atrof', 3, 40, 'kechki', "Yangi turistik majmuadagi zamonaviy restoranlar."),
+      f('sam-palov', 'Samarqand palovxonalari', 'Shimoliy', 1, 6, 'tushlik', 'Katta qozonlarda tushgacha tayyorlanadigan samarqand oshi — erta boring.'),
+      f('sam-shashlik', 'Afrosiyob shashlikxonalari', 'Afrosiyob', 1, 10, 'kechki', "Qo'y go'shti shashlik, non va salat."),
+      f('sam-non', 'Samarqand noni va holva', 'Shimoliy', 1, 2, 'shirinlik', 'Siyob bozorida issiq non, navvot va holva.'),
+      f('sam-choy', 'Registon choyxonalari', 'Registon', 1, 3, 'shirinlik', "Ko'k choy, parvarda va quruq mevalar."),
     ],
   },
   {
@@ -200,6 +183,10 @@ export const CITIES: City[] = [
       f('bux-somsa', 'Somsa va shashlik joylari', 'Ark atrofi', 1, 6, 'kechki', "Tandir somsa — Buxoroda albatta tatib ko'ring."),
       f('bux-old-bukhara', 'Old Bukhara', 'Markaz', 2, 15, 'kechki', "Tarixiy binoda milliy taomlar."),
       f('bux-show', 'Nodir Devonbegi madrasasida folklor shou va kechki ovqat', 'Markaz', 3, 30, 'kechki', "Milliy musiqa, raqs va kiyimlar namoyishi."),
+      f('bux-ark-lunch', 'Ark atrofidagi choyxonalar', 'Ark atrofi', 1, 6, 'tushlik', "Palov, sho'rva va kabob."),
+      f('bux-tandir-somsa', 'Tandir somsa', 'Markaz', 1, 3, 'tushlik', 'Issiq tandir somsa va choy.'),
+      f('bux-halva', 'Buxoro holvasi va navvot', 'Markaz', 1, 2, 'shirinlik', 'Savdo gumbazlaridagi shirinlik rastalari.'),
+      f('bux-silkroad', 'Silk Road choyxonasi', 'Markaz', 1, 4, 'shirinlik', 'Ziravorli choy va sharq shirinliklari.'),
     ],
   },
   {
@@ -226,6 +213,10 @@ export const CITIES: City[] = [
       f('xiv-tuxumbarak', 'Tuxum barak joylari', 'Sharqiy qism', 1, 5, 'kechki', "Xorazmning mashhur tuxumli chuchvarasi."),
       f('xiv-terrassa', 'Terrassa Cafe', "G'arbiy qism", 2, 12, 'kechki', "Tom ustida Ichan qal'a manzarasi bilan kechki ovqat."),
       f('xiv-orient', 'Orient Star (Aminxon madrasasi) restorani', "G'arbiy qism", 3, 25, 'kechki', "Madrasa-mehmonxonadagi restoran."),
+      f('xiv-shivit', 'Shivit oshi joylari', "G'arbiy qism", 1, 5, 'tushlik', "Ko'k shivit oshi — Xorazmning o'ziga xos taomi."),
+      f('xiv-east-lunch', 'Sharqiy qism choyxonalari', 'Sharqiy qism', 1, 6, 'tushlik', 'Palov va tuxum barak.'),
+      f('xiv-qovun', 'Xorazm qovuni va quruq mevalar', 'Markaz', 1, 2, 'shirinlik', 'Mavsumda shirin qovun, qishda quruq mevalar.'),
+      f('xiv-choy', 'Minora yonidagi choyxona', 'Sharqiy qism', 1, 3, 'shirinlik', 'Choy va milliy shirinliklar.'),
     ],
   },
   // ───────────────────────── YEVROPA ─────────────────────────
@@ -258,6 +249,8 @@ export const CITIES: City[] = [
       f('par-maisonrose', 'La Maison Rose', 'Monmartr', 2, 30, 'tushlik', "Monmartrdagi mashhur pushti kafe."),
       f('par-entrecote', "Le Relais de l'Entrecôte", 'Yelisey', 2, 40, 'kechki', "Faqat bitta taom — maxsus sousli steyk-friz."),
       f('par-julesverne', 'Le Jules Verne', 'Eyfel', 3, 250, 'kechki', "Eyfel minorasining ichidagi restoran. Oldindan band qiling."),
+      f('par-marais-cafe', 'Marais kafelari', 'Marais', 1, 20, 'kechki', 'Kichik bistro va kafelar.'),
+      f('par-laduree', 'Ladurée makaronlari', 'Yelisey', 2, 10, 'shirinlik', "Yelisey dalalaridagi mashhur makaron do'koni."),
     ],
   },
   {
@@ -289,6 +282,7 @@ export const CITIES: City[] = [
       f('rim-daenzo', 'Da Enzo al 29', 'Trastevere', 2, 35, 'kechki', "Mashhur oilaviy trattoriya; navbat bo'ladi."),
       f('rim-roscioli', 'Roscioli Salumeria', 'Markaz', 3, 70, 'kechki', "Rimning eng yaxshi karbonarasi va pishloqlari."),
       f('rim-pergola', 'La Pergola', 'Vatikan', 3, 350, 'kechki', "Rimdagi yagona 3 Michelin yulduzli restoran."),
+      f('rim-pompi', 'Pompi (tiramisu)', 'Markaz', 1, 5, 'shirinlik', 'Ispan zinapoyasi yonidagi mashhur tiramisu.'),
     ],
   },
   {
@@ -324,6 +318,8 @@ export const CITIES: City[] = [
       f('lon-dishoom', 'Dishoom', 'West End', 2, 35, 'kechki', "Bombay kafesi uslubidagi hind taomlari."),
       f('lon-duckwaffle', 'Duck & Waffle', 'Siti', 3, 70, 'kechki', "40-qavatda, kecha-kunduz ochiq."),
       f('lon-sketch', 'Sketch', 'West End', 3, 90, 'kechki', "Mashhur dizaynli restoran va 'afternoon tea'."),
+      f('lon-tea', 'Afternoon tea (skon va choy)', 'Kensington', 2, 40, 'shirinlik', "An'anaviy ingliz choyi; oldindan band qiling."),
+      f('lon-borough-sweet', 'Borough bozori shirinliklari', 'South Bank', 1, 6, 'shirinlik', 'Donutlar va pishiriqlar.'),
     ],
   },
   {
@@ -354,6 +350,13 @@ export const CITIES: City[] = [
       f('hel-fafas', "Fafa's", 'Markaz', 1, 12, 'kechki', "Tez va arzon falafel."),
       f('hel-kappeli', 'Kappeli', 'Markaz', 2, 35, 'kechki', "1867-yildan beri Esplanadi'dagi restoran."),
       f('hel-savoy', 'Savoy', 'Markaz', 3, 120, 'kechki', "Alvar Aalto bezagan klassik restoran."),
+      f('hel-stockmann', 'Stockmann ovqat zali', 'Markaz', 1, 15, 'tushlik', "Savdo markazidagi ovqat zali; tanlov ko'p."),
+      f('hel-korvapuusti', 'Korvapuusti (dolchinli bulochka)', 'Bandargoh', 1, 5, 'shirinlik', 'Fin dolchinli bulochkasi va qahva.'),
     ],
   },
 ];
+
+export const CITIES: City[] = [...BASE_CITIES, ...MORE_CITIES];
+
+/** Bosh sahifadagi eng mashhur 9 ta yo'nalish (tartib bilan) */
+export const POPULAR = ['istanbul', 'dubai', 'samarqand', 'makka', 'antalya', 'seul', 'parij', 'tbilisi', 'bangkok'];
