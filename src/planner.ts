@@ -203,6 +203,56 @@ function chooseMeal(city: City, meal: MealType, style: BudgetStyle, area: string
   return best;
 }
 
+/**
+ * Tanlangan joylar va ovqatlardan kun jadvalini tuzadi: ertalabkilar oldin, kechqurungilar
+ * oxirida, tushlik ~12:00–13:00 da, kechki ovqat 19:00 dan keyin.
+ */
+export function scheduleDay(sights: PlanItem[], lunch: Place | null, dinner: Place | null): PlanItem[] {
+  const ordered = [...sights].map((it) => ({ ...it })).sort((a, b) => PART_ORDER[a.place.time] - PART_ORDER[b.place.time]);
+  const day: PlanItem[] = [];
+  let t = 9 * 60;
+  let lunchDone = false;
+  const pushLunch = () => {
+    if (lunch && !lunchDone) {
+      day.push({ key: `m-${lunch.id}`, place: lunch, time: fmtTime(Math.max(t, 12 * 60)), meal: 'tushlik' });
+      t = Math.max(t, 12 * 60) + 75;
+    }
+    lunchDone = true;
+  };
+  for (const it of ordered) {
+    if (it.place.time === 'kechqurun') {
+      pushLunch();
+      t = Math.max(t, 17 * 60);
+    } else if (!lunchDone && t >= 12 * 60 + 30) {
+      pushLunch();
+    }
+    it.time = fmtTime(t);
+    day.push(it);
+    t += it.place.hours * 60 + 30;
+  }
+  pushLunch();
+  if (dinner) day.push({ key: `m-${dinner.id}`, place: dinner, time: fmtTime(Math.max(t, 19 * 60)), meal: 'kechki' });
+  return day;
+}
+
+/**
+ * Tanlangan joylar yaqinidagi ovqatlanish joylari (byudjetga mos, takrorlanmaganlari oldin).
+ * Bir kunda boshqa uzoq guruhdagi (masalan, Madina) joylar chiqmaydi.
+ */
+export function nearbyMeals(city: City, meal: MealType, areas: string[], style: BudgetStyle, avoid: Set<string> = new Set()): Place[] {
+  const ref = areas.filter((a) => a !== '*');
+  const dist = (p: Place) => (ref.length ? Math.min(...ref.map((a) => areaDistance(city, a, p.area))) : 0);
+  return city.places
+    .filter((p) => p.kind === 'ovqat' && p.meal === meal && (ref.length === 0 || dist(p) < 99))
+    .map((p) => {
+      const tier = p.tier ?? 2;
+      const score = dist(p) * 3 + (tier > style ? (tier - style) * 13 : (style - tier) * 4) + (avoid.has(p.id) ? 6 : 0);
+      return { p, score };
+    })
+    .sort((a, b) => a.score - b.score)
+    .map((x) => x.p);
+}
+
 /** Bitta kun uchun taklif tuzadi */
 export function suggestDay(trip: Trip, city: City, date: string, used?: Used, paceOverride?: PaceInfo): DayPlan {
   const style: BudgetStyle = trip.style ?? 2;
@@ -291,32 +341,9 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
   }
 
   // 3) Vaqt bo'yicha tartiblash va ovqatlarni joylash
-  const sights = items.sort((a, b) => PART_ORDER[a.place.time] - PART_ORDER[b.place.time]);
-  const day: PlanItem[] = [];
-  let t = 9 * 60;
-  let lunchDone = false;
-  const lunch = sights.length ? chooseMeal(city, 'tushlik', style, area, usedMeals) : null;
-  const dinner = sights.length ? chooseMeal(city, 'kechki', style, area, usedMeals) : null;
-  const pushLunch = () => {
-    if (lunch && !lunchDone) {
-      day.push({ key: `m-${lunch.id}`, place: lunch, time: fmtTime(Math.max(t, 12 * 60)), meal: 'tushlik' });
-      t = Math.max(t, 12 * 60) + 75;
-    }
-    lunchDone = true;
-  };
-  for (const it of sights) {
-    if (it.place.time === 'kechqurun') {
-      pushLunch();
-      t = Math.max(t, 17 * 60);
-    } else if (!lunchDone && t >= 12 * 60 + 30) {
-      pushLunch();
-    }
-    it.time = fmtTime(t);
-    day.push(it);
-    t += it.place.hours * 60 + 30;
-  }
-  pushLunch();
-  if (dinner) day.push({ key: `m-${dinner.id}`, place: dinner, time: fmtTime(Math.max(t, 19 * 60)), meal: 'kechki' });
+  const lunch = items.length ? chooseMeal(city, 'tushlik', style, area, usedMeals) : null;
+  const dinner = items.length ? chooseMeal(city, 'kechki', style, area, usedMeals) : null;
+  const day = scheduleDay(items, lunch, dinner);
   for (const m of [lunch, dinner]) if (m) usedMeals.add(m.id);
   if (used) {
     chosen.forEach((p) => used.places.add(p.id));

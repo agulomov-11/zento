@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
-import { areaLabel, DayPlan, formatUsd, MEAL_LABEL, placeIcon, STYLE_INFO, suggestTrip } from '../planner';
+import { areaLabel, DayPlan, formatUsd, MEAL_LABEL, STYLE_INFO, suggestTrip } from '../planner';
+import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
 import { formatDate, tripDays } from '../utils';
-import { Button, Sheet } from './ui';
+import { Button, Icon, Sheet } from './ui';
 
 type Props = {
   visible: boolean;
@@ -49,20 +50,28 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
         return (
           <Pressable key={p.date} onPress={() => toggle(p.date)} style={[st.day, !on && { opacity: 0.55 }]}>
             <View style={st.dayHead}>
-              <View style={[st.check, on && st.checkOn]}>{on && <Text style={st.checkMark}>✓</Text>}</View>
+              <View style={[st.check, on && st.checkOn]}>{on && <Icon name="check" size={14} color="#fff" />}</View>
               <Text style={st.dayTitle}>
                 {n}-kun · {formatDate(p.date, true)}
               </Text>
               <Text style={st.cost}>{formatUsd(p.estCost)}</Text>
             </View>
-            {p.area && <Text style={st.area}>📍 {areaLabel(p.area)}</Text>}
-            {p.items.map((it) => (
-              <Text key={it.key} style={[st.item, it.meal && { color: colors.muted }]} numberOfLines={1}>
-                <Text style={st.time}>{it.time}</Text> {placeIcon(it.place)} {it.meal ? `${MEAL_LABEL[it.meal]}: ` : ''}
-                {it.place.name}
-                {it.carriedActivityId ? ' ⏭' : ''}
-              </Text>
-            ))}
+            {p.area && <Text style={st.area}>{areaLabel(p.area)}</Text>}
+            {p.items.map((it) => {
+              const k = kindStyle(it.place);
+              return (
+                <View key={it.key} style={st.itemRow}>
+                  <Text style={st.time}>{it.time}</Text>
+                  <View style={[st.kind, { backgroundColor: k.bg }]}>
+                    <Icon name={k.icon} size={12} color={k.color} />
+                  </View>
+                  <Text style={[st.item, it.meal && { color: colors.muted }]} numberOfLines={1}>
+                    {it.meal ? `${MEAL_LABEL[it.meal]}: ` : ''}
+                    {it.place.name}
+                  </Text>
+                </View>
+              );
+            })}
           </Pressable>
         );
       })}
@@ -85,16 +94,18 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
 
 const st = StyleSheet.create({
   intro: { fontSize: 14, color: colors.muted, lineHeight: 20, marginBottom: 10 },
-  pace: { fontSize: 13, color: '#8A5A12', backgroundColor: '#FDEBD3', padding: 10, borderRadius: 10, marginBottom: 10, lineHeight: 18 },
+  pace: { fontSize: 13, color: colors.text, backgroundColor: colors.primaryLight, padding: 10, borderRadius: 14, marginBottom: 10, lineHeight: 18 },
   empty: { fontSize: 15, color: colors.text, paddingVertical: 20, textAlign: 'center' },
-  day: { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12, marginBottom: 10, backgroundColor: '#fff' },
+  day: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 20, padding: 12, marginBottom: 10, backgroundColor: '#fff' },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
   dayTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
   cost: { fontSize: 13, fontWeight: '700', color: colors.primary },
   area: { fontSize: 12, color: colors.muted, marginBottom: 6, marginLeft: 32 },
-  item: { fontSize: 14, color: colors.text, paddingVertical: 2, marginLeft: 32 },
-  time: { fontWeight: '700', color: '#8A5A12' },
-  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3, marginLeft: 32 },
+  item: { flex: 1, fontSize: 14, color: colors.text },
+  kind: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  time: { fontSize: 12, fontWeight: '800', color: colors.primary, width: 40 },
+  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.primary },
   checkMark: { color: '#fff', fontWeight: '800', fontSize: 13 },
   note: { fontSize: 12, color: colors.muted, marginVertical: 10, lineHeight: 17 },

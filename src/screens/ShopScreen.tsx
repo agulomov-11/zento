@@ -6,7 +6,8 @@ import { formatRange, todayISO, toISO } from '../utils';
 import { Icon, IconName, Sheet } from '../components/ui';
 import CityImage from '../components/CityImage';
 import { CITIES } from '../destinations/data';
-import { formatUsd, matchCity, placeIcon } from '../planner';
+import { formatUsd, matchCity } from '../planner';
+import { kindStyle, KindStyle } from '../kinds';
 import { DEPARTURES, departureName, flightLinks, hotelLinks, LinkItem, trainLinks, TripQuery } from '../links';
 
 type Props = {
@@ -104,7 +105,7 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
                   url: p.ticket as string,
                   icon: 'tag',
                 }}
-                emoji={placeIcon(p)}
+                kind={kindStyle(p)}
               />
             ))}
           </>
@@ -146,15 +147,15 @@ function Section({ icon, title }: { icon: IconName; title: string }) {
   );
 }
 
-function LinkRow({ item, emoji }: { item: LinkItem; emoji?: string }) {
+function LinkRow({ item, kind }: { item: LinkItem; kind?: KindStyle }) {
   return (
     <Pressable
       onPress={() => Linking.openURL(item.url)}
       accessibilityRole="link"
       style={({ pressed }) => [st.link, pressed && { opacity: 0.85 }]}
     >
-      <View style={st.linkIcon}>
-        {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={item.icon} size={20} color={colors.primary} />}
+      <View style={[st.linkIcon, kind && { backgroundColor: kind.bg }]}>
+        <Icon name={kind ? kind.icon : item.icon} size={20} color={kind ? kind.color : colors.primary} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={st.linkTitle}>{item.title}</Text>

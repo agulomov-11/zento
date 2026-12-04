@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
-import { formatUsd, placeIcon } from '../planner';
+import { formatUsd } from '../planner';
+import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import CityImage from './CityImage';
 import { Button, Icon, Sheet } from './ui';
@@ -31,7 +32,9 @@ export default function CitySheet({ city, onClose, onPlan }: Props) {
       <Text style={st.section}>Albatta ko'ring</Text>
       {top.map((p) => (
         <View key={p.id} style={st.place}>
-          <Text style={{ fontSize: 20 }}>{placeIcon(p)}</Text>
+          <View style={[st.kind, { backgroundColor: kindStyle(p).bg }]}>
+            <Icon name={kindStyle(p).icon} size={18} color={kindStyle(p).color} />
+          </View>
           <View style={{ flex: 1 }}>
             <Text style={st.placeName}>{p.name}</Text>
             <Text style={st.placeMeta}>
@@ -64,6 +67,7 @@ const st = StyleSheet.create({
   statLabel: { fontSize: 12, color: colors.muted },
   section: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 18, marginBottom: 6 },
   place: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.border },
+  kind: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   placeName: { fontSize: 15, fontWeight: '600', color: colors.text },
   placeMeta: { fontSize: 12, color: colors.muted, marginTop: 2 },
 });

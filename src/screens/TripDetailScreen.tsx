@@ -20,8 +20,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import ActivityForm from '../components/ActivityForm';
 import ExpenseForm from '../components/ExpenseForm';
 import SuggestionCard from '../components/SuggestionCard';
+import { kindStyle } from '../kinds';
 import TripPlanSheet from '../components/TripPlanSheet';
-import { applyPlan, firstPlannableDay, matchCity } from '../planner';
+import { applyPlan, firstPlannableDay, matchCity, placeById } from '../planner';
 import { CITIES } from '../destinations/data';
 
 type Tab = 'plan' | 'budget' | 'packing';
@@ -203,6 +204,15 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
                     <Pressable onPress={() => toggleActivity(a.id)} hitSlop={8} style={[st.check, a.done && st.checkOn]}>
                       {a.done && <Icon name="check" size={15} color="#fff" />}
                     </Pressable>
+                    {(() => {
+                      const place = city && a.placeId ? placeById(city, a.placeId) : null;
+                      const k = place ? kindStyle(place) : null;
+                      return (
+                        <View style={[st.kind, { backgroundColor: k?.bg ?? colors.primaryLight }]}>
+                          <Icon name={k?.icon ?? 'map-pin'} size={18} color={k?.color ?? colors.primary} />
+                        </View>
+                      );
+                    })()}
                     <Pressable style={{ flex: 1 }} onPress={() => setActivityForm({ open: true, item: a })}>
                       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                         {a.time ? <Text style={st.time}>{a.time}</Text> : null}
@@ -396,6 +406,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 }
 
 const st = StyleSheet.create({
+  kind: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   hero: { height: 250, marginHorizontal: 12, marginTop: 8, borderRadius: 28, padding: 14, justifyContent: 'space-between' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroText: { gap: 6 },
