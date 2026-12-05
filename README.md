@@ -1,60 +1,108 @@
-# Zento — Travel Planner 🧳
+# Zento — Travel Planner
 
-**Zento** — sayohatlarni rejalashtirish uchun ilova. Bitta kod (TypeScript, Expo / React Native) Android, iPhone va brauzerda (web) ishlaydi.
+[![Expo (TypeScript)](https://github.com/agulomov-11/zento/actions/workflows/expo.yml/badge.svg)](https://github.com/agulomov-11/zento/actions/workflows/expo.yml)
 
-> Avvalgi Kotlin (Android) va Swift (iOS) versiyalari `archive/` papkasida saqlangan va endi yangilanmaydi — qarang: [archive/README.md](archive/README.md).
+**Zento** — sayohatni rejalashtirish ilovasi. Foydalanuvchi shahar va sanalarni tanlaydi, Zento har kunga yaqin joylar va ovqatlanishni taklif qiladi, yo'nalish, byudjet va jomadonni yuritadi.
+Bitta TypeScript kodi (Expo SDK 58, React Native 0.88) **Android, iPhone va web**da ishlaydi.
+
+> Avvalgi Kotlin (Android) va Swift (iOS) versiyalari `archive/` papkasida — ular endi yangilanmaydi ([archive/README.md](archive/README.md)).
 
 ## Imkoniyatlar
 
-- **✨ Aqlli kunlik reja**: foydalanuvchi faqat shahar nomini yozadi — Zento har kunga ishlarni taklif qiladi:
-  - joylar har kuni bitta hududda jamlanadi (bugun Eski shahar, ertaga Bosfor bo'yi…), yopiq kunlar hisobga olinadi;
-  - tushlik va kechki ovqat yaqin joydan, **byudjet uslubiga** qarab (🎒 Tejamkor / 🧳 O'rtacha / 💎 Hashamatli);
-  - **moslashuv**: oldingi kuni nechta ishga ulgurgan bo'lsangiz, shuncha ish taklif qilinadi (hammasiga ulgursangiz — ko'proq), ulgurmaganlari keyingi kunga o'tadi;
-  - har bir taklifni belgilash yoki 🔄 bilan boshqasiga almashtirish, yoki **butun sayohatga** bir bosishda reja tuzish.
-  - Bazadagi shaharlar: Istanbul, Antalya, Dubay, Samarqand, Buxoro, Xiva, Parij, Rim, London, Xelsinki.
-- **Sayohatlar ro'yxati**: manzil, sanalar, holat (kutilmoqda / davom etmoqda / yakunlangan)
-- **Kunlik reja**: har bir kun uchun vaqt, joy va izoh bilan tadbirlar, bajarilganini belgilash
-- **Byudjet**: xarajatlar toifalar bo'yicha, qolgan summa, kunlik o'rtacha limit
-- **Jomadon ro'yxati**: standart buyumlar + o'zingiz qo'shganlar, tayyorgarlik foizi
-- Ma'lumotlar qurilmada saqlanadi (AsyncStorage). Keyingi bosqich: email bilan ro'yxatdan o'tish va telefon ↔ sayt sinxronlash (Supabase)
+| Bo'lim               | Nima qiladi                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Kirish**           | Email + parol bilan ro'yxatdan o'tish / kirish, "Meni eslab qol", mehmon rejimi. Animatsiyali splash.                                                                          |
+| **Bosh sahifa**      | Hozirgi sayohat, 9 ta mashhur yo'nalish karuseli (cheksiz aylanadi), shahar qidiruvi.                                                                                          |
+| **Aqlli reja**       | Joylar har kuni bitta hududda jamlanadi, yopiq kunlar hisobga olinadi, ovqatlanish yaqin joydan va byudjet uslubiga mos (Tejamkor / O'rtacha / Hashamatli). Tempga moslashadi. |
+| **Yo'nalish**        | Kun rejasi bo'yicha joylar orasidagi yo'l: piyoda / metro / taksi, vaqt va narx, xaritada ochish (iOS — Apple Maps, boshqalar — Google Maps).                                  |
+| **Byudjet, jomadon** | Xarajatlar toifalar bo'yicha, qolgan summa, kunlik limit; standart va o'z buyumlaringiz bilan jomadon ro'yxati.                                                                |
+| **Zento AI**         | Savol-javob yordamchisi (hozir oflayn — Zento bazasidan javob beradi, kunlik limit bilan). Javobdagi rejani bir bosishda sayohatga qo'shadi.                                   |
+| **Xaridlar**         | Aviachipta, mehmonxona va chiptalar uchun shahar/sana to'ldirilgan havolalar.                                                                                                  |
+| **Valyuta**          | Narxlar so'm, USD yoki RUB'da (taxminiy kurs bilan).                                                                                                                           |
+
+Bazada **20 ta shahar** bor (Istanbul, Dubay, Samarqand, Makka va Madina, Parij, Seul, Bangkok va boshqalar) — har birida joylar, ish vaqtlari, narxlar, hududlar va jamoat transporti.
 
 ## Ishga tushirish
 
+Talablar: Node.js 22, npm.
+
 ```bash
 npm install
-npx expo start
+npx expo start          # QR-kodni telefondagi Expo Go bilan skanerlang
+npx expo start --web    # brauzerda
 ```
 
-Telefoningizga **Expo Go** ilovasini o'rnating va terminaldagi QR-kodni skanerlang.
-Brauzerda ko'rish uchun: `npx expo start --web`.
+Telefon va kompyuter bitta Wi-Fi'da bo'lishi kerak. Bo'lmasa: `npx expo start --tunnel` (`@expo/ngrok` kerak bo'ladi).
 
-## Tuzilma
+## Skriptlar
+
+| Buyruq              | Vazifasi                                               |
+| ------------------- | ------------------------------------------------------ |
+| `npm test`          | Jest testlari (`npm run test:watch` — kuzatish)        |
+| `npm run lint`      | ESLint (`eslint-config-expo` + Prettier qoidalari)     |
+| `npm run typecheck` | TypeScript (`strict`)                                  |
+| `npm run format`    | Prettier bilan formatlash (`format:check` — tekshiruv) |
+| `npm run doctor`    | `expo-doctor` — paket va konfiguratsiya mosligi        |
+
+Paket qo'shishda doim `npx expo install <paket>` ishlating — SDK'ga mos versiyani tanlaydi.
+
+## Arxitektura
 
 ```
-App.tsx                    – asosiy holat va navigatsiya
-src/screens/               – TripListScreen, TripDetailScreen
-src/components/            – formalar (TripForm, ActivityForm, ExpenseForm) va UI elementlari
-src/components/SuggestionCard.tsx, TripPlanSheet.tsx – Zento takliflari (kunlik / butun sayohat)
-src/planner.ts             – reja tuzuvchi: hudud, byudjet, moslashuv, ovqatlanish
-src/destinations/          – shaharlar bazasi (joylar, ish vaqtlari, narxlar, maslahatlar)
-src/utils.ts               – sana, pul formatlash, yordamchi funksiyalar
-src/storage.ts             – ma'lumotlarni saqlash
+src/
+├── app/                      Expo Router marshrutlari (har bir fayl — ekran)
+│   ├── _layout.tsx           ildiz: provayderlar, splash, kirish/ilova himoyasi, ErrorBoundary
+│   ├── sign-in.tsx           kirish va ro'yxatdan o'tish
+│   ├── (tabs)/               pastki menyu: index (bosh), trips, ai, shop, profile
+│   └── trip/[id].tsx         sayohat sahifasi
+├── store/                    ilova holati (React Context)
+│   ├── trips.tsx             sayohatlar: useTrips()
+│   ├── settings.tsx          sozlamalar va hisob: useSettings()
+│   ├── chat.tsx              AI suhbati: useChat()
+│   ├── ui.tsx                umumiy oynalar (sayohat formasi, tariflar): useUI()
+│   └── usePersisted.ts       AsyncStorage'ga yuklash/saqlash hook'i
+├── screens/                  ekranlar (marshrutdan props oladi, navigatsiyani bilmaydi)
+│   └── trip/                 sayohat sahifasi tablari: Reja, Byudjet, Jomadon + sarlavha
+├── components/               qayta ishlatiladigan UI (ui.tsx — tugma, karta, Sheet va h.k.)
+├── destinations/             shaharlar bazasi
+│   ├── data.ts               CITIES, POPULAR_CITIES — yagona kirish nuqtasi
+│   ├── cities/               shaharlar ma'lumoti (core, asia-caucasus, extended)
+│   ├── transit.ts            shahar transporti va hududlar orasidagi yo'llar
+│   └── photos.ts             shahar rasmlari (litsenziyalari bilan)
+├── planner.ts                reja tuzuvchi: hudud, temp, ovqatlanish, butun sayohat
+├── route.ts                  kunlik yo'nalish va xarita havolalari
+├── ai.ts                     Zento AI javoblari (keyin — Claude)
+├── auth.ts, sha256.ts        lokal hisoblar (vaqtinchalik, pastga qarang)
+├── currency.ts               valyuta va narx formatlash (usePrice)
+└── __tests__/                Jest testlari
 ```
 
-## 📱 Telefonda ishlatish (Windows kompyuter bilan)
+**Qatlamlar.** `app/` faqat navigatsiya va holatni ekranga ulaydi; `screens/` va `components/` props bilan ishlaydi; `planner.ts`, `route.ts`, `ai.ts`, `currency.ts` — sof funksiyalar (React'siz), shuning uchun alohida test qilinadi.
 
-**iPhone va Android — hozir, bepul (Expo Go):**
+**Holat.** Uchta do'kon (`trips`, `settings`, `chat`) `AppProviders` ichida. `usePersisted` ma'lumotni bir marta yuklaydi va har o'zgarishda saqlaydi; yuklangan qiymatni qayta yozmaydi.
 
-1. Telefonga App Store / Play Market'dan **Expo Go** ni o'rnating.
-2. Kompyuterda: `npm install` va `npx expo start`.
-3. iPhone kamerasi (Android'da Expo Go ichidagi skaner) bilan QR-kodni skanerlang.
-   Telefon va kompyuter bitta Wi-Fi'da bo'lishi kerak (yoki `npx expo start --tunnel`).
+**Navigatsiya.** Expo Router. Kirmagan foydalanuvchi uchun `Stack.Protected` faqat `sign-in` ni ochadi; kirgach — `(tabs)` va `trip/[id]`. Android "orqaga" tugmasini navigatorlar o'zi boshqaradi.
 
-**Alohida ilova sifatida o'rnatish (EAS Build — bulutda yig'iladi, Mac kerak emas):**
+**Formalar.** Har bir forma `Sheet` (Modal) ichida alohida komponent: Modal yopilganda tarkibi o'chadi, shuning uchun ochilganda holat `initial` qiymatdan yangidan olinadi — qayta tiklash effektlari yo'q.
 
-- Android APK: `npm i -g eas-cli`, `eas login`, `eas build -p android --profile preview` → APK havolasi.
-- iPhone: Apple Developer Program a'zoligi kerak (yiliga $99). So'ng `eas build -p ios` va `eas submit -p ios` → TestFlight orqali o'rnatasiz.
+## Sifat
 
-## GitHub Actions
+- **TypeScript `strict`**, ESLint (React Compiler qoidalari bilan) — `eslint-disable` izohlarisiz.
+- **Testlar**: reja tuzuvchi, yo'nalish, valyuta, sanalar, hisob va parol xeshi, sozlamalar, do'konlar, xato ekrani. Baza yaxlitligi ham tekshiriladi (joy id'lari takrorlanmaydi, har bir joy ma'lum hududda).
+- **CI** (GitHub Actions, har `push`da): `npm ci` → typecheck → lint → Prettier → testlar → expo-doctor → web build.
 
-Har bir `push` da avtomatik tekshiruv ishlaydi (**Actions** bo'limi): TypeScript tekshiruvi va web build.
+## Bilish kerak
+
+- **Hisoblar hozircha faqat qurilmada.** Parol tuz (salt) bilan SHA-256 orqali xeshlanib AsyncStorage'da saqlanadi. Bu haqiqiy server autentifikatsiyasi emas — keyingi bosqich Supabase Auth.
+- **Valyuta kurslari taxminiy** (`src/currency.ts`), narxlar bazada AQSh dollarida.
+- **Web'ni joylashtirish**: Expo Router bitta sahifali ilova (SPA). Server noma'lum yo'llarni (`/trip/...`, `/profile`) `index.html`ga yo'naltirishi kerak, aks holda sahifani yangilaganda 404 chiqadi.
+
+## Telefonga o'rnatish (EAS Build)
+
+- Android APK: `npx eas-cli@latest build -p android --profile preview`
+- iPhone: Apple Developer Program a'zoligi kerak, so'ng `eas build -p ios` va `eas submit -p ios` (TestFlight).
+
+## Keyingi bosqichlar
+
+1. Supabase: haqiqiy hisoblar va telefon ↔ web sinxronlash.
+2. Zento AI'ni Claude'ga ulash (Supabase Edge Function orqali, kalit serverda).
