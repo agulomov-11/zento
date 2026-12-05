@@ -5,6 +5,7 @@ import { colors, noOutline } from '../../theme';
 import { Trip } from '../../types';
 import { uid } from '../../utils';
 import { common } from './styles';
+import { tr, useI18n } from '../../i18n';
 
 type Props = {
   trip: Trip;
@@ -13,6 +14,7 @@ type Props = {
 
 /** "Jomadon" tabi: tayyorgarlik foizi, buyum qo'shish va belgilash */
 export default function PackingTab({ trip, onChange }: Props) {
+  useI18n();
   const [newItem, setNewItem] = useState('');
   const packedCount = trip.packing.filter((p) => p.packed).length;
 
@@ -29,7 +31,7 @@ export default function PackingTab({ trip, onChange }: Props) {
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }} keyboardShouldPersistTaps="handled">
       <Card>
         <View style={common.rowBetween}>
-          <Text style={common.cardTitle}>Tayyorgarlik</Text>
+          <Text style={common.cardTitle}>{tr('Tayyorgarlik')}</Text>
           <Text style={common.muted}>
             {packedCount}/{trip.packing.length}
           </Text>
@@ -38,7 +40,7 @@ export default function PackingTab({ trip, onChange }: Props) {
           <ProgressBar value={trip.packing.length ? packedCount / trip.packing.length : 0} color={colors.success} />
         </View>
         {trip.packing.length > 0 && packedCount === trip.packing.length && (
-          <Text style={{ marginTop: 8, color: colors.success, fontWeight: '600' }}>🎉 Hammasi tayyor! Yaxshi yo'l!</Text>
+          <Text style={{ marginTop: 8, color: colors.success, fontWeight: '600' }}>{tr("🎉 Hammasi tayyor! Yaxshi yo'l!")}</Text>
         )}
       </Card>
 
@@ -47,17 +49,17 @@ export default function PackingTab({ trip, onChange }: Props) {
           value={newItem}
           onChangeText={setNewItem}
           onSubmitEditing={add}
-          placeholder="Yangi buyum qo'shish..."
+          placeholder={tr("Yangi buyum qo'shish...")}
           placeholderTextColor="#A3A3BC"
           returnKeyType="done"
           style={[st.addInput, noOutline]}
         />
-        <Button title="Qo'shish" onPress={add} style={{ paddingVertical: 11 }} />
+        <Button title={tr("Qo'shish")} onPress={add} style={{ paddingVertical: 11 }} />
       </View>
 
       <Card style={{ paddingVertical: 4 }}>
         {trip.packing.length === 0 ? (
-          <Empty icon="🎒" title="Ro'yxat bo'sh" />
+          <Empty icon="🎒" title={tr("Ro'yxat bo'sh")} />
         ) : (
           [...trip.packing]
             .sort((a, b) => Number(a.packed) - Number(b.packed))
@@ -65,7 +67,7 @@ export default function PackingTab({ trip, onChange }: Props) {
               <View key={p.id} style={[st.packRow, i < arr.length - 1 && st.divider]}>
                 <Pressable onPress={() => toggle(p.id)} style={st.packMain} hitSlop={6}>
                   <View style={[common.check, p.packed && common.checkOn]}>{p.packed && <Icon name="check" size={15} color="#fff" />}</View>
-                  <Text style={[st.packText, p.packed && common.doneText]}>{p.name}</Text>
+                  <Text style={[st.packText, p.packed && common.doneText]}>{tr(p.name)}</Text>
                 </Pressable>
                 <Pressable onPress={() => remove(p.id)} hitSlop={8}>
                   <Icon name="x" size={18} color={colors.muted} />

@@ -11,14 +11,15 @@ import PackingTab from './trip/PackingTab';
 import PlanTab from './trip/PlanTab';
 import RouteTab from './trip/RouteTab';
 import TripHero from './trip/TripHero';
+import { tk, tr, useI18n } from '../i18n';
 
 type Tab = 'plan' | 'route' | 'budget' | 'packing';
 
 const TABS: [Tab, string][] = [
-  ['plan', 'Reja'],
-  ['route', "Yo'nalish"],
-  ['budget', 'Byudjet'],
-  ['packing', 'Jomadon'],
+  ['plan', tk('Reja')],
+  ['route', tk("Yo'nalish")],
+  ['budget', tk('Byudjet')],
+  ['packing', tk('Jomadon')],
 ];
 
 type Props = {
@@ -35,6 +36,7 @@ type Props = {
  * Narxlar sayohat valyutasida ko'rsatiladi.
  */
 export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onChange }: Props) {
+  useI18n();
   const [tab, setTab] = useState<Tab>('plan');
   const days = useMemo(() => tripDays(trip.startDate, trip.endDate), [trip.startDate, trip.endDate]);
   const [selectedDay, setSelectedDay] = useState(() => {
@@ -55,7 +57,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
           {TABS.map(([k, label]) => (
             <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && st.tabActive]}>
               <Text style={[st.tabText, tab === k && st.tabTextActive]} numberOfLines={1}>
-                {label}
+                {tr(label)}
               </Text>
             </Pressable>
           ))}

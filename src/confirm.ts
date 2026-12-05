@@ -1,4 +1,5 @@
 import { Alert, Platform } from 'react-native';
+import { tr } from './i18n';
 
 type ConfirmHandler = (title: string, message: string, onOk: () => void, okText: string) => void;
 let webConfirm: ConfirmHandler | null = null;
@@ -8,7 +9,7 @@ export const setConfirmHandler = (h: ConfirmHandler | null) => {
 };
 
 /** Web va mobil uchun tasdiqlash oynasi */
-export function confirm(title: string, message: string, onOk: () => void, okText = "O'chirish") {
+export function confirm(title: string, message: string, onOk: () => void, okText = tr("O'chirish")) {
   if (Platform.OS === 'web') {
     // Brauzerning window.confirm'i ba'zi joylarda (masalan, iframe ichida) bloklanadi,
     // shuning uchun ilovaning o'z oynasi ishlatiladi.
@@ -16,7 +17,7 @@ export function confirm(title: string, message: string, onOk: () => void, okText
     return;
   }
   Alert.alert(title, message, [
-    { text: 'Bekor qilish', style: 'cancel' },
+    { text: tr('Bekor qilish'), style: 'cancel' },
     { text: okText, style: 'destructive', onPress: onOk },
   ]);
 }

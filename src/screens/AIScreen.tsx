@@ -18,6 +18,7 @@ import { todayISO } from '../utils';
 import { Icon } from '../components/ui';
 import { AIAction, askZento, ChatMessage, newMessage, starterChips } from '../ai';
 import { aiLeft, aiLimit, Settings } from '../settings';
+import { tr, useI18n } from '../i18n';
 
 type Props = {
   trips: Trip[];
@@ -36,6 +37,7 @@ type Props = {
 };
 
 export default function AIScreen({ trips, settings, messages, setMessages, onSpend, onLimit, onAction, locked, onLogin }: Props) {
+  useI18n();
   const today = todayISO();
   const current = useMemo(
     () => trips.filter((t) => t.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate)),
@@ -74,7 +76,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
       setMessages((m) => [...m, newMessage('assistant', reply.text, reply.actions)]);
       setChips(reply.chips ?? []);
     } catch {
-      setMessages((m) => [...m, newMessage('assistant', "Kechirasiz, javob olishda xatolik bo'ldi. Qaytadan urinib ko'ring.")]);
+      setMessages((m) => [...m, newMessage('assistant', tr("Kechirasiz, javob olishda xatolik bo'ldi. Qaytadan urinib ko'ring."))]);
     } finally {
       setBusy(false);
     }
@@ -92,13 +94,15 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
         <LinearGradient colors={['#4343B0', '#5B5BD6', '#1FB38E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.lockIcon}>
           <Icon name="message-circle" size={34} color="#fff" />
         </LinearGradient>
-        <Text style={st.lockTitle}>Zento AI uchun hisobingizga kiring</Text>
+        <Text style={st.lockTitle}>{tr('Zento AI uchun hisobingizga kiring')}</Text>
         <Text style={st.lockText}>
-          Hisob bilan har kuni {limit ?? 10} ta bepul savol beriladi: kunlik reja, ovqat, byudjet, chiptalar — hammasi bir joyda.
+          {tr('Hisob bilan har kuni {n} ta bepul savol beriladi: kunlik reja, ovqat, byudjet, chiptalar — hammasi bir joyda.', {
+            n: limit ?? 10,
+          })}
         </Text>
         <Pressable onPress={onLogin} style={({ pressed }) => [st.lockBtn, pressed && { opacity: 0.9 }]}>
           <Icon name="log-in" size={18} color="#fff" />
-          <Text style={st.lockBtnText}>Kirish yoki ro'yxatdan o'tish</Text>
+          <Text style={st.lockBtnText}>{tr("Kirish yoki ro'yxatdan o'tish")}</Text>
         </Pressable>
       </View>
     );
@@ -111,28 +115,29 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
           <Icon name="message-circle" size={20} color="#fff" />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={st.title}>Zento AI</Text>
-          <Text style={st.subtitle}>Sayohat yordamchingiz</Text>
+          <Text style={st.title}>{tr('Zento AI')}</Text>
+          <Text style={st.subtitle}>{tr('Sayohat yordamchingiz')}</Text>
         </View>
         <View style={[st.counter, left === 0 && { backgroundColor: colors.roseLight }]}>
           <Icon name="zap" size={14} color={left === 0 ? colors.rose : colors.primary} />
-          <Text style={[st.counterText, left === 0 && { color: colors.rose }]}>{left === null ? 'Cheksiz' : `${left}/${limit}`}</Text>
+          <Text style={[st.counterText, left === 0 && { color: colors.rose }]}>{left === null ? tr('Cheksiz') : `${left}/${limit}`}</Text>
         </View>
       </View>
 
       {current.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.tripsWrap} contentContainerStyle={st.trips}>
-          {[...current.map((t) => ({ id: t.id as string | null, label: t.destination.split(',')[0] })), { id: null, label: 'Umumiy' }].map(
-            (t) => {
-              const active = t.id === tripId;
-              return (
-                <Pressable key={t.id ?? 'none'} onPress={() => pickTrip(t.id)} style={[st.tripChip, active && st.tripChipActive]}>
-                  {t.id && <Icon name="map-pin" size={13} color={active ? '#fff' : colors.muted} />}
-                  <Text style={[st.tripChipText, active && { color: '#fff' }]}>{t.label}</Text>
-                </Pressable>
-              );
-            },
-          )}
+          {[
+            ...current.map((t) => ({ id: t.id as string | null, label: t.destination.split(',')[0] })),
+            { id: null, label: tr('Umumiy') },
+          ].map((t) => {
+            const active = t.id === tripId;
+            return (
+              <Pressable key={t.id ?? 'none'} onPress={() => pickTrip(t.id)} style={[st.tripChip, active && st.tripChipActive]}>
+                {t.id && <Icon name="map-pin" size={13} color={active ? '#fff' : colors.muted} />}
+                <Text style={[st.tripChipText, active && { color: '#fff' }]}>{t.label}</Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
       )}
 
@@ -147,15 +152,17 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
           <>
             <LinearGradient colors={['#4343B0', '#5B5BD6', '#1FB38E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.promo}>
               <Text style={st.promoBig}>{left === null ? '∞' : left}</Text>
-              <Text style={st.promoTitle}>{left === null ? 'Cheksiz savollar' : `Bugun ${left} ta bepul savol`}</Text>
+              <Text style={st.promoTitle}>{left === null ? tr('Cheksiz savollar') : tr('Bugun {left} ta bepul savol', { left })}</Text>
               <Text style={st.promoText}>
-                Kunlik reja tuzaman, ovqatlanish joylarini topaman, xarajatni hisoblayman — va bir bosishda rejangizga qo'shaman.
+                {tr("Kunlik reja tuzaman, ovqatlanish joylarini topaman, xarajatni hisoblayman — va bir bosishda rejangizga qo'shaman.")}
               </Text>
             </LinearGradient>
             <View style={st.notice}>
               <Icon name="info" size={16} color={colors.accent} />
               <Text style={st.noticeText}>
-                Sinov rejimi: javoblar hozircha Zento bazasidan. Claude asosidagi to'liq AI tez orada ulanadi (hisobga kirish bilan).
+                {tr(
+                  "Sinov rejimi: javoblar hozircha Zento bazasidan. Claude asosidagi to'liq AI tez orada ulanadi (hisobga kirish bilan).",
+                )}
               </Text>
             </View>
           </>
@@ -178,7 +185,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
                     size={16}
                     color={done ? colors.aurora : '#fff'}
                   />
-                  <Text style={[st.actionText, done && { color: colors.aurora }]}>{done ? "Rejaga qo'shildi" : a.label}</Text>
+                  <Text style={[st.actionText, done && { color: colors.aurora }]}>{done ? tr("Rejaga qo'shildi") : a.label}</Text>
                 </Pressable>
               );
             })}
@@ -188,7 +195,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
         {busy && (
           <View style={[st.bubble, st.bot, st.typing]}>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={st.typingText}>Zento yozmoqda…</Text>
+            <Text style={st.typingText}>{tr('Zento yozmoqda…')}</Text>
           </View>
         )}
 
@@ -207,7 +214,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder={left === 0 ? 'Bugungi savollar tugadi' : 'Savolingizni yozing…'}
+          placeholder={left === 0 ? tr('Bugungi savollar tugadi') : tr('Savolingizni yozing…')}
           placeholderTextColor={colors.muted}
           style={[st.input, noOutline]}
           multiline
@@ -218,7 +225,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
         <Pressable
           onPress={() => (left === 0 ? onLimit() : send(text))}
           style={[st.send, (!text.trim() || busy) && left !== 0 && { opacity: 0.45 }]}
-          accessibilityLabel="Yuborish"
+          accessibilityLabel={tr('Yuborish')}
         >
           <Icon name={left === 0 ? 'lock' : 'arrow-up'} size={20} color="#fff" />
         </Pressable>

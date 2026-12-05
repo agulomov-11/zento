@@ -10,6 +10,8 @@ import { matchCity } from '../planner';
 import { usePrice } from '../currency';
 import { kindStyle, KindStyle } from '../kinds';
 import { DEPARTURES, departureName, flightLinks, hotelLinks, LinkItem, trainLinks, TripQuery } from '../links';
+import { tr, useI18n } from '../i18n';
+import { areaName, cityName, placeName } from '../i18n/data';
 
 type Props = {
   trips: Trip[];
@@ -21,6 +23,7 @@ type Target = { key: string; label: string; query: TripQuery; trip?: Trip };
 
 /** Bron va chiptalar: Zento sotmaydi — eng yaxshi saytlarga yo'naltiradi */
 export default function ShopScreen({ trips, departure, onDeparture }: Props) {
+  useI18n();
   const formatUsd = usePrice();
   const targets: Target[] = useMemo(() => {
     const today = todayISO();
@@ -38,7 +41,7 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
     const d = new Date();
     const inD = toISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 14));
     const outD = toISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 18));
-    return CITIES.map((c) => ({ key: c.id, label: c.name, query: { destination: c.name, city: c, checkin: inD, checkout: outD } }));
+    return CITIES.map((c) => ({ key: c.id, label: cityName(c), query: { destination: c.name, city: c, checkin: inD, checkout: outD } }));
   }, [trips]);
 
   const [key, setKey] = useState<string | null>(null);
@@ -51,8 +54,8 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={st.title}>Xaridlar</Text>
-        <Text style={st.sub}>Zento sotmaydi — sizni ishonchli saytlarga shahar va sanalar to'ldirilgan holda yo'naltiramiz.</Text>
+        <Text style={st.title}>{tr('Xaridlar')}</Text>
+        <Text style={st.sub}>{tr("Zento sotmaydi — sizni ishonchli saytlarga shahar va sanalar to'ldirilgan holda yo'naltiramiz.")}</Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips} style={st.chipsWrap}>
           {targets.map((t) => {
@@ -68,24 +71,24 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
         <CityImage destination={q.destination} cityId={q.city?.id} style={st.hero} shade>
           <View />
           <View>
-            <Text style={st.heroTitle}>{q.city ? `${q.city.flag} ${q.city.name}` : q.destination}</Text>
+            <Text style={st.heroTitle}>{q.city ? `${q.city.flag} ${cityName(q.city)}` : q.destination}</Text>
             <Text style={st.heroSub}>
               {formatRange(q.checkin, q.checkout)}
-              {target.trip ? '' : ' · namuna sanalar'}
+              {target.trip ? '' : ` · ${tr('namuna sanalar')}`}
             </Text>
           </View>
         </CityImage>
 
-        <Section icon="home" title="Mehmonxonalar" />
+        <Section icon="home" title={tr('Mehmonxonalar')} />
         {hotelLinks(q).map((l) => (
           <LinkRow key={l.id} item={l} />
         ))}
 
-        <Section icon="send" title="Aviachiptalar" />
+        <Section icon="send" title={tr('Aviachiptalar')} />
         <Pressable onPress={() => setDepOpen(true)} style={({ pressed }) => [st.dep, pressed && { opacity: 0.8 }]}>
           <Icon name="map-pin" size={18} color={colors.primary} />
           <Text style={st.depText}>
-            Qayerdan: <Text style={{ fontWeight: '800' }}>{departureName(departure)}</Text> ({departure})
+            {tr('Qayerdan:')} <Text style={{ fontWeight: '800' }}>{departureName(departure)}</Text> ({departure})
           </Text>
           <Icon name="chevron-down" size={18} color={colors.muted} />
         </Pressable>
@@ -95,15 +98,15 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
 
         {tickets.length > 0 && (
           <>
-            <Section icon="tag" title="Oldindan chipta oling" />
-            <Text style={st.hint}>Bu joylarga navbat uzun yoki chiptalar tez tugaydi — rasmiy saytdan oldindan oling.</Text>
+            <Section icon="tag" title={tr('Oldindan chipta oling')} />
+            <Text style={st.hint}>{tr('Bu joylarga navbat uzun yoki chiptalar tez tugaydi — rasmiy saytdan oldindan oling.')}</Text>
             {tickets.map((p) => (
               <LinkRow
                 key={p.id}
                 item={{
                   id: p.id,
-                  title: p.name,
-                  subtitle: `${p.area} · ${formatUsd(p.cost)}${planned.has(p.id) ? ' · rejangizda ✓' : ''}`,
+                  title: placeName(p),
+                  subtitle: `${areaName(p.area) || tr("Shahar bo'ylab")} · ${formatUsd(p.cost)}${planned.has(p.id) ? ` · ${tr('rejangizda ✓')}` : ''}`,
                   url: p.ticket as string,
                   icon: 'tag',
                 }}
@@ -114,11 +117,11 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
         )}
 
         <Text style={st.foot}>
-          Havolalar tashqi saytlarda ochiladi. Narx va mavjudlikni o'sha saytda tekshiring. Zento bronlar uchun javobgar emas.
+          {tr("Havolalar tashqi saytlarda ochiladi. Narx va mavjudlikni o'sha saytda tekshiring. Zento bronlar uchun javobgar emas.")}
         </Text>
       </ScrollView>
 
-      <Sheet visible={depOpen} title="Qayerdan uchasiz?" onClose={() => setDepOpen(false)}>
+      <Sheet visible={depOpen} title={tr('Qayerdan uchasiz?')} onClose={() => setDepOpen(false)}>
         {DEPARTURES.map((d) => (
           <Pressable
             key={d.code}
@@ -128,7 +131,7 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
             }}
             style={st.depRow}
           >
-            <Text style={[st.depName, d.code === departure && { color: colors.primary, fontWeight: '800' }]}>{d.name}</Text>
+            <Text style={[st.depName, d.code === departure && { color: colors.primary, fontWeight: '800' }]}>{tr(d.name)}</Text>
             <Text style={st.depCode}>{d.code}</Text>
             {d.code === departure && <Icon name="check" size={18} color={colors.primary} />}
           </Pressable>

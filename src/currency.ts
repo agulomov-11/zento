@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { tr, tk } from './i18n';
 
 /** Ilovada tanlash mumkin bo'lgan valyutalar */
 export type CurrencyCode = "so'm" | 'USD' | 'RUB';
@@ -17,7 +18,7 @@ export type CurrencyInfo = {
  * Backend ulanganda kunlik kurs bilan almashtiriladi.
  */
 export const CURRENCIES: CurrencyInfo[] = [
-  { code: "so'm", label: "So'm", perUsd: 12700, step: 1000 },
+  { code: "so'm", label: tk("So'm"), perUsd: 12700, step: 1000 },
   { code: 'USD', label: 'USD $', perUsd: 1, step: 1 },
   { code: 'RUB', label: 'RUB ₽', perUsd: 82, step: 10 },
 ];
@@ -41,11 +42,11 @@ const group = (n: number) => String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3
 
 /** Dollardagi narxni tanlangan valyutada: "~$12", "~152 000 so'm", "~990 ₽"; 0 — "Bepul" */
 export function formatPrice(usd: number, c: string): string {
-  if (usd === 0) return 'Bepul';
+  if (usd === 0) return tr('Bepul');
   const info = currencyInfo(c);
   if (info.code === 'USD') return `~$${Math.max(1, Math.round(usd))}`;
   const v = Math.max(info.step, Math.round((usd * info.perUsd) / info.step) * info.step);
-  return info.code === 'RUB' ? `~${group(v)} ₽` : `~${group(v)} so'm`;
+  return info.code === 'RUB' ? `~${group(v)} ₽` : tr("~{group} so'm", { group: group(v) });
 }
 
 /** Tanlangan valyutadagi summani dollarga (byudjetni solishtirish uchun) */

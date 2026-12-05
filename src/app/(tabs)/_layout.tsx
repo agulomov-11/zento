@@ -3,12 +3,14 @@ import React from 'react';
 import MainFrame from '@/components/MainFrame';
 import TabBar, { TabId } from '@/components/TabBar';
 import { colors } from '@/theme';
+import { tr, useI18n } from '../../i18n';
 
 /** TabBar identifikatori ↔ marshrut nomi (bosh sahifa — `index`) */
 const toRoute = (id: TabId) => (id === 'home' ? 'index' : id);
 const toTab = (route: string): TabId => (route === 'index' ? 'home' : (route as TabId));
 
 export default function TabsLayout() {
+  useI18n();
   return (
     <MainFrame>
       <Tabs
@@ -24,11 +26,11 @@ export default function TabsLayout() {
           />
         )}
       >
-        <Tabs.Screen name="index" options={{ title: 'Bosh sahifa' }} />
-        <Tabs.Screen name="trips" options={{ title: 'Sayohatlarim' }} />
-        <Tabs.Screen name="ai" options={{ title: 'Zento AI' }} />
-        <Tabs.Screen name="shop" options={{ title: 'Xaridlar' }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profil' }} />
+        <Tabs.Screen name="index" options={{ title: tr('Bosh sahifa') }} />
+        <Tabs.Screen name="trips" options={{ title: tr('Sayohatlarim') }} />
+        <Tabs.Screen name="ai" options={{ title: tr('Zento AI') }} />
+        <Tabs.Screen name="shop" options={{ title: tr('Xaridlar') }} />
+        <Tabs.Screen name="profile" options={{ title: tr('Profil') }} />
       </Tabs>
     </MainFrame>
   );

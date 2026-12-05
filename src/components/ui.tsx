@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { colors, noOutline, radius, shadow } from '../theme';
+import { tr, useI18n } from '../i18n';
 
 export type IconName = React.ComponentProps<typeof Feather>['name'];
 
@@ -129,6 +130,7 @@ export function Sheet({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  useI18n();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.backdrop}>
@@ -136,7 +138,7 @@ export function Sheet({
         <View style={s.sheet}>
           <View style={s.sheetHeader}>
             <Text style={s.sheetTitle}>{title}</Text>
-            <IconButton name="x" onPress={onClose} size={36} bg={colors.bg} label="Yopish" />
+            <IconButton name="x" onPress={onClose} size={36} bg={colors.bg} label={tr('Yopish')} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
             {children}
@@ -162,11 +164,12 @@ export function Empty({ icon, title, hint }: { icon: string; title: string; hint
 }
 
 export function Fab({ onPress, label = '+' }: { onPress: () => void; label?: string }) {
+  useI18n();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label === '+' ? "Qo'shish" : label}
+      accessibilityLabel={label === '+' ? tr("Qo'shish") : label}
       style={({ pressed }) => [s.fab, pressed && { opacity: 0.85 }]}
     >
       {label === '+' ? <Feather name="plus" size={28} color="#fff" /> : <Text style={s.fabText}>{label}</Text>}

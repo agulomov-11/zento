@@ -4,6 +4,8 @@
  * Keyinchalik hamkorlik (affiliate) havolalariga shu yerda almashtiriladi.
  */
 import { City } from './destinations/types';
+import { tr } from './i18n';
+import { cityName, countryName } from './i18n/data';
 
 export type Departure = { code: string; name: string };
 
@@ -22,7 +24,10 @@ export const DEPARTURES: Departure[] = [
   { code: 'AZN', name: 'Andijon' },
 ];
 
-export const departureName = (code: string) => DEPARTURES.find((d) => d.code === code)?.name ?? code;
+export const departureName = (code: string) => {
+  const d = DEPARTURES.find((x) => x.code === code);
+  return d ? tr(d.name) : code;
+};
 
 export type LinkItem = {
   id: string;
@@ -41,21 +46,21 @@ const yymmdd = (iso: string) => iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8,
 export type TripQuery = { destination: string; city: City | null; checkin: string; checkout: string; adults?: number };
 
 export function hotelLinks(q: TripQuery): LinkItem[] {
-  const place = q.city ? `${q.city.name}, ${q.city.country}` : q.destination;
+  const place = q.city ? `${cityName(q.city)}, ${countryName(q.city)}` : q.destination;
   const where = q.city ? searchName(q.city) : q.destination;
   const adults = q.adults ?? 2;
   return [
     {
       id: 'booking',
       title: 'Booking.com',
-      subtitle: `${place} · mehmonxona va apartamentlar`,
+      subtitle: tr('{place} · mehmonxona va apartamentlar', { place }),
       icon: 'home',
       url: `https://www.booking.com/searchresults.html?ss=${enc(where)}&checkin=${q.checkin}&checkout=${q.checkout}&group_adults=${adults}&no_rooms=1`,
     },
     {
       id: 'airbnb',
       title: 'Airbnb',
-      subtitle: `${place} · uy va xonadonlar`,
+      subtitle: tr('{place} · uy va xonadonlar', { place }),
       icon: 'home',
       url: `https://www.airbnb.com/s/${enc(where)}/homes?checkin=${q.checkin}&checkout=${q.checkout}&adults=${adults}`,
     },
@@ -65,21 +70,21 @@ export function hotelLinks(q: TripQuery): LinkItem[] {
 export function flightLinks(q: TripQuery, from: string): LinkItem[] {
   const to = q.city?.iata;
   const fromName = departureName(from);
-  const toName = q.city?.name ?? q.destination;
+  const toName = q.city ? cityName(q.city) : q.destination;
   const items: LinkItem[] = [];
   if (to && to !== from) {
     items.push(
       {
         id: 'aviasales',
         title: 'Aviasales',
-        subtitle: `${fromName} → ${toName} · borish-qaytish`,
+        subtitle: tr('{from} → {to} · borish-qaytish', { from: fromName, to: toName }),
         icon: 'send',
         url: `https://www.aviasales.ru/search/${from}${ddmm(q.checkin)}${to}${ddmm(q.checkout)}1`,
       },
       {
         id: 'skyscanner',
         title: 'Skyscanner',
-        subtitle: `${fromName} → ${toName} · narxlarni solishtirish`,
+        subtitle: tr('{from} → {to} · narxlarni solishtirish', { from: fromName, to: toName }),
         icon: 'send',
         url: `https://www.skyscanner.net/transport/flights/${from.toLowerCase()}/${to.toLowerCase()}/${yymmdd(q.checkin)}/${yymmdd(q.checkout)}/`,
       },
@@ -96,7 +101,7 @@ export function flightLinks(q: TripQuery, from: string): LinkItem[] {
     {
       id: 'uzairways',
       title: 'Uzbekistan Airways',
-      subtitle: 'Milliy aviakompaniya rasmiy sayti',
+      subtitle: tr('Milliy aviakompaniya rasmiy sayti'),
       icon: 'globe',
       url: 'https://www.uzairways.com',
     },
@@ -110,8 +115,8 @@ export function trainLinks(q: TripQuery): LinkItem[] {
     return [
       {
         id: 'haramain',
-        title: 'Haramayn tezyurar poyezdi',
-        subtitle: 'Makka ↔ Madina, ~2,5 soat — chiptani oldindan oling',
+        title: tr('Haramayn tezyurar poyezdi'),
+        subtitle: tr('Makka ↔ Madina, ~2,5 soat — chiptani oldindan oling'),
         icon: 'navigation',
         url: 'https://sar.hhr.sa',
       },
@@ -121,8 +126,8 @@ export function trainLinks(q: TripQuery): LinkItem[] {
   return [
     {
       id: 'railway',
-      title: "O'zbekiston temir yo'llari",
-      subtitle: `${q.city.name}ga poyezd chiptalari (Afrosiyob, Sharq)`,
+      title: tr("O'zbekiston temir yo'llari"),
+      subtitle: tr('{city}ga poyezd chiptalari (Afrosiyob, Sharq)', { city: cityName(q.city) }),
       icon: 'navigation',
       url: 'https://eticket.railway.uz',
     },

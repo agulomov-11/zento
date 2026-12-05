@@ -3,6 +3,7 @@ import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, ScrollV
 import CityImage from './CityImage';
 import { City } from '../destinations/types';
 import { colors } from '../theme';
+import { cityName, countryName } from '../i18n/data';
 
 const PER_PAGE = 3;
 const GAP = 10;
@@ -88,7 +89,7 @@ export default function PopularCarousel({ cities, onOpen }: Props) {
                   key={c.id}
                   onPress={() => onOpen(c)}
                   style={({ pressed }) => [pressed && { opacity: 0.9 }]}
-                  accessibilityLabel={c.name}
+                  accessibilityLabel={cityName(c)}
                 >
                   <CityImage cityId={c.id} style={[st.card, { width: card }]} shade>
                     <View style={st.flag}>
@@ -96,10 +97,10 @@ export default function PopularCarousel({ cities, onOpen }: Props) {
                     </View>
                     <View>
                       <Text style={st.name} numberOfLines={2}>
-                        {c.name}
+                        {cityName(c)}
                       </Text>
                       <Text style={st.country} numberOfLines={1}>
-                        {c.country}
+                        {countryName(c)}
                       </Text>
                     </View>
                   </CityImage>

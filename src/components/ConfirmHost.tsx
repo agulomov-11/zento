@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
 import { setConfirmHandler } from '../confirm';
+import { tr, useI18n } from '../i18n';
 
 type Pending = { title: string; message: string; onOk: () => void; okText: string };
 
 /** Web uchun o'chirishni tasdiqlash oynasi (mobil qurilmada tizim Alert'i ishlatiladi) */
 export default function ConfirmHost() {
+  useI18n();
   const [pending, setPending] = useState<Pending | null>(null);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function ConfirmHost() {
           <Text style={st.message}>{pending?.message}</Text>
           <View style={st.row}>
             <Pressable onPress={close} style={({ pressed }) => [st.btn, pressed && { opacity: 0.7 }]}>
-              <Text style={st.cancel}>Bekor qilish</Text>
+              <Text style={st.cancel}>{tr('Bekor qilish')}</Text>
             </Pressable>
             <Pressable
               onPress={() => {

@@ -4,6 +4,7 @@ import { Expense, ExpenseCategory } from '../types';
 import { colors } from '../theme';
 import { CATEGORIES, parseAmount, parseDate, todayISO, uid } from '../utils';
 import { Button, Field, Sheet } from './ui';
+import { tr, useI18n } from '../i18n';
 
 type Props = {
   visible: boolean;
@@ -15,8 +16,9 @@ type Props = {
 };
 
 export default function ExpenseForm({ visible, currency, defaultDate, initial, onClose, onSave }: Props) {
+  useI18n();
   return (
-    <Sheet visible={visible} title={initial ? 'Xarajatni tahrirlash' : 'Yangi xarajat'} onClose={onClose}>
+    <Sheet visible={visible} title={initial ? tr('Xarajatni tahrirlash') : tr('Yangi xarajat')} onClose={onClose}>
       <ExpenseFormBody currency={currency} defaultDate={defaultDate} initial={initial} onSave={onSave} />
     </Sheet>
   );
@@ -27,6 +29,7 @@ export default function ExpenseForm({ visible, currency, defaultDate, initial, o
  * har ochilishda holat `initial`dan yangidan olinadi — qayta tiklash effekti kerak emas.
  */
 function ExpenseFormBody({ currency, defaultDate, initial, onSave }: Omit<Props, 'visible' | 'onClose'>) {
+  useI18n();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
   const [category, setCategory] = useState<ExpenseCategory>(initial?.category ?? 'ovqat');
@@ -35,10 +38,10 @@ function ExpenseFormBody({ currency, defaultDate, initial, onSave }: Omit<Props,
 
   const submit = () => {
     const e: Record<string, string> = {};
-    if (!title.trim()) e.title = 'Nomini kiriting';
+    if (!title.trim()) e.title = tr('Nomini kiriting');
     const a = parseAmount(amount);
-    if (!amount.trim() || Number.isNaN(a) || a <= 0) e.amount = 'Musbat summa kiriting';
-    if (!parseDate(date)) e.date = 'Format: YYYY-MM-DD';
+    if (!amount.trim() || Number.isNaN(a) || a <= 0) e.amount = tr('Musbat summa kiriting');
+    if (!parseDate(date)) e.date = tr('Format: YYYY-MM-DD');
     setErrors(e);
     if (Object.keys(e).length) return;
     onSave({ id: initial?.id ?? uid(), title: title.trim(), amount: a, category, date });
@@ -46,11 +49,11 @@ function ExpenseFormBody({ currency, defaultDate, initial, onSave }: Omit<Props,
 
   return (
     <>
-      <Field label="Nima uchun" value={title} onChangeText={setTitle} placeholder="Tushlik" error={errors.title} />
+      <Field label={tr('Nima uchun')} value={title} onChangeText={setTitle} placeholder={tr('Tushlik')} error={errors.title} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Field
-            label={`Summa (${currency})`}
+            label={tr('Summa ({currency})', { currency })}
             value={amount}
             onChangeText={setAmount}
             keyboardType="numeric"
@@ -59,23 +62,23 @@ function ExpenseFormBody({ currency, defaultDate, initial, onSave }: Omit<Props,
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Field label="Sana" value={date} onChangeText={setDate} placeholder="2026-12-20" error={errors.date} />
+          <Field label={tr('Sana')} value={date} onChangeText={setDate} placeholder="2026-12-20" error={errors.date} />
         </View>
       </View>
-      <Text style={st.label}>Toifa</Text>
+      <Text style={st.label}>{tr('Toifa')}</Text>
       <View style={st.chips}>
         {CATEGORIES.map((c) => {
           const active = c.key === category;
           return (
             <Pressable key={c.key} onPress={() => setCategory(c.key)} style={[st.chip, active && st.chipActive]}>
               <Text style={[st.chipText, active && { color: '#fff' }]}>
-                {c.icon} {c.label}
+                {c.icon} {tr(c.label)}
               </Text>
             </Pressable>
           );
         })}
       </View>
-      <Button title="Saqlash" onPress={submit} />
+      <Button title={tr('Saqlash')} onPress={submit} />
     </>
   );
 }

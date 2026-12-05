@@ -8,6 +8,8 @@ import { colors } from '../theme';
 import { Trip } from '../types';
 import { formatDate, tripDays } from '../utils';
 import { Button, Icon, Sheet } from './ui';
+import { tr, useI18n } from '../i18n';
+import { cityIntro, cityName, placeName } from '../i18n/data';
 
 type Props = {
   visible: boolean;
@@ -19,8 +21,9 @@ type Props = {
 
 /** Butun sayohat uchun kunma-kun reja taklifi: "bugun shu, ertaga shu" */
 export default function TripPlanSheet({ visible, trip, city, onClose, onApply }: Props) {
+  useI18n();
   return (
-    <Sheet visible={visible} title={`${city.flag} ${city.name}: butun reja`} onClose={onClose}>
+    <Sheet visible={visible} title={tr('{flag} {name}: butun reja', { flag: city.flag, name: cityName(city) })} onClose={onClose}>
       <TripPlanBody trip={trip} city={city} onApply={onApply} />
     </Sheet>
   );
@@ -37,6 +40,7 @@ function withFree(p: DayPlan): (PlanItem | 'free')[] {
 
 /** Sheet ochiq paytdagi tarkib: reja faqat ko'rinayotganda hisoblanadi, tanlov har ochilishda yangilanadi */
 function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'onApply'>) {
+  useI18n();
   const formatUsd = usePrice();
   const plans = useMemo(() => suggestTrip(trip, city), [trip, city]);
   // Standart: hamma kunlar belgilangan
@@ -57,10 +61,13 @@ function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'on
   return (
     <>
       <Text style={st.intro}>
-        {city.intro} Joylar har kuni bitta hududda jamlangan, ovqatlanish — “{style.label}” uslubiga mos.
+        {tr('{intro} Joylar har kuni bitta hududda jamlangan, ovqatlanish — “{label}” uslubiga mos.', {
+          intro: cityIntro(city),
+          label: tr(style.label),
+        })}
       </Text>
       {plans.length > 0 && plans[0].pace.note && <Text style={st.pace}>📈 {plans[0].pace.note}</Text>}
-      {plans.length === 0 && <Text style={st.empty}>Bo'sh kunlar qolmadi yoki bazadagi joylarning hammasi rejangizda bor 🎉</Text>}
+      {plans.length === 0 && <Text style={st.empty}>{tr("Bo'sh kunlar qolmadi yoki bazadagi joylarning hammasi rejangizda bor 🎉")}</Text>}
       {plans.map((p) => {
         const on = selected.has(p.date);
         const n = days.indexOf(p.date) + 1;
@@ -68,9 +75,7 @@ function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'on
           <Pressable key={p.date} onPress={() => toggle(p.date)} style={[st.day, !on && { opacity: 0.55 }]}>
             <View style={st.dayHead}>
               <View style={[st.check, on && st.checkOn]}>{on && <Icon name="check" size={14} color="#fff" />}</View>
-              <Text style={st.dayTitle}>
-                {n}-kun · {formatDate(p.date, true)}
-              </Text>
+              <Text style={st.dayTitle}>{tr('{n}-kun · {date}', { n, date: formatDate(p.date, true) })}</Text>
               <Text style={st.cost}>{formatUsd(p.estCost)}</Text>
             </View>
             {p.area && <Text style={st.area}>{areaLabel(p.area)}</Text>}
@@ -83,7 +88,7 @@ function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'on
                       <Icon name="sun" size={12} color={colors.aurora} />
                     </View>
                     <Text style={[st.item, { color: colors.muted }]} numberOfLines={1}>
-                      Bo'sh vaqt — dam olish, bozor, xarid
+                      {tr("Bo'sh vaqt — dam olish, bozor, xarid")}
                     </Text>
                   </View>
                 );
@@ -97,7 +102,7 @@ function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'on
                   </View>
                   <Text style={[st.item, it.meal && { color: colors.muted }]} numberOfLines={1}>
                     {it.meal ? `${MEAL_LABEL[it.meal]}: ` : ''}
-                    {it.place.name}
+                    {it.meal ? `${tr(MEAL_LABEL[it.meal])}: ${placeName(it.place)}` : placeName(it.place)}
                   </Text>
                 </View>
               );
@@ -108,11 +113,12 @@ function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'on
       {plans.length > 0 && (
         <>
           <Text style={st.note}>
-            Kunni bosib olib tashlashingiz mumkin. Qo'shgandan keyin har bir kunni alohida o'zgartira olasiz. Narxlar taxminiy, 1 kishi
-            uchun.
+            {tr(
+              "Kunni bosib olib tashlashingiz mumkin. Qo'shgandan keyin har bir kunni alohida o'zgartira olasiz. Narxlar taxminiy, 1 kishi uchun.",
+            )}
           </Text>
           <Button
-            title={`${chosen.length} kunni rejaga qo'shish · ${formatUsd(total)}`}
+            title={tr("{length} kunni rejaga qo'shish · {usd}", { length: chosen.length, usd: formatUsd(total) })}
             onPress={() => onApply(chosen)}
             disabled={chosen.length === 0}
           />

@@ -5,6 +5,8 @@ import { City } from '../destinations/types';
 import { colors, noOutline } from '../theme';
 import CityImage from './CityImage';
 import { Icon, Sheet } from './ui';
+import { tr, useI18n } from '../i18n';
+import { cityName, countryName } from '../i18n/data';
 
 type Props = {
   visible: boolean;
@@ -20,8 +22,9 @@ const norm = (s: string) => s.toLowerCase().replace(/[ʻʼ'`‘’\s-]/g, '');
 const ORDERED: City[] = [...POPULAR_CITIES, ...CITIES.filter((c) => !POPULAR.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name))];
 
 export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }: Props) {
+  useI18n();
   return (
-    <Sheet visible={visible} title="Qayerga borasiz?" onClose={onClose}>
+    <Sheet visible={visible} title={tr('Qayerga borasiz?')} onClose={onClose}>
       <SearchBody onPick={onPick} onNewTrip={onNewTrip} />
     </Sheet>
   );
@@ -29,12 +32,19 @@ export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }:
 
 /** Qidiruv tarkibi: Sheet har ochilganda yangidan o'rnatiladi, shuning uchun so'rov bo'sh boshlanadi */
 function SearchBody({ onPick, onNewTrip }: Pick<Props, 'onPick' | 'onNewTrip'>) {
+  useI18n();
   const [q, setQ] = useState('');
 
   const list = useMemo(() => {
     const k = norm(q);
     if (!k) return ORDERED;
-    return ORDERED.filter((c) => norm(c.name).includes(k) || norm(c.country).includes(k) || c.aliases.some((a) => norm(a).includes(k)));
+    return ORDERED.filter(
+      (c) =>
+        norm(c.name).includes(k) ||
+        norm(c.country).includes(k) ||
+        norm(cityName(c)).includes(k) ||
+        c.aliases.some((a) => norm(a).includes(k)),
+    );
   }, [q]);
   const typed = q.trim();
 
@@ -45,33 +55,35 @@ function SearchBody({ onPick, onNewTrip }: Pick<Props, 'onPick' | 'onNewTrip'>) 
         <TextInput
           value={q}
           onChangeText={setQ}
-          placeholder="Shahar yoki davlat nomi"
+          placeholder={tr('Shahar yoki davlat nomi')}
           placeholderTextColor={colors.muted}
           style={[st.input, noOutline]}
           autoFocus
           autoCorrect={false}
         />
         {q ? (
-          <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel="Tozalash">
+          <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel={tr('Tozalash')}>
             <Icon name="x-circle" size={18} color={colors.muted} />
           </Pressable>
         ) : null}
       </View>
 
-      {!typed && <Text style={st.caption}>Zento bazasida {CITIES.length} ta shahar — har biriga kunlik tayyor reja</Text>}
+      {!typed && (
+        <Text style={st.caption}>{tr('Zento bazasida {length} ta shahar — har biriga kunlik tayyor reja', { length: CITIES.length })}</Text>
+      )}
 
       {list.map((c) => (
         <Pressable key={c.id} onPress={() => onPick(c)} style={({ pressed }) => [st.row, pressed && { opacity: 0.7 }]}>
           <CityImage cityId={c.id} style={st.thumb} />
           <View style={{ flex: 1 }}>
-            <Text style={st.name}>{c.name}</Text>
+            <Text style={st.name}>{cityName(c)}</Text>
             <Text style={st.country}>
-              {c.flag} {c.country}
+              {c.flag} {countryName(c)}
             </Text>
           </View>
           {POPULAR.includes(c.id) && (
             <View style={st.badge}>
-              <Text style={st.badgeText}>Mashhur</Text>
+              <Text style={st.badgeText}>{tr('Mashhur')}</Text>
             </View>
           )}
           <Icon name="chevron-right" size={18} color={colors.muted} />
@@ -84,8 +96,8 @@ function SearchBody({ onPick, onNewTrip }: Pick<Props, 'onPick' | 'onNewTrip'>) 
             <Icon name="plus" size={18} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={st.newTitle}>“{typed}”ga sayohat tuzish</Text>
-            <Text style={st.newSub}>Bu shahar hali bazada yo'q — Zento AI to'liq reja tuzib beradi (tez orada)</Text>
+            <Text style={st.newTitle}>{tr('“{typed}”ga sayohat tuzish', { typed })}</Text>
+            <Text style={st.newSub}>{tr("Bu shahar hali bazada yo'q — Zento AI to'liq reja tuzib beradi (tez orada)")}</Text>
           </View>
         </Pressable>
       )}

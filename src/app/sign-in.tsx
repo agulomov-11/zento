@@ -4,12 +4,12 @@ import AuthScreen from '@/screens/AuthScreen';
 import { useSettings } from '@/store';
 
 export default function SignInRoute() {
-  const { signIn, continueAsGuest } = useSettings();
+  const { signIn, continueAsGuest, patch } = useSettings();
   // Kirgandan keyin Stack.Protected o'zi asosiy bo'limga o'tkazadi
   return (
     <>
       <StatusBar style="light" />
-      <AuthScreen onSignedIn={signIn} onGuest={continueAsGuest} />
+      <AuthScreen onSignedIn={signIn} onGuest={continueAsGuest} onLang={(lang) => patch({ lang })} />
     </>
   );
 }

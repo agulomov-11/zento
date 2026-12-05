@@ -6,6 +6,8 @@ import { confirm } from '../../confirm';
 import { colors } from '../../theme';
 import { Trip } from '../../types';
 import { formatRange, tripStatus } from '../../utils';
+import { tr, useI18n } from '../../i18n';
+import { destinationName, tripName } from '../../i18n/data';
 
 type Props = {
   trip: Trip;
@@ -17,19 +19,26 @@ type Props = {
 
 /** Sarlavha: shahar rasmi ustida nom, holat, sanalar va amal tugmalari */
 export default function TripHero({ trip, dayCount, onBack, onEdit, onDelete }: Props) {
+  useI18n();
   const status = tripStatus(trip.startDate, trip.endDate);
   return (
     <CityImage destination={trip.destination} style={st.hero} shade>
       <View style={st.headerRow}>
-        <IconButton name="arrow-left" onPress={onBack} bg="rgba(255,255,255,0.92)" label="Orqaga" />
+        <IconButton name="arrow-left" onPress={onBack} bg="rgba(255,255,255,0.92)" label={tr('Orqaga')} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <IconButton name="edit-2" onPress={onEdit} bg="rgba(255,255,255,0.92)" label="Tahrirlash" />
+          <IconButton name="edit-2" onPress={onEdit} bg="rgba(255,255,255,0.92)" label={tr('Tahrirlash')} />
           <IconButton
             name="trash-2"
             color={colors.danger}
             bg="rgba(255,255,255,0.92)"
-            label="O'chirish"
-            onPress={() => confirm("Sayohatni o'chirish", `“${trip.name}” va undagi barcha ma'lumotlar o'chiriladi.`, onDelete)}
+            label={tr("O'chirish")}
+            onPress={() =>
+              confirm(
+                tr("Sayohatni o'chirish"),
+                tr("“{name}” va undagi barcha ma'lumotlar o'chiriladi.", { name: tripName(trip) }),
+                onDelete,
+              )
+            }
           />
         </View>
       </View>
@@ -41,17 +50,15 @@ export default function TripHero({ trip, dayCount, onBack, onEdit, onDelete }: P
           bg="rgba(255,255,255,0.94)"
         />
         <Text style={st.title} numberOfLines={2}>
-          {trip.name}
+          {tripName(trip)}
         </Text>
         <View style={st.heroMeta}>
           <Icon name="map-pin" size={14} color="#E6E6FF" />
           <Text style={st.sub} numberOfLines={1}>
-            {trip.destination}
+            {destinationName(trip.destination)}
           </Text>
           <Icon name="calendar" size={14} color="#E6E6FF" />
-          <Text style={st.sub}>
-            {formatRange(trip.startDate, trip.endDate)} · {dayCount} kun
-          </Text>
+          <Text style={st.sub}>{tr('{range} · {dayCount} kun', { range: formatRange(trip.startDate, trip.endDate), dayCount })}</Text>
         </View>
       </View>
     </CityImage>

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { sha256 } from './sha256';
+import { tr } from './i18n';
 
 /*
  * Hisob (sinov bosqichi): hisoblar shu telefonda saqlanadi, parol ochiq holda emas — tuz + SHA-256.
@@ -21,17 +22,17 @@ export function isEmail(s: string): boolean {
 
 /** Maydon ostida ko'rsatiladigan xato matni (null — hammasi joyida) */
 export function emailError(s: string): string | null {
-  if (!s.trim()) return 'Emailingizni yozing';
-  return isEmail(s) ? null : "Email noto'g'ri ko'rinadi";
+  if (!s.trim()) return tr('Emailingizni yozing');
+  return isEmail(s) ? null : tr("Email noto'g'ri ko'rinadi");
 }
 
 export function passwordError(s: string): string | null {
-  if (!s) return 'Parolni yozing';
-  return s.length < MIN_PASSWORD ? `Kamida ${MIN_PASSWORD} ta belgi bo'lsin` : null;
+  if (!s) return tr('Parolni yozing');
+  return s.length < MIN_PASSWORD ? tr("Kamida {MIN_PASSWORD} ta belgi bo'lsin", { MIN_PASSWORD }) : null;
 }
 
 export function nameError(s: string): string | null {
-  return s.trim().length < 2 ? 'Ismingizni yozing' : null;
+  return s.trim().length < 2 ? tr('Ismingizni yozing') : null;
 }
 
 const norm = (email: string) => email.trim().toLowerCase();
@@ -54,13 +55,13 @@ export async function signUp(name: string, email: string, password: string): Pro
   await wait(600); // tugmadagi yuklanish ko'rinsin
   const all = await load();
   const key = norm(email);
-  if (all[key]) return { ok: false, field: 'email', error: 'Bu email bilan hisob bor — «Kirish»ni bosing' };
+  if (all[key]) return { ok: false, field: 'email', error: tr('Bu email bilan hisob bor — «Kirish»ni bosing') };
   const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const acc: StoredAccount = { name: name.trim(), email: key, salt, hash: salted(salt, password), createdAt: Date.now() };
   try {
     await AsyncStorage.setItem(KEY, JSON.stringify({ ...all, [key]: acc }));
   } catch {
-    return { ok: false, error: "Saqlab bo'lmadi. Qaytadan urinib ko'ring." };
+    return { ok: false, error: tr("Saqlab bo'lmadi. Qaytadan urinib ko'ring.") };
   }
   return { ok: true, user: { name: acc.name, email: acc.email } };
 }
@@ -68,8 +69,8 @@ export async function signUp(name: string, email: string, password: string): Pro
 export async function signIn(email: string, password: string): Promise<AuthResult> {
   await wait(600);
   const acc = (await load())[norm(email)];
-  if (!acc) return { ok: false, field: 'email', error: "Bu email bilan hisob topilmadi — ro'yxatdan o'ting" };
-  if (salted(acc.salt, password) !== acc.hash) return { ok: false, field: 'password', error: "Parol noto'g'ri" };
+  if (!acc) return { ok: false, field: 'email', error: tr("Bu email bilan hisob topilmadi — ro'yxatdan o'ting") };
+  if (salted(acc.salt, password) !== acc.hash) return { ok: false, field: 'password', error: tr("Parol noto'g'ri") };
   return { ok: true, user: { name: acc.name, email: acc.email } };
 }
 

@@ -5,6 +5,8 @@ import { colors, shadow } from '../theme';
 import { formatMoney, formatRange, tripDays, tripStatus } from '../utils';
 import { Empty, Icon, IconButton, Pill } from '../components/ui';
 import CityImage from '../components/CityImage';
+import { tr, tk, useI18n } from '../i18n';
+import { destinationName } from '../i18n/data';
 
 type Props = {
   trips: Trip[];
@@ -14,10 +16,10 @@ type Props = {
 
 type Filter = 'all' | 'upcoming' | 'active' | 'past';
 const FILTERS: [Filter, string][] = [
-  ['all', 'Hammasi'],
-  ['upcoming', 'Kutilmoqda'],
-  ['active', 'Hozirgi'],
-  ['past', "O'tgan"],
+  ['all', tk('Hammasi')],
+  ['upcoming', tk('Kutilmoqda')],
+  ['active', tk('Hozirgi')],
+  ['past', tk("O'tgan")],
 ];
 
 const STATUS_STYLE = {
@@ -27,6 +29,7 @@ const STATUS_STYLE = {
 } as const;
 
 export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
+  useI18n();
   const [filter, setFilter] = useState<Filter>('all');
 
   const sorted = useMemo(() => {
@@ -44,8 +47,8 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
   return (
     <View style={{ flex: 1 }}>
       <View style={st.header}>
-        <Text style={st.title}>Sayohatlarim</Text>
-        <IconButton name="plus" onPress={onAdd} bg={colors.primary} color="#fff" size={46} label="Yangi sayohat" />
+        <Text style={st.title}>{tr('Sayohatlarim')}</Text>
+        <IconButton name="plus" onPress={onAdd} bg={colors.primary} color="#fff" size={46} label={tr('Yangi sayohat')} />
       </View>
 
       <View style={st.filters}>
@@ -54,7 +57,7 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
           return (
             <Pressable key={k} onPress={() => setFilter(k)} style={st.filter} hitSlop={4}>
               <Text style={[st.filterText, active && st.filterActive]} numberOfLines={1}>
-                {label}
+                {tr(label)}
               </Text>
               <View style={[st.underline, active && { backgroundColor: colors.primary }]} />
             </Pressable>
@@ -69,8 +72,8 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
         ListEmptyComponent={
           <Empty
             icon="🧳"
-            title={filter === 'all' ? "Hali sayohat yo'q" : "Bu bo'limda sayohat yo'q"}
-            hint="Yuqoridagi “+” tugmasini bosib yangi sayohat rejalashtiring."
+            title={filter === 'all' ? tr("Hali sayohat yo'q") : tr("Bu bo'limda sayohat yo'q")}
+            hint={tr('Yuqoridagi “+” tugmasini bosib yangi sayohat rejalashtiring.')}
           />
         }
         renderItem={({ item }) => {
@@ -85,10 +88,10 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
                 <CityImage destination={item.destination} style={st.thumb} />
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={st.city} numberOfLines={1}>
-                    {item.destination.split(',')[0]}
+                    {destinationName(item.destination.split(',')[0])}
                   </Text>
                   <Text style={st.dates}>{formatRange(item.startDate, item.endDate)}</Text>
-                  <Pill text={status.kind === 'active' ? 'Davom etmoqda' : status.label} color={ss.color} bg={ss.bg} icon={ss.icon} />
+                  <Pill text={status.kind === 'active' ? tr('Davom etmoqda') : status.label} color={ss.color} bg={ss.bg} icon={ss.icon} />
                 </View>
               </View>
               <View style={st.bottom}>
@@ -102,7 +105,7 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
                   <View style={st.row}>
                     <Icon name="list" size={15} color={colors.muted} />
                     <Text style={st.stat}>
-                      {item.activities.length} ta reja · {done} bajarildi · {days} kun
+                      {tr('{length} ta reja · {done} bajarildi · {days} kun', { length: item.activities.length, done, days })}
                     </Text>
                   </View>
                   {spent > 0 && (
@@ -113,7 +116,7 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
                   )}
                 </View>
                 <View style={st.open}>
-                  <Text style={st.openText}>Ochish</Text>
+                  <Text style={st.openText}>{tr('Ochish')}</Text>
                 </View>
               </View>
             </Pressable>

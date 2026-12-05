@@ -4,11 +4,38 @@ import CityImage from './CityImage';
 import { Icon } from './ui';
 import { colors } from '../theme';
 import { daysBetween, parseDate, toISO } from '../utils';
+import { tr, tk, useI18n } from '../i18n';
 
-const MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
-const MONTHS_SHORT = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
-const WEEK = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
-const WEEK_LONG = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+const MONTHS = [
+  tk('Yanvar'),
+  tk('Fevral'),
+  tk('Mart'),
+  tk('Aprel'),
+  tk('May'),
+  tk('Iyun'),
+  tk('Iyul'),
+  tk('Avgust'),
+  tk('Sentabr'),
+  tk('Oktabr'),
+  tk('Noyabr'),
+  tk('Dekabr'),
+];
+const MONTHS_SHORT = [
+  tk('yan'),
+  tk('fev'),
+  tk('mar'),
+  tk('apr'),
+  tk('may'),
+  tk('iyn'),
+  tk('iyl'),
+  tk('avg'),
+  tk('sen'),
+  tk('okt'),
+  tk('noy'),
+  tk('dek'),
+];
+const WEEK = [tk('Du'), tk('Se'), tk('Ch'), tk('Pa'), tk('Ju'), tk('Sh'), tk('Ya')];
+const WEEK_LONG = [tk('Yakshanba'), tk('Dushanba'), tk('Seshanba'), tk('Chorshanba'), tk('Payshanba'), tk('Juma'), tk('Shanba')];
 
 type Props = {
   /** Rasm uchun manzil */
@@ -22,6 +49,7 @@ type Props = {
 
 /** Sayohat sanalari: manzil rasmi ustida kalendar, boshlanish va tugash kuni tanlanadi */
 export default function DateRangeCalendar({ destination, start, end, onChange, minDate }: Props) {
+  useI18n();
   const startD = parseDate(start);
   const [month, setMonth] = useState(() => {
     const d = startD ?? new Date();
@@ -59,12 +87,12 @@ export default function DateRangeCalendar({ destination, start, end, onChange, m
     <CityImage destination={destination} style={st.box}>
       <View style={st.overlay} pointerEvents="none" />
       <View style={st.head}>
-        <DateBlock label="Ketish" iso={start} active={picking === 'start'} />
+        <DateBlock label={tr('Ketish')} iso={start} active={picking === 'start'} />
         <View style={st.headMid}>
           <Icon name="arrow-right" size={16} color="#fff" />
           <Text style={st.nights}>{days > 0 ? `${days} kun` : ''}</Text>
         </View>
-        <DateBlock label="Qaytish" iso={end} active={picking === 'end'} alignEnd />
+        <DateBlock label={tr('Qaytish')} iso={end} active={picking === 'end'} alignEnd />
       </View>
 
       <View style={st.monthRow}>
@@ -72,14 +100,14 @@ export default function DateRangeCalendar({ destination, start, end, onChange, m
           onPress={() => canPrev && shift(-1)}
           hitSlop={10}
           style={[st.nav, !canPrev && { opacity: 0.35 }]}
-          accessibilityLabel="Oldingi oy"
+          accessibilityLabel={tr('Oldingi oy')}
         >
           <Icon name="chevron-left" size={18} color="#fff" />
         </Pressable>
         <Text style={st.month}>
-          {MONTHS[month.getMonth()]} {month.getFullYear()}
+          {tr(MONTHS[month.getMonth()])} {month.getFullYear()}
         </Text>
-        <Pressable onPress={() => shift(1)} hitSlop={10} style={st.nav} accessibilityLabel="Keyingi oy">
+        <Pressable onPress={() => shift(1)} hitSlop={10} style={st.nav} accessibilityLabel={tr('Keyingi oy')}>
           <Icon name="chevron-right" size={18} color="#fff" />
         </Pressable>
       </View>
@@ -87,7 +115,7 @@ export default function DateRangeCalendar({ destination, start, end, onChange, m
       <View style={st.grid}>
         {WEEK.map((w) => (
           <Text key={w} style={st.week}>
-            {w}
+            {tr(w)}
           </Text>
         ))}
         {cells.map((d, i) => {
@@ -118,7 +146,7 @@ export default function DateRangeCalendar({ destination, start, end, onChange, m
           );
         })}
       </View>
-      <Text style={st.hint}>{picking === 'start' ? 'Ketish kunini tanlang' : 'Endi qaytish kunini tanlang'}</Text>
+      <Text style={st.hint}>{picking === 'start' ? tr('Ketish kunini tanlang') : tr('Endi qaytish kunini tanlang')}</Text>
     </CityImage>
   );
 }
@@ -128,8 +156,8 @@ function DateBlock({ label, iso, active, alignEnd }: { label: string; iso: strin
   return (
     <View style={[st.dateBlock, active && st.dateBlockOn, alignEnd && { alignItems: 'flex-end' }]}>
       <Text style={st.dateLabel}>{label}</Text>
-      <Text style={st.dateBig}>{d ? `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}` : '—'}</Text>
-      <Text style={st.dateSub}>{d ? WEEK_LONG[d.getDay()] : ''}</Text>
+      <Text style={st.dateBig}>{d ? `${d.getDate()} ${tr(MONTHS_SHORT[d.getMonth()])}` : '—'}</Text>
+      <Text style={st.dateSub}>{d ? tr(WEEK_LONG[d.getDay()]) : ''}</Text>
     </View>
   );
 }

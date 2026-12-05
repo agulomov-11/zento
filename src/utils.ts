@@ -1,9 +1,23 @@
 import { ExpenseCategory } from './types';
+import { tr, tk } from './i18n';
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const WEEKDAYS = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+const MONTHS = [
+  tk('yanvar'),
+  tk('fevral'),
+  tk('mart'),
+  tk('aprel'),
+  tk('may'),
+  tk('iyun'),
+  tk('iyul'),
+  tk('avgust'),
+  tk('sentabr'),
+  tk('oktabr'),
+  tk('noyabr'),
+  tk('dekabr'),
+];
+const WEEKDAYS = [tk('Yakshanba'), tk('Dushanba'), tk('Seshanba'), tk('Chorshanba'), tk('Payshanba'), tk('Juma'), tk('Shanba')];
 
 /** "YYYY-MM-DD" ni mahalliy Date ga aylantiradi; noto'g'ri bo'lsa null */
 export function parseDate(s: string): Date | null {
@@ -24,8 +38,8 @@ export const todayISO = () => toISO(new Date());
 export function formatDate(s: string, withWeekday = false): string {
   const d = parseDate(s);
   if (!d) return s;
-  const base = `${d.getDate()}-${MONTHS[d.getMonth()]}`;
-  return withWeekday ? `${base}, ${WEEKDAYS[d.getDay()]}` : base;
+  const base = tr('{d}-{month}', { d: d.getDate(), month: tr(MONTHS[d.getMonth()]) });
+  return withWeekday ? `${base}, ${tr(WEEKDAYS[d.getDay()])}` : base;
 }
 
 export function formatRange(start: string, end: string): string {
@@ -63,12 +77,12 @@ export function tripStatus(start: string, end: string): TripStatus {
   const today = todayISO();
   if (today < start) {
     const n = daysBetween(today, start);
-    return { label: n === 1 ? 'Ertaga boshlanadi' : `${n} kundan keyin`, kind: 'upcoming' };
+    return { label: n === 1 ? tr('Ertaga boshlanadi') : tr('{n} kundan keyin', { n }), kind: 'upcoming' };
   }
-  if (today > end) return { label: 'Yakunlangan', kind: 'past' };
+  if (today > end) return { label: tr('Yakunlangan'), kind: 'past' };
   const day = daysBetween(start, today) + 1;
   const total = daysBetween(start, end) + 1;
-  return { label: `Davom etmoqda · ${day}/${total}-kun`, kind: 'active' };
+  return { label: tr('Davom etmoqda · {day}/{total}-kun', { day, total }), kind: 'active' };
 }
 
 /** 1234567 -> "1 234 567" */
@@ -87,23 +101,23 @@ export function parseAmount(s: string): number {
 }
 
 export const CATEGORIES: { key: ExpenseCategory; label: string; icon: string }[] = [
-  { key: 'transport', label: 'Transport', icon: '✈️' },
-  { key: 'turar', label: 'Turar joy', icon: '🏨' },
-  { key: 'ovqat', label: 'Ovqat', icon: '🍽️' },
-  { key: 'kongilochar', label: "Ko'ngilochar", icon: '🎡' },
-  { key: 'xarid', label: 'Xaridlar', icon: '🛍️' },
-  { key: 'boshqa', label: 'Boshqa', icon: '📦' },
+  { key: 'transport', label: tk('Transport'), icon: '✈️' },
+  { key: 'turar', label: tk('Turar joy'), icon: '🏨' },
+  { key: 'ovqat', label: tk('Ovqat'), icon: '🍽️' },
+  { key: 'kongilochar', label: tk("Ko'ngilochar"), icon: '🎡' },
+  { key: 'xarid', label: tk('Xaridlar'), icon: '🛍️' },
+  { key: 'boshqa', label: tk('Boshqa'), icon: '📦' },
 ];
 
 export const categoryInfo = (k: ExpenseCategory) => CATEGORIES.find((c) => c.key === k) ?? CATEGORIES[5];
 
 export const DEFAULT_PACKING = [
-  'Pasport / ID karta',
-  'Chiptalar',
-  'Telefon quvvatlagichi',
-  'Powerbank',
-  'Kiyimlar',
-  'Gigiyena vositalari',
-  'Dori-darmonlar',
-  'Naqd pul va karta',
+  tk('Pasport / ID karta'),
+  tk('Chiptalar'),
+  tk('Telefon quvvatlagichi'),
+  tk('Powerbank'),
+  tk('Kiyimlar'),
+  tk('Gigiyena vositalari'),
+  tk('Dori-darmonlar'),
+  tk('Naqd pul va karta'),
 ];

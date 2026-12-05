@@ -6,6 +6,8 @@ import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import CityImage from './CityImage';
 import { Button, Icon, Sheet } from './ui';
+import { tr, useI18n } from '../i18n';
+import { areaName, cityIntro, cityName, placeName } from '../i18n/data';
 
 type Props = {
   city: City | null;
@@ -15,6 +17,7 @@ type Props = {
 
 /** Mashhur yo'nalish haqida qisqacha: rasm, tavsif va albatta ko'rish kerak bo'lgan joylar */
 export default function CitySheet({ city, onClose, onPlan }: Props) {
+  useI18n();
   const formatUsd = usePrice();
   if (!city)
     return (
@@ -27,29 +30,29 @@ export default function CitySheet({ city, onClose, onPlan }: Props) {
   const top = sights.filter((p) => p.priority === 1).slice(0, 6);
 
   return (
-    <Sheet visible title={`${city.flag} ${city.name}`} onClose={onClose}>
+    <Sheet visible title={`${city.flag} ${cityName(city)}`} onClose={onClose}>
       <CityImage cityId={city.id} style={st.hero} />
-      <Text style={st.intro}>{city.intro}</Text>
+      <Text style={st.intro}>{cityIntro(city)}</Text>
       <View style={st.stats}>
         <Stat icon="map-pin" value={sights.length} label="joy" />
         <Stat icon="coffee" value={food} label="ovqatlanish" />
         <Stat icon="layers" value={city.areas.length} label="hudud" />
       </View>
-      <Text style={st.section}>Albatta ko'ring</Text>
+      <Text style={st.section}>{tr("Albatta ko'ring")}</Text>
       {top.map((p) => (
         <View key={p.id} style={st.place}>
           <View style={[st.kind, { backgroundColor: kindStyle(p).bg }]}>
             <Icon name={kindStyle(p).icon} size={18} color={kindStyle(p).color} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={st.placeName}>{p.name}</Text>
+            <Text style={st.placeName}>{placeName(p)}</Text>
             <Text style={st.placeMeta}>
-              {p.area} · {formatUsd(p.cost)}
+              {areaName(p.area) || tr("Shahar bo'ylab")} · {formatUsd(p.cost)}
             </Text>
           </View>
         </View>
       ))}
-      <Button title="Shu yerga sayohat rejalashtirish" onPress={() => onPlan(city)} style={{ marginTop: 16 }} />
+      <Button title={tr('Shu yerga sayohat rejalashtirish')} onPress={() => onPlan(city)} style={{ marginTop: 16 }} />
     </Sheet>
   );
 }

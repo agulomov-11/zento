@@ -9,6 +9,8 @@ import { Button, Field, Sheet } from './ui';
 import { matchCity, STYLE_INFO } from '../planner';
 import { CITIES } from '../destinations/data';
 import { BudgetStyle } from '../destinations/types';
+import { tr, useI18n } from '../i18n';
+import { cityName } from '../i18n/data';
 
 type Props = {
   visible: boolean;
@@ -22,8 +24,9 @@ type Props = {
 };
 
 export default function TripForm({ visible, initial, preset, defaultCurrency, onClose, onSave }: Props) {
+  useI18n();
   return (
-    <Sheet visible={visible} title={initial ? 'Sayohatni tahrirlash' : 'Yangi sayohat'} onClose={onClose}>
+    <Sheet visible={visible} title={initial ? tr('Sayohatni tahrirlash') : tr('Yangi sayohat')} onClose={onClose}>
       <TripFormBody initial={initial} preset={preset} defaultCurrency={defaultCurrency} onSave={onSave} />
     </Sheet>
   );
@@ -48,6 +51,7 @@ function inThreeDays(): string {
  * har ochilishda holat `initial`dan yangidan olinadi — qayta tiklash effekti kerak emas.
  */
 function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 'visible' | 'onClose'>) {
+  useI18n();
   const [name, setName] = useState(initial?.name ?? (preset ? `${preset} sayohati` : ''));
   const [destination, setDestination] = useState(initial?.destination ?? preset ?? '');
   const [startDate, setStart] = useState(initial?.startDate ?? todayISO());
@@ -67,15 +71,15 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
 
   const submit = () => {
     const e: Record<string, string> = {};
-    if (!name.trim()) e.name = 'Sayohat nomini kiriting';
-    if (!destination.trim()) e.destination = 'Manzilni kiriting';
-    if (!parseDate(startDate) || !parseDate(endDate) || endDate < startDate) e.dates = 'Kalendardan sanalarni tanlang';
+    if (!name.trim()) e.name = tr('Sayohat nomini kiriting');
+    if (!destination.trim()) e.destination = tr('Manzilni kiriting');
+    if (!parseDate(startDate) || !parseDate(endDate) || endDate < startDate) e.dates = tr('Kalendardan sanalarni tanlang');
     const b = budget.trim() ? parseAmount(budget) : 0;
-    if (Number.isNaN(b) || b < 0) e.budget = 'Raqam kiriting';
+    if (Number.isNaN(b) || b < 0) e.budget = tr('Raqam kiriting');
     const arr = normTime(arrival);
     const dep = normTime(departure);
-    if (arr === null) e.arrival = 'Format: 15:30';
-    if (dep === null) e.departure = 'Format: 18:00';
+    if (arr === null) e.arrival = tr('Format: 15:30');
+    if (dep === null) e.departure = tr('Format: 18:00');
     setErrors(e);
     if (Object.keys(e).length) return;
 
@@ -100,16 +104,16 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
 
   return (
     <>
-      <Field label="Sayohat nomi" value={name} onChangeText={setName} placeholder="Masalan: Yozgi ta'til" error={errors.name} />
+      <Field label={tr('Sayohat nomi')} value={name} onChangeText={setName} placeholder={tr("Masalan: Yozgi ta'til")} error={errors.name} />
       <Field
-        label="Manzil (shahar)"
+        label={tr('Manzil (shahar)')}
         value={destination}
         onChangeText={setDestination}
-        placeholder="Masalan: Istanbul"
+        placeholder={tr('Masalan: Istanbul')}
         error={errors.destination}
       />
       <CityHint destination={destination} />
-      <Text style={st.label}>Sanalar</Text>
+      <Text style={st.label}>{tr('Sanalar')}</Text>
       <DateRangeCalendar
         destination={photoFor}
         start={startDate}
@@ -124,7 +128,7 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
       <View style={st.timesRow}>
         <View style={{ flex: 1 }}>
           <Field
-            label="Yetib kelish (ixtiyoriy)"
+            label={tr('Yetib kelish (ixtiyoriy)')}
             value={arrival}
             onChangeText={setArrival}
             placeholder="15:00"
@@ -134,7 +138,7 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
         </View>
         <View style={{ flex: 1 }}>
           <Field
-            label="Ketish reysi (ixtiyoriy)"
+            label={tr('Ketish reysi (ixtiyoriy)')}
             value={departure}
             onChangeText={setDeparture}
             placeholder="18:00"
@@ -143,27 +147,27 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
           />
         </View>
       </View>
-      <Text style={st.timesHint}>Birinchi va oxirgi kun reja shu vaqtga moslanadi.</Text>
-      <Text style={st.label}>Valyuta</Text>
+      <Text style={st.timesHint}>{tr('Birinchi va oxirgi kun reja shu vaqtga moslanadi.')}</Text>
+      <Text style={st.label}>{tr('Valyuta')}</Text>
       <View style={st.chips}>
         {CURRENCIES.map((c) => {
           const on = c.code === currency;
           return (
             <Pressable key={c.code} onPress={() => setCurrency(c.code)} style={[st.chip, on && st.chipOn]}>
-              <Text style={[st.chipText, on && st.chipTextOn]}>{c.label}</Text>
+              <Text style={[st.chipText, on && st.chipTextOn]}>{tr(c.label)}</Text>
             </Pressable>
           );
         })}
       </View>
       <Field
-        label={`Byudjet (ixtiyoriy), ${currency}`}
+        label={tr('Byudjet (ixtiyoriy), {currency}', { currency })}
         value={budget}
         onChangeText={setBudget}
         keyboardType="numeric"
         placeholder={currency === 'USD' ? '1 500' : currency === 'RUB' ? '120 000' : '15 000 000'}
         error={errors.budget}
       />
-      <Text style={st.label}>Sayohat uslubi</Text>
+      <Text style={st.label}>{tr('Sayohat uslubi')}</Text>
       <View style={st.styles}>
         {([1, 2, 3] as BudgetStyle[]).map((k) => {
           const info = STYLE_INFO[k];
@@ -171,32 +175,35 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
           return (
             <Pressable key={k} onPress={() => setStyle(k)} style={[st.styleBox, active && st.styleActive]}>
               <Text style={{ fontSize: 22 }}>{info.icon}</Text>
-              <Text style={[st.styleName, active && { color: colors.primary }]}>{info.label}</Text>
+              <Text style={[st.styleName, active && { color: colors.primary }]}>{tr(info.label)}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text style={st.styleHint}>{STYLE_INFO[style].hint} — joylar va restoranlar shunga qarab tanlanadi.</Text>
+      <Text style={st.styleHint}>{tr('{hint} — joylar va restoranlar shunga qarab tanlanadi.', { hint: tr(STYLE_INFO[style].hint) })}</Text>
       {!initial && (
         <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 14 }}>
-          💡 Jomadon ro'yxati standart buyumlar bilan to'ldiriladi — keyin o'zgartirishingiz mumkin.
+          {tr("💡 Jomadon ro'yxati standart buyumlar bilan to'ldiriladi — keyin o'zgartirishingiz mumkin.")}
         </Text>
       )}
-      <Button title={initial ? 'Saqlash' : "Sayohat qo'shish"} onPress={submit} />
+      <Button title={initial ? tr('Saqlash') : tr("Sayohat qo'shish")} onPress={submit} />
     </>
   );
 }
 
 /** Kiritilgan shahar Zento bazasida bor-yo'qligini ko'rsatadi */
 function CityHint({ destination }: { destination: string }) {
+  useI18n();
   if (destination.trim().length < 3) return null;
   const city = matchCity(destination);
   return city ? (
     <Text style={[st.hint, { color: colors.success }]}>
-      ✨ {city.flag} {city.name} uchun Zento har kunga tayyor reja taklif qiladi
+      {tr('✨ {flag} {name} uchun Zento har kunga tayyor reja taklif qiladi', { flag: city.flag, name: cityName(city) })}
     </Text>
   ) : (
-    <Text style={st.hint}>Bu shahar hali bazada yo'q — rejani o'zingiz tuzasiz. Bazada: {CITIES.map((c) => c.name).join(', ')}.</Text>
+    <Text style={st.hint}>
+      {tr("Bu shahar hali bazada yo'q — rejani o'zingiz tuzasiz. Bazada: {v}.", { v: CITIES.map((c) => cityName(c)).join(', ') })}
+    </Text>
   );
 }
 

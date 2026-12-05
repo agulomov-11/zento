@@ -26,6 +26,8 @@ import { colors, shadow } from '../../theme';
 import { Trip } from '../../types';
 import { formatDate, tripDays } from '../../utils';
 import DayChips from './DayChips';
+import { tr, useI18n } from '../../i18n';
+import { activityNote, activityTitle, areaName, cityName, placeDesc } from '../../i18n/data';
 
 type Props = {
   trip: Trip;
@@ -50,6 +52,7 @@ export default function RouteTab({ trip, city, day, onSelectDay, onGoPlan }: Pro
 // ───────────── Hali tayyor emas ─────────────
 
 function Locked({ trip, readiness, onGoPlan }: { trip: Trip; readiness: Readiness; onGoPlan: (day?: string) => void }) {
+  useI18n();
   const all = tripDays(trip.startDate, trip.endDate);
   const { days, ready, missing } = readiness;
   const pct = days.length ? ready.length / days.length : 0;
@@ -59,33 +62,29 @@ function Locked({ trip, readiness, onGoPlan }: { trip: Trip; readiness: Readines
         <View style={st.lockIcon}>
           <Icon name="map" size={28} color={colors.primary} />
         </View>
-        <Text style={st.lockTitle}>Yo'nalish reja tayyor bo'lgach ochiladi</Text>
+        <Text style={st.lockTitle}>{tr("Yo'nalish reja tayyor bo'lgach ochiladi")}</Text>
         <Text style={st.lockHint}>
-          Har kuni nima qilishingizni belgilang — keyin shu yerda butun sayohat kunma-kun chiqadi: qayerga, qachon va qanday borish.
+          {tr('Har kuni nima qilishingizni belgilang — keyin shu yerda butun sayohat kunma-kun chiqadi: qayerga, qachon va qanday borish.')}
         </Text>
         <View style={st.progressRow}>
-          <Text style={st.progressText}>
-            {ready.length}/{days.length} kun tayyor
-          </Text>
+          <Text style={st.progressText}>{tr('{length}/{length2} kun tayyor', { length: ready.length, length2: days.length })}</Text>
           <Text style={st.progressPct}>{Math.round(pct * 100)}%</Text>
         </View>
         <View style={st.bar}>
           <View style={[st.barFill, { width: `${Math.max(4, pct * 100)}%` }]} />
         </View>
-        <Text style={st.missingLabel}>Rejasi yo'q kunlar:</Text>
+        <Text style={st.missingLabel}>{tr("Rejasi yo'q kunlar:")}</Text>
         <View style={st.missingWrap}>
           {missing.map((d) => (
             <Pressable key={d} onPress={() => onGoPlan(d)} style={({ pressed }) => [st.missingChip, pressed && { opacity: 0.8 }]}>
-              <Text style={st.missingChipText}>
-                {all.indexOf(d) + 1}-kun · {formatDate(d)}
-              </Text>
+              <Text style={st.missingChipText}>{tr('{v}-kun · {date}', { v: all.indexOf(d) + 1, date: formatDate(d) })}</Text>
               <Icon name="chevron-right" size={14} color={colors.primaryDark} />
             </Pressable>
           ))}
         </View>
         <Pressable onPress={() => onGoPlan(missing[0])} style={({ pressed }) => [st.lockBtn, pressed && { opacity: 0.85 }]}>
           <Icon name="edit-3" size={17} color="#fff" />
-          <Text style={st.lockBtnText}>Rejani davom ettirish</Text>
+          <Text style={st.lockBtnText}>{tr('Rejani davom ettirish')}</Text>
         </Pressable>
       </View>
     </ScrollView>
@@ -97,6 +96,7 @@ function Locked({ trip, readiness, onGoPlan }: { trip: Trip; readiness: Readines
 type DayData = { date: string; index: number; route: DayRoute };
 
 function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | null; day: string; onSelectDay: (d: string) => void }) {
+  useI18n();
   const formatUsd = usePrice();
   const scroll = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Record<string, number>>({});
@@ -135,11 +135,11 @@ function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | 
       <DayChips days={data.map((d) => d.date)} selected={day} activities={trip.activities} onSelect={jump} />
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 60 }}>
         <View style={st.pills}>
-          <SumPill icon="calendar" text={`${data.length} kun`} />
-          <SumPill icon="map-pin" text={`${totals.places} ta joy`} />
-          <SumPill icon="clock" text={totals.min ? `~${formatMin(totals.min)} yo'lda` : "Yo'l vaqti —"} />
-          <SumPill icon="credit-card" text={totals.cost ? `${formatUsd(totals.cost)} transport` : 'Transport bepul'} />
-          {totals.entry > 0 && <SumPill icon="tag" text={`${formatUsd(totals.entry)} kirish`} />}
+          <SumPill icon="calendar" text={tr('{n} kun', { n: data.length })} />
+          <SumPill icon="map-pin" text={tr('{places} ta joy', { places: totals.places })} />
+          <SumPill icon="clock" text={totals.min ? tr("~{min} yo'lda", { min: formatMin(totals.min) }) : tr("Yo'l vaqti —")} />
+          <SumPill icon="credit-card" text={totals.cost ? tr('{sum} transport', { sum: formatUsd(totals.cost) }) : tr('Transport bepul')} />
+          {totals.entry > 0 && <SumPill icon="tag" text={tr('{sum} kirish', { sum: formatUsd(totals.entry) })} />}
         </View>
 
         {city && <TransitCard city={city} />}
@@ -160,7 +160,7 @@ function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | 
             <DaySection trip={trip} data={d} />
           </View>
         ))}
-        <Text style={st.note}>Vaqt va narxlar taxminiy (1 kishi uchun). Aniq jadvalni xaritadagi yo'nalishdan tekshiring.</Text>
+        <Text style={st.note}>{tr("Vaqt va narxlar taxminiy (1 kishi uchun). Aniq jadvalni xaritadagi yo'nalishdan tekshiring.")}</Text>
       </ScrollView>
     </View>
   );
@@ -178,6 +178,7 @@ function SumPill({ icon, text }: { icon: IconName; text: string }) {
 }
 
 function TransitCard({ city }: { city: City }) {
+  useI18n();
   const transit = TRANSIT[city.id];
   const [open, setOpen] = useState(false);
   if (!transit) return null;
@@ -188,21 +189,23 @@ function TransitCard({ city }: { city: City }) {
           <Icon name="credit-card" size={20} color={colors.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={st.transitTitle}>{city.name} transporti</Text>
-          <Text style={st.transitText}>{transit.card}</Text>
+          <Text style={st.transitTitle}>{tr('{name} transporti', { name: cityName(city) })}</Text>
+          <Text style={st.transitText}>{tr(transit.card)}</Text>
         </View>
       </View>
       {transit.tips.length > 0 && (
         <>
           <Pressable onPress={() => setOpen((v) => !v)} style={st.tipsToggle} hitSlop={6}>
-            <Text style={st.tipsToggleText}>{open ? 'Maslahatlarni yopish' : `Maslahatlar (${transit.tips.length})`}</Text>
+            <Text style={st.tipsToggleText}>
+              {open ? tr('Maslahatlarni yopish') : tr('Maslahatlar ({length})', { length: transit.tips.length })}
+            </Text>
             <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
           </Pressable>
           {open &&
             transit.tips.map((t) => (
               <View key={t} style={st.tipRow}>
                 <View style={st.tipDot} />
-                <Text style={st.tipText}>{t}</Text>
+                <Text style={st.tipText}>{tr(t)}</Text>
               </View>
             ))}
         </>
@@ -243,6 +246,7 @@ function buildEntries(trip: Trip, d: DayData): Entry[] {
 }
 
 function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
+  useI18n();
   const formatUsd = usePrice();
   const { route, date, index } = data;
   const entries = useMemo(() => buildEntries(trip, data), [trip, data]);
@@ -254,19 +258,19 @@ function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
     <View style={st.day}>
       <View style={st.dayHead}>
         <View style={st.dayNum}>
-          <Text style={st.dayNumSmall}>KUN</Text>
+          <Text style={st.dayNumSmall}>{tr('KUN')}</Text>
           <Text style={st.dayNumBig}>{index + 1}</Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text style={st.dayDate}>{formatDate(date, true)}</Text>
           {areas.length > 0 && (
             <Text style={st.dayAreas} numberOfLines={2}>
-              {areas.join(' · ')}
+              {areas.map(areaName).filter(Boolean).join(' · ')}
             </Text>
           )}
           <Text style={st.dayStats}>
-            {sights} ta joy
-            {route.totalMin ? ` · ~${formatMin(route.totalMin)} yo'lda` : ''}
+            {tr('{n} ta joy', { n: sights })}
+            {route.totalMin ? ` · ${tr("~{min} yo'lda", { min: formatMin(route.totalMin) })}` : ''}
             {route.totalCost ? ` · ${formatUsd(route.totalCost)}` : ''}
           </Text>
         </View>
@@ -274,7 +278,7 @@ function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
           <Pressable
             onPress={() => Linking.openURL(allUrl)}
             style={({ pressed }) => [st.dayMap, pressed && { opacity: 0.8 }]}
-            accessibilityLabel="Kunni xaritada ochish"
+            accessibilityLabel={tr('Kunni xaritada ochish')}
           >
             <Icon name="map" size={18} color={colors.primary} />
           </Pressable>
@@ -282,7 +286,7 @@ function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
       </View>
 
       {route.stops.length === 0 && entries.length === 0 ? (
-        <Text style={st.dayEmpty}>Bu kunga reja yo'q — dam olish kuni.</Text>
+        <Text style={st.dayEmpty}>{tr("Bu kunga reja yo'q — dam olish kuni.")}</Text>
       ) : (
         <View style={st.timeline}>
           {entries.map((e, i) => {
@@ -304,7 +308,7 @@ function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
       {allUrl && route.stops.length > 1 && (
         <Pressable onPress={() => Linking.openURL(allUrl)} style={({ pressed }) => [st.allBtn, pressed && { opacity: 0.85 }]}>
           <Icon name="navigation" size={16} color={colors.primary} />
-          <Text style={st.allBtnText}>Butun kunni xaritada ochish</Text>
+          <Text style={st.allBtnText}>{tr('Butun kunni xaritada ochish')}</Text>
         </Pressable>
       )}
     </View>
@@ -337,32 +341,33 @@ function Row({
   );
 }
 
-const duration = (h: number) => (h >= 1 ? `${h} soat` : `${Math.round(h * 60)} daq`);
+const duration = (h: number) => (h >= 1 ? tr('{h} soat', { h }) : tr('{min} daq', { min: Math.round(h * 60) }));
 
 function StopRow({ stop, last }: { stop: Stop; last: boolean }) {
   const formatUsd = usePrice();
   const p = stop.place;
   const k = p ? kindStyle(p) : null;
   const color = k?.color ?? colors.primary;
+  const desc = p ? placeDesc(p) : undefined;
   const meta = p
-    ? [k?.label, p.area !== '*' ? p.area : null, p.kind === 'ovqat' ? null : duration(p.hours), formatUsd(p.cost)]
+    ? [k?.label, areaName(p.area) || null, p.kind === 'ovqat' ? null : duration(p.hours), formatUsd(p.cost)]
     : [stop.activity.place || null];
   return (
     <Row time={stop.activity.time || '—'} last={last} dot={<View style={[st.dot, { backgroundColor: color }]} />}>
       <Pressable onPress={() => Linking.openURL(placeUrl(stop.query))} style={({ pressed }) => pressed && { opacity: 0.7 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
           <Text style={[st.stopTitle, stop.activity.done && st.done]} numberOfLines={2}>
-            {stop.activity.title}
+            {activityTitle(stop.activity, p)}
           </Text>
           <Icon name="external-link" size={14} color={colors.muted} />
         </View>
-        {p?.desc ? (
+        {desc ? (
           <Text style={st.stopDesc} numberOfLines={2}>
-            {p.desc}
+            {desc}
           </Text>
-        ) : stop.activity.note ? (
+        ) : activityNote(stop.activity, p) ? (
           <Text style={st.stopDesc} numberOfLines={2}>
-            {stop.activity.note}
+            {activityNote(stop.activity, p)}
           </Text>
         ) : null}
         <Text style={st.stopMeta} numberOfLines={1}>
@@ -374,10 +379,11 @@ function StopRow({ stop, last }: { stop: Stop; last: boolean }) {
 }
 
 function LegRow({ leg, from, to }: { leg: Leg; from: Stop; to: Stop }) {
+  useI18n();
   const formatUsd = usePrice();
   const m = leg.mode ? MODE_STYLE[leg.mode] : null;
   const color = m?.color ?? colors.muted;
-  const info = [leg.min ? `~${formatMin(leg.min)}` : '', leg.mode && leg.min ? (leg.cost ? formatUsd(leg.cost) : 'Bepul') : '']
+  const info = [leg.min ? `~${formatMin(leg.min)}` : '', leg.mode && leg.min ? (leg.cost ? formatUsd(leg.cost) : tr('Bepul')) : '']
     .filter(Boolean)
     .join(' · ');
   const open = () => Linking.openURL(directionsUrl(from.query, to.query, leg.mode));
@@ -387,7 +393,7 @@ function LegRow({ leg, from, to }: { leg: Leg; from: Stop; to: Stop }) {
       <Row dashed>
         <Pressable onPress={open} style={({ pressed }) => [st.walk, pressed && { opacity: 0.7 }]} hitSlop={4}>
           <Icon name={m?.icon ?? 'user'} size={12} color={color} />
-          <Text style={[st.walkText, { color }]}>Piyoda · ~{formatMin(leg.min)}</Text>
+          <Text style={[st.walkText, { color }]}>{tr('Piyoda · ~{min}', { min: formatMin(leg.min) })}</Text>
         </Pressable>
       </Row>
     );
@@ -399,17 +405,17 @@ function LegRow({ leg, from, to }: { leg: Leg; from: Stop; to: Stop }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <View style={[st.modeChip, { backgroundColor: color + '1A' }]}>
               <Icon name={m?.icon ?? 'navigation'} size={12} color={color} />
-              <Text style={[st.modeText, { color }]}>{m?.label ?? "Yo'l"}</Text>
+              <Text style={[st.modeText, { color }]}>{m ? tr(m.label) : tr("Yo'l")}</Text>
             </View>
             {info ? (
               <Text style={st.legInfo}>
                 {info}
-                {leg.approx && leg.mode && leg.min > 0 ? <Text style={st.approx}> · taxminiy</Text> : null}
+                {leg.approx && leg.mode && leg.min > 0 ? <Text style={st.approx}> · {tr('taxminiy')}</Text> : null}
               </Text>
             ) : null}
           </View>
           <Text style={st.legLine} numberOfLines={2}>
-            {leg.line}
+            {tr(leg.line)}
           </Text>
         </View>
         <Icon name="navigation" size={14} color={colors.primary} />
@@ -419,6 +425,7 @@ function LegRow({ leg, from, to }: { leg: Leg; from: Stop; to: Stop }) {
 }
 
 function FlightRow({ flight, last }: { flight: Flight; last: boolean }) {
+  useI18n();
   const arrival = flight.kind === 'arrival';
   const dot = (
     <View style={st.planeDot}>
@@ -428,33 +435,32 @@ function FlightRow({ flight, last }: { flight: Flight; last: boolean }) {
   if (arrival) {
     return (
       <Row time={flight.time} dot={dot} last={last}>
-        <Text style={st.stopTitle}>Yetib kelish</Text>
-        <Text style={st.stopDesc}>Aeroportdan shaharga borib, mehmonxonaga joylashish — taxminan 1,5 soat.</Text>
+        <Text style={st.stopTitle}>{tr('Yetib kelish')}</Text>
+        <Text style={st.stopDesc}>{tr('Aeroportdan shaharga borib, mehmonxonaga joylashish — taxminan 1,5 soat.')}</Text>
       </Row>
     );
   }
   return (
     <>
       <Row time={flight.leaveAt} dot={<View style={[st.dot, { backgroundColor: colors.night }]} />}>
-        <Text style={st.stopTitle}>Aeroportga yo'lga chiqish</Text>
-        <Text style={st.stopDesc}>Xalqaro reysga 3 soat oldin yetib boring: ro'yxatdan o'tish va tekshiruv.</Text>
+        <Text style={st.stopTitle}>{tr("Aeroportga yo'lga chiqish")}</Text>
+        <Text style={st.stopDesc}>{tr("Xalqaro reysga 3 soat oldin yetib boring: ro'yxatdan o'tish va tekshiruv.")}</Text>
       </Row>
       <Row time={flight.time} dot={dot} last={last}>
-        <Text style={st.stopTitle}>Ketish reysi</Text>
-        <Text style={st.stopDesc}>Oq yo'l! Xarajatlarni “Byudjet” bo'limida yakunlab qo'ying.</Text>
+        <Text style={st.stopTitle}>{tr('Ketish reysi')}</Text>
+        <Text style={st.stopDesc}>{tr("Oq yo'l! Xarajatlarni “Byudjet” bo'limida yakunlab qo'ying.")}</Text>
       </Row>
     </>
   );
 }
 
 function FreeRow({ from, to, last }: { from: string; to: string; last: boolean }) {
+  useI18n();
   return (
     <Row time={from} last={last} dot={<View style={[st.dot, st.freeDot]} />}>
       <View style={st.free}>
-        <Text style={st.freeTitle}>
-          Bo'sh vaqt · {from}–{to}
-        </Text>
-        <Text style={st.freeText}>Dam olish, bozor va xarid yoki yoqqan joyga qayta borish uchun.</Text>
+        <Text style={st.freeTitle}>{tr("Bo'sh vaqt · {from}–{to}", { from, to })}</Text>
+        <Text style={st.freeText}>{tr('Dam olish, bozor va xarid yoki yoqqan joyga qayta borish uchun.')}</Text>
       </View>
     </Row>
   );

@@ -9,17 +9,18 @@ Bitta TypeScript kodi (Expo SDK 58, React Native 0.88) **Android, iPhone va web*
 
 ## Imkoniyatlar
 
-| Bo'lim               | Nima qiladi                                                                                                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Kirish**           | Email + parol bilan ro'yxatdan o'tish / kirish, "Meni eslab qol", mehmon rejimi. Animatsiyali splash.                                                                               |
-| **Bosh sahifa**      | Hozirgi sayohat, 9 ta mashhur yo'nalish karuseli (cheksiz aylanadi), shahar qidiruvi.                                                                                               |
-| **Aqlli reja**       | Joylar har kuni bitta hududda jamlanadi, yopiq kunlar hisobga olinadi, ovqatlanish yaqin joydan va byudjet uslubiga mos (Tejamkor / O'rtacha / Hashamatli). Tempga moslashadi.      |
-| **Joylar**           | Har bir joy — rasmli kartochka (Wikimedia Commons), qisqa izoh va maslahat. Kunlar teng taqsimlanadi, yetib kelish va ketish reysi vaqti hisobga olinadi.                           |
-| **Yo'nalish**        | Hamma kunlar rejalangach ochiladi: butun sayohat kunma-kun vaqt chizig'ida — reys, joylar, ular orasidagi yo'l (piyoda / metro / parom, vaqt va narx), bo'sh vaqt, xaritada ochish. |
-| **Byudjet, jomadon** | Xarajatlar toifalar bo'yicha, qolgan summa, kunlik limit; standart va o'z buyumlaringiz bilan jomadon ro'yxati.                                                                     |
-| **Zento AI**         | Savol-javob yordamchisi (hozir oflayn — Zento bazasidan javob beradi, kunlik limit bilan). Javobdagi rejani bir bosishda sayohatga qo'shadi.                                        |
-| **Xaridlar**         | Aviachipta, mehmonxona va chiptalar uchun shahar/sana to'ldirilgan havolalar.                                                                                                       |
-| **Valyuta**          | Narxlar so'm, USD yoki RUB'da (taxminiy kurs bilan).                                                                                                                                |
+| Bo'lim               | Nima qiladi                                                                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kirish**           | Email + parol bilan ro'yxatdan o'tish / kirish, "Meni eslab qol", mehmon rejimi. Animatsiyali splash.                                                                                  |
+| **Bosh sahifa**      | Hozirgi sayohat, 9 ta mashhur yo'nalish karuseli (cheksiz aylanadi), shahar qidiruvi.                                                                                                  |
+| **Aqlli reja**       | Joylar har kuni bitta hududda jamlanadi, yopiq kunlar hisobga olinadi, ovqatlanish yaqin joydan va byudjet uslubiga mos (Tejamkor / O'rtacha / Hashamatli). Tempga moslashadi.         |
+| **Joylar**           | Har bir joy — rasmli kartochka (Wikimedia Commons), qisqa izoh va maslahat. Kunlar teng taqsimlanadi, yetib kelish va ketish reysi vaqti hisobga olinadi.                              |
+| **Yo'nalish**        | Hamma kunlar rejalangach ochiladi: butun sayohat kunma-kun vaqt chizig'ida — reys, joylar, ular orasidagi yo'l (piyoda / metro / parom, vaqt va narx), bo'sh vaqt, xaritada ochish.    |
+| **Byudjet, jomadon** | Xarajatlar toifalar bo'yicha, qolgan summa, kunlik limit; standart va o'z buyumlaringiz bilan jomadon ro'yxati.                                                                        |
+| **Zento AI**         | Savol-javob yordamchisi (hozir oflayn — Zento bazasidan javob beradi, kunlik limit bilan). Javobdagi rejani bir bosishda sayohatga qo'shadi.                                           |
+| **Xaridlar**         | Aviachipta, mehmonxona va chiptalar uchun shahar/sana to'ldirilgan havolalar.                                                                                                          |
+| **Valyuta**          | Narxlar so'm, USD yoki RUB'da (taxminiy kurs bilan).                                                                                                                                   |
+| **Tillar**           | O'zbekcha (lotin va kirill), ruscha, inglizcha. Kirish sahifasidagi tugmalardan yoki Profil → Til orqali almashadi; joylar, shaharlar, transport va AI javoblari ham tarjima qilingan. |
 
 Bazada **20 ta shahar** bor (Istanbul, Dubay, Samarqand, Makka va Madina, Parij, Seul, Bangkok va boshqalar) — har birida joylar, ish vaqtlari, narxlar, hududlar va jamoat transporti.
 
@@ -77,6 +78,8 @@ src/
 ├── ai.ts                     Zento AI javoblari (keyin — Claude)
 ├── auth.ts, sha256.ts        lokal hisoblar (vaqtinchalik, pastga qarang)
 ├── currency.ts               valyuta va narx formatlash (usePrice)
+├── i18n/                     tillar: tr() (kalit — o'zbekcha matn), kirill — avtomatik (translit.ts),
+│                             ru.ts / en.ts — interfeys, places.*.ts va cities.ts — baza tarjimasi
 └── __tests__/                Jest testlari
 ```
 
@@ -86,12 +89,14 @@ src/
 
 **Navigatsiya.** Expo Router. Kirmagan foydalanuvchi uchun `Stack.Protected` faqat `sign-in` ni ochadi; kirgach — `(tabs)` va `trip/[id]`. Android "orqaga" tugmasini navigatorlar o'zi boshqaradi.
 
+**Tillar.** `tr("O'zbekcha matn", { o'zgaruvchi })` — kalit o'zbekcha matnning o'zi, ruscha va inglizcha lug'atdan olinadi, topilmasa o'zbekcha qoladi; kirill avtomatik transliteratsiya. Til o'zgarganda `useI18n()` chaqirgan komponentlar qayta chiziladi. Bazaga yangi joy qo'shilsa, `places.ru.ts` / `places.en.ts`ga tarjima yoziladi — aks holda test xato beradi. Foydalanuvchi yozgan matn tarjima qilinmaydi.
+
 **Formalar.** Har bir forma `Sheet` (Modal) ichida alohida komponent: Modal yopilganda tarkibi o'chadi, shuning uchun ochilganda holat `initial` qiymatdan yangidan olinadi — qayta tiklash effektlari yo'q.
 
 ## Sifat
 
 - **TypeScript `strict`**, ESLint (React Compiler qoidalari bilan) — `eslint-disable` izohlarisiz.
-- **Testlar**: reja tuzuvchi, yo'nalish, valyuta, sanalar, hisob va parol xeshi, sozlamalar, do'konlar, xato ekrani. Baza yaxlitligi ham tekshiriladi (joy id'lari takrorlanmaydi, har bir joy ma'lum hududda).
+- **Testlar**: reja tuzuvchi, yo'nalish, tillar (tarjima to'liqligi, kirill), valyuta, sanalar, hisob va parol xeshi, sozlamalar, do'konlar, xato ekrani. Baza yaxlitligi ham tekshiriladi (joy id'lari takrorlanmaydi, har bir joy ma'lum hududda).
 - **CI** (GitHub Actions, har `push`da): `npm ci` → typecheck → lint → Prettier → testlar → expo-doctor → web build.
 
 ## Bilish kerak

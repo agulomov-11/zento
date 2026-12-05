@@ -4,19 +4,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme';
 import { IconName } from './ui';
+import { tk, tr, useI18n } from '../i18n';
 
 export type TabId = 'home' | 'trips' | 'ai' | 'shop' | 'profile';
 
 const TABS: { id: TabId; icon: IconName; label: string }[] = [
-  { id: 'home', icon: 'home', label: 'Bosh sahifa' },
-  { id: 'trips', icon: 'briefcase', label: 'Sayohatlarim' },
-  { id: 'ai', icon: 'message-circle', label: 'Zento AI' },
-  { id: 'shop', icon: 'shopping-bag', label: 'Xaridlar' },
-  { id: 'profile', icon: 'user', label: 'Profil' },
+  { id: 'home', icon: 'home', label: tk('Bosh sahifa') },
+  { id: 'trips', icon: 'briefcase', label: tk('Sayohatlarim') },
+  { id: 'ai', icon: 'message-circle', label: tk('Zento AI') },
+  { id: 'shop', icon: 'shopping-bag', label: tk('Xaridlar') },
+  { id: 'profile', icon: 'user', label: tk('Profil') },
 ];
 
 /** Pastki menyu: faqat ikonkalar, o'rtada AI ajralib turadi */
 export default function TabBar({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
+  useI18n();
   const insets = useSafeAreaInsets();
   return (
     <View style={[st.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
@@ -28,7 +30,7 @@ export default function TabBar({ tab, onChange }: { tab: TabId; onChange: (t: Ta
               key={t.id}
               onPress={() => onChange(t.id)}
               accessibilityRole="tab"
-              accessibilityLabel={t.label}
+              accessibilityLabel={tr(t.label)}
               accessibilityState={{ selected: active }}
               style={({ pressed }) => [st.ai, active && st.aiActive, pressed && { opacity: 0.85 }]}
             >
@@ -41,7 +43,7 @@ export default function TabBar({ tab, onChange }: { tab: TabId; onChange: (t: Ta
             key={t.id}
             onPress={() => onChange(t.id)}
             accessibilityRole="tab"
-            accessibilityLabel={t.label}
+            accessibilityLabel={tr(t.label)}
             accessibilityState={{ selected: active }}
             style={st.item}
             hitSlop={8}

@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../theme';
 import { Tier, TIERS } from '../settings';
 import { Button, Icon, IconName, Sheet } from './ui';
+import { tr, tk, useI18n } from '../i18n';
 
 type Props = {
   visible: boolean;
@@ -14,21 +15,22 @@ type Props = {
 };
 
 const TITLE = {
-  welcome: "Zento'ga xush kelibsiz!",
-  limit: 'Bugungi bepul savollar tugadi',
-  profile: 'Tarif rejalari',
+  welcome: tk("Zento'ga xush kelibsiz!"),
+  limit: tk('Bugungi bepul savollar tugadi'),
+  profile: tk('Tarif rejalari'),
 } as const;
 
 const SUB = {
-  welcome: "Bepul tarifda har kuni 10 ta savolni Zento AI yordamchisiga berishingiz mumkin. Ko'proq kerak bo'lsa — Plus yoki Pro.",
-  limit: 'Ertaga yana 10 ta bepul savol beriladi. Hozir davom etish uchun kattaroq tarifni tanlang.',
-  profile: "O'zingizga mos rejani tanlang.",
+  welcome: tk("Bepul tarifda har kuni 10 ta savolni Zento AI yordamchisiga berishingiz mumkin. Ko'proq kerak bo'lsa — Plus yoki Pro."),
+  limit: tk('Ertaga yana 10 ta bepul savol beriladi. Hozir davom etish uchun kattaroq tarifni tanlang.'),
+  profile: tk("O'zingizga mos rejani tanlang."),
 } as const;
 
 export default function TariffsSheet({ visible, current, reason, onClose }: Props) {
+  useI18n();
   return (
-    <Sheet visible={visible} title={TITLE[reason]} onClose={onClose}>
-      <Text style={st.sub}>{SUB[reason]}</Text>
+    <Sheet visible={visible} title={tr(TITLE[reason])} onClose={onClose}>
+      <Text style={st.sub}>{tr(SUB[reason])}</Text>
       {TIERS.map((t) => {
         const active = t.id === current;
         const featured = t.id === 'plus';
@@ -38,24 +40,24 @@ export default function TariffsSheet({ visible, current, reason, onClose }: Prop
               <View style={[st.icon, featured && { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
                 <Icon name={t.icon as IconName} size={20} color={featured ? '#fff' : colors.primary} />
               </View>
-              <Text style={[st.name, featured && { color: '#fff' }]}>{t.name}</Text>
+              <Text style={[st.name, featured && { color: '#fff' }]}>{tr(t.name)}</Text>
               {active ? (
                 <View style={[st.badge, { backgroundColor: colors.auroraLight }]}>
-                  <Text style={[st.badgeText, { color: colors.aurora }]}>Joriy</Text>
+                  <Text style={[st.badgeText, { color: colors.aurora }]}>{tr('Joriy')}</Text>
                 </View>
               ) : t.soon ? (
                 <View style={[st.badge, featured && { backgroundColor: 'rgba(255,255,255,0.22)' }]}>
-                  <Text style={[st.badgeText, featured && { color: '#fff' }]}>Tez orada</Text>
+                  <Text style={[st.badgeText, featured && { color: '#fff' }]}>{tr('Tez orada')}</Text>
                 </View>
               ) : null}
             </View>
             <Text style={[st.limit, featured && { color: '#fff' }]}>
-              {t.aiPerDay === null ? 'Cheksiz AI savollar' : `Kuniga ${t.aiPerDay} ta AI savol`}
+              {t.aiPerDay === null ? tr('Cheksiz AI savollar') : tr('Kuniga {aiPerDay} ta AI savol', { aiPerDay: t.aiPerDay })}
             </Text>
             {t.perks.slice(1).map((p) => (
               <View key={p} style={st.perk}>
                 <Icon name="check" size={16} color={featured ? '#fff' : colors.aurora} />
-                <Text style={[st.perkText, featured && { color: '#EDEDFF' }]}>{p}</Text>
+                <Text style={[st.perkText, featured && { color: '#EDEDFF' }]}>{tr(p)}</Text>
               </View>
             ))}
           </>
@@ -71,12 +73,12 @@ export default function TariffsSheet({ visible, current, reason, onClose }: Prop
         );
       })}
       <Text style={st.note}>
-        Sinov davrida to'lov hali ochilmagan — Plus va Pro tez orada. Narxlar ishga tushishdan oldin e'lon qilinadi.
+        {tr("Sinov davrida to'lov hali ochilmagan — Plus va Pro tez orada. Narxlar ishga tushishdan oldin e'lon qilinadi.")}
       </Text>
-      <Button title={reason === 'welcome' ? 'Bepul boshlash' : 'Tushunarli'} onPress={onClose} style={{ marginTop: 6 }} />
+      <Button title={reason === 'welcome' ? tr('Bepul boshlash') : tr('Tushunarli')} onPress={onClose} style={{ marginTop: 6 }} />
       {reason === 'limit' && (
         <Pressable onPress={onClose} style={{ alignSelf: 'center', marginTop: 12 }}>
-          <Text style={st.later}>Ertagacha kutaman</Text>
+          <Text style={st.later}>{tr('Ertagacha kutaman')}</Text>
         </Pressable>
       )}
     </Sheet>

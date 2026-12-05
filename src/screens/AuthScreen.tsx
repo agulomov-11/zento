@@ -24,17 +24,22 @@ import CityImage from '../components/CityImage';
 import { POPULAR_CITIES } from '../destinations/data';
 import { emailError, nameError, passwordError, RESET_AVAILABLE, signIn, signUp, User } from '../auth';
 import { useAnimValue } from '../hooks/useAnimValue';
+import { Lang, tr, useI18n } from '../i18n';
+import LangPills from '../components/LangPills';
+import { cityName } from '../i18n/data';
 
 type Mode = 'login' | 'register';
 
 type Props = {
   onSignedIn: (user: User, remember: boolean) => void;
   onGuest: () => void;
+  onLang: (l: Lang) => void;
 };
 
 const LOGO = require('../../assets/splash-icon.png');
 
-export default function AuthScreen({ onSignedIn, onGuest }: Props) {
+export default function AuthScreen({ onSignedIn, onGuest, onLang }: Props) {
+  const { lang } = useI18n();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const heroH = Math.round(Math.min(330, Math.max(250, height * 0.36)));
@@ -164,15 +169,18 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
             <View style={st.brandRow}>
               <Image source={LOGO} style={st.logo} resizeMode="contain" />
               <Text style={st.brand}>
-                Zento<Text style={{ color: '#F5A35C' }}>.</Text>
+                Zento
+                <Text style={{ color: '#F5A35C' }}>.</Text>
               </Text>
+              <View style={{ flex: 1 }} />
+              <LangPills value={lang} onChange={onLang} />
             </View>
-            <Text style={st.tagline}>{'Sayohatingiz —\nbir ilovada.'}</Text>
+            <Text style={st.tagline}>{tr('Sayohatingiz —\nbir ilovada.')}</Text>
             {city && (
               <View style={st.cityChip}>
                 <Icon name="map-pin" size={13} color="#fff" />
                 <Text style={st.cityChipText}>
-                  {city.name} {city.flag}
+                  {cityName(city)} {city.flag}
                 </Text>
               </View>
             )}
@@ -183,13 +191,13 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
         <Animated.View
           style={[st.form, { opacity: form, transform: [{ translateY: form.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }]}
         >
-          <Text style={st.title}>{login ? 'Xush kelibsiz' : 'Hisob yaratish'}</Text>
-          <Text style={st.subtitle}>{login ? 'Sayohatlaringizni davom ettirish uchun kiring' : 'Bir daqiqada va bepul'}</Text>
+          <Text style={st.title}>{login ? tr('Xush kelibsiz') : tr('Hisob yaratish')}</Text>
+          <Text style={st.subtitle}>{login ? tr('Sayohatlaringizni davom ettirish uchun kiring') : tr('Bir daqiqada va bepul')}</Text>
 
           {!login && (
             <AuthField
               icon="user"
-              placeholder="Ismingiz"
+              placeholder={tr('Ismingiz')}
               value={name}
               onChangeText={(v) => {
                 setName(v);
@@ -204,7 +212,7 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
           )}
           <AuthField
             icon="mail"
-            placeholder="Email"
+            placeholder={tr('Email')}
             value={email}
             onChangeText={(v) => {
               setEmail(v.trim());
@@ -220,7 +228,7 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
           />
           <AuthField
             icon="lock"
-            placeholder="Parol"
+            placeholder={tr('Parol')}
             value={password}
             onChangeText={(v) => {
               setPassword(v);
@@ -238,7 +246,7 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
               <Pressable
                 onPress={() => setShow((v) => !v)}
                 hitSlop={10}
-                accessibilityLabel={show ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                accessibilityLabel={show ? tr('Parolni yashirish') : tr("Parolni ko'rsatish")}
               >
                 <Icon name={show ? 'eye' : 'eye-off'} size={19} color={colors.muted} />
               </Pressable>
@@ -255,15 +263,19 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
                 accessibilityState={{ checked: remember }}
               >
                 <View style={[st.box, remember && st.boxOn]}>{remember && <Icon name="check" size={13} color="#fff" />}</View>
-                <Text style={st.rememberText}>Meni eslab qol</Text>
+                <Text style={st.rememberText}>{tr('Meni eslab qol')}</Text>
               </Pressable>
               <Pressable
                 onPress={() =>
-                  say(RESET_AVAILABLE ? 'Tiklash havolasi emailingizga yuborildi' : "Parolni email orqali tiklash tez orada qo'shiladi")
+                  say(
+                    RESET_AVAILABLE
+                      ? tr('Tiklash havolasi emailingizga yuborildi')
+                      : tr("Parolni email orqali tiklash tez orada qo'shiladi"),
+                  )
                 }
                 hitSlop={6}
               >
-                <Text style={st.link}>Parolni unutdingizmi?</Text>
+                <Text style={st.link}>{tr('Parolni unutdingizmi?')}</Text>
               </Pressable>
             </View>
           )}
@@ -272,29 +284,38 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
 
           <Pressable onPress={submit} disabled={busy} style={({ pressed }) => [{ marginTop: login ? 4 : 10 }, pressed && { opacity: 0.9 }]}>
             <LinearGradient colors={['#3A3AA8', '#5B5BD6', '#7A6FF0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={st.button}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={st.buttonText}>{login ? 'Kirish' : "Ro'yxatdan o'tish"}</Text>}
+              {busy ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={st.buttonText}>{login ? tr('Kirish') : tr("Ro'yxatdan o'tish")}</Text>
+              )}
             </LinearGradient>
           </Pressable>
 
           <View style={st.divider}>
             <View style={st.line} />
-            <Text style={st.dividerText}>yoki</Text>
+            <Text style={st.dividerText}>{tr('yoki')}</Text>
             <View style={st.line} />
           </View>
 
           <View style={st.socialRow}>
-            <SocialButton icon="google" color="#4285F4" label="Google" onPress={() => say("Google bilan kirish tez orada qo'shiladi")} />
-            <SocialButton icon="apple" color="#111" label="Apple" onPress={() => say("Apple bilan kirish tez orada qo'shiladi")} />
+            <SocialButton
+              icon="google"
+              color="#4285F4"
+              label="Google"
+              onPress={() => say(tr("Google bilan kirish tez orada qo'shiladi"))}
+            />
+            <SocialButton icon="apple" color="#111" label="Apple" onPress={() => say(tr("Apple bilan kirish tez orada qo'shiladi"))} />
           </View>
 
           <View style={st.footer}>
-            <Text style={st.footerText}>{login ? "Hisobingiz yo'qmi? " : 'Hisobingiz bormi? '}</Text>
+            <Text style={st.footerText}>{login ? tr("Hisobingiz yo'qmi? ") : tr('Hisobingiz bormi? ')}</Text>
             <Pressable onPress={() => switchMode(login ? 'register' : 'login')} hitSlop={8}>
-              <Text style={st.footerLink}>{login ? "Ro'yxatdan o'ting" : 'Kirish'}</Text>
+              <Text style={st.footerLink}>{login ? tr("Ro'yxatdan o'ting") : tr('Kirish')}</Text>
             </Pressable>
           </View>
           <Pressable onPress={onGuest} hitSlop={8} style={{ alignSelf: 'center', marginTop: 14 }}>
-            <Text style={st.guest}>Mehmon sifatida davom etish</Text>
+            <Text style={st.guest}>{tr('Mehmon sifatida davom etish')}</Text>
           </Pressable>
         </Animated.View>
       </ScrollView>
@@ -360,12 +381,13 @@ function AuthField({
 }
 
 function SocialButton({ icon, color, label, onPress }: { icon: 'google' | 'apple'; color: string; label: string; onPress: () => void }) {
+  useI18n();
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [st.social, pressed && { opacity: 0.8 }]}>
       <FontAwesome name={icon} size={20} color={color} />
       <Text style={st.socialText}>{label}</Text>
       <View style={st.soon}>
-        <Text style={st.soonText}>Tez orada</Text>
+        <Text style={st.soonText}>{tr('Tez orada')}</Text>
       </View>
     </Pressable>
   );

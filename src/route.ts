@@ -15,6 +15,7 @@ import {
   regionOf,
   toMinutes,
 } from './planner';
+import { tr, tk } from './i18n';
 
 /** Kun yo'nalishidagi bitta to'xtash joyi */
 export type Stop = {
@@ -44,24 +45,24 @@ export function placeQuery(city: City, p: Place): string {
   return `${p.map ?? MAP_NAMES[p.id] ?? p.name}, ${searchName(city)}`;
 }
 
-const WALK_SAME_AREA = { mode: 'piyoda' as const, line: 'Piyoda — bir hudud ichida', min: 12, cost: 0, approx: false };
+const WALK_SAME_AREA = { mode: 'piyoda' as const, line: tk('Piyoda — bir hudud ichida'), min: 12, cost: 0, approx: false };
 
 /** Ikki hudud orasida qanday borish */
 export function legBetween(city: City | null, a: string | null, b: string | null): Leg {
-  if (!city || !a || !b) return { mode: null, line: "Yo'lni xaritada ko'ring", min: 0, cost: 0, approx: true };
+  if (!city || !a || !b) return { mode: null, line: tk("Yo'lni xaritada ko'ring"), min: 0, cost: 0, approx: true };
   const t = TRANSIT[city.id];
   if (a === '*' || b === '*') return WALK_SAME_AREA;
   if (a === b) {
     // "Atrof" — shahar tashqarisi: joylar bir-biridan uzoq, piyoda emas
     if (!/atrof/i.test(a)) return WALK_SAME_AREA;
-    return t ? { ...t.fallback, approx: true } : { mode: 'taksi', line: 'Taksi', min: 20, cost: 10, approx: true };
+    return t ? { ...t.fallback, approx: true } : { mode: 'taksi', line: tk('Taksi'), min: 20, cost: 10, approx: true };
   }
-  if (!t) return { mode: 'taksi', line: 'Taksi', min: 20, cost: 10, approx: true };
+  if (!t) return { mode: 'taksi', line: tk('Taksi'), min: 20, cost: 10, approx: true };
   const link = t.links.find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
   if (link) return { mode: link.mode, line: link.line, min: link.min, cost: link.cost, approx: false };
   // Uzoq hududlar (masalan, Makka ↔ Madina) orasida umumiy taksi taklif qilmaymiz
   if (city.regions && regionOf(city, a) !== regionOf(city, b)) {
-    return { mode: 'taksi', line: "Shaharlararo yo'l — xaritada tekshiring", min: 0, cost: 0, approx: true };
+    return { mode: 'taksi', line: tk("Shaharlararo yo'l — xaritada tekshiring"), min: 0, cost: 0, approx: true };
   }
   return { ...t.fallback, approx: true };
 }
@@ -125,10 +126,10 @@ export function placeUrl(query: string): string {
 
 /** Daqiqani "1 soat 20 daq" ko'rinishiga */
 export function formatMin(min: number): string {
-  if (min < 60) return `${min} daq`;
+  if (min < 60) return tr('{min} daq', { min });
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m ? `${h} soat ${m} daq` : `${h} soat`;
+  return m ? tr('{h} soat {m} daq', { h, m }) : tr('{h} soat', { h });
 }
 
 // ───────────── Butun sayohat yo'nalishi ─────────────

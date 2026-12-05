@@ -10,6 +10,8 @@ import { PHOTO_CREDITS } from '../destinations/photos';
 import { PLACE_PHOTOS } from '../destinations/placePhotos';
 import { CITIES } from '../destinations/data';
 import { confirm } from '../confirm';
+import { LANGS, tr, useI18n } from '../i18n';
+import { cityName, placeName } from '../i18n/data';
 
 type Props = {
   trips: Trip[];
@@ -21,6 +23,7 @@ type Props = {
 };
 
 export default function ProfileScreen({ trips, settings, onChange, onTariffs, onLogin, onSignOut }: Props) {
+  const { lang } = useI18n();
   const [sheet, setSheet] = useState<null | 'departure' | 'currency' | 'language' | 'credits' | 'about'>(null);
   const [name, setName] = useState(settings.name);
   const tier = TIERS.find((t) => t.id === settings.tier) ?? TIERS[0];
@@ -29,34 +32,34 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
 
   return (
     <ScrollView contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={st.title}>Profil</Text>
+      <Text style={st.title}>{tr('Profil')}</Text>
 
       <View style={st.card}>
         <View style={st.avatar}>
           <Text style={st.avatarText}>{(name.trim() || 'S')[0].toUpperCase()}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={st.label}>Ismingiz</Text>
+          <Text style={st.label}>{tr('Ismingiz')}</Text>
           <TextInput
             value={name}
             onChangeText={setName}
             onBlur={() => onChange({ name: name.trim() })}
             onSubmitEditing={() => onChange({ name: name.trim() })}
-            placeholder="Ismingizni yozing"
+            placeholder={tr('Ismingizni yozing')}
             placeholderTextColor={colors.muted}
             style={[st.nameInput, noOutline]}
             maxLength={30}
           />
           <Text style={st.email} numberOfLines={1}>
-            {settings.user ? settings.user.email : 'Mehmon — hisobsiz'}
+            {settings.user ? settings.user.email : tr('Mehmon — hisobsiz')}
           </Text>
         </View>
       </View>
 
       <View style={st.stats}>
-        <Stat value={trips.length} label="sayohat" />
-        <Stat value={cities} label="shahar" />
-        <Stat value={trips.reduce((s, t) => s + t.activities.filter((a) => a.done).length, 0)} label="ko'rilgan joy" />
+        <Stat value={trips.length} label={tr('sayohat')} />
+        <Stat value={cities} label={tr('shahar')} />
+        <Stat value={trips.reduce((s, t) => s + t.activities.filter((a) => a.done).length, 0)} label={tr("ko'rilgan joy")} />
       </View>
 
       <Pressable onPress={onTariffs} style={({ pressed }) => [st.tier, pressed && { opacity: 0.9 }]}>
@@ -64,51 +67,60 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
           <Icon name={tier.icon as IconName} size={22} color={colors.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={st.tierName}>Tarif: {tier.name}</Text>
-          <Text style={st.tierSub}>{left === null ? 'Cheksiz AI savollar' : `Bugun ${left}/${aiLimit(settings)} ta AI savol qoldi`}</Text>
+          <Text style={st.tierName}>{tr('Tarif: {name}', { name: tr(tier.name) })}</Text>
+          <Text style={st.tierSub}>
+            {left === null
+              ? tr('Cheksiz AI savollar')
+              : tr('Bugun {left}/{ailimit} ta AI savol qoldi', { left, ailimit: aiLimit(settings) ?? '' })}
+          </Text>
         </View>
         <View style={st.upgrade}>
-          <Text style={st.upgradeText}>Tariflar</Text>
+          <Text style={st.upgradeText}>{tr('Tariflar')}</Text>
         </View>
       </Pressable>
 
-      <Text style={st.section}>Sozlamalar</Text>
+      <Text style={st.section}>{tr('Sozlamalar')}</Text>
       <View style={st.group}>
         <Row
           icon="send"
-          title="Uchish shahri"
+          title={tr('Uchish shahri')}
           value={`${departureName(settings.departure)} (${settings.departure})`}
           onPress={() => setSheet('departure')}
         />
-        <Row icon="dollar-sign" title="Valyuta" value={currencyInfo(settings.currency).label} onPress={() => setSheet('currency')} />
-        <Row icon="globe" title="Til" value="O'zbekcha" onPress={() => setSheet('language')} />
+        <Row
+          icon="dollar-sign"
+          title={tr('Valyuta')}
+          value={tr(currencyInfo(settings.currency).label)}
+          onPress={() => setSheet('currency')}
+        />
+        <Row icon="globe" title={tr('Til')} value={LANGS.find((l) => l.code === lang)?.name ?? ''} onPress={() => setSheet('language')} />
         {settings.user ? (
           <Row
             icon="log-out"
-            title="Hisobdan chiqish"
+            title={tr('Hisobdan chiqish')}
             danger
             last
             onPress={() =>
               confirm(
-                'Hisobdan chiqish',
-                "Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo'ladi.",
+                tr('Hisobdan chiqish'),
+                tr("Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo'ladi."),
                 onSignOut,
-                'Chiqish',
+                tr('Chiqish'),
               )
             }
           />
         ) : (
-          <Row icon="log-in" title="Kirish yoki ro'yxatdan o'tish" last onPress={onLogin} />
+          <Row icon="log-in" title={tr("Kirish yoki ro'yxatdan o'tish")} last onPress={onLogin} />
         )}
       </View>
 
-      <Text style={st.section}>Ilova</Text>
+      <Text style={st.section}>{tr('Ilova')}</Text>
       <View style={st.group}>
-        <Row icon="image" title="Rasm mualliflari" onPress={() => setSheet('credits')} />
-        <Row icon="info" title="Zento haqida" onPress={() => setSheet('about')} last />
+        <Row icon="image" title={tr('Rasm mualliflari')} onPress={() => setSheet('credits')} />
+        <Row icon="info" title={tr('Zento haqida')} onPress={() => setSheet('about')} last />
       </View>
 
-      <Sheet visible={sheet === 'departure'} title="Qayerdan uchasiz?" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === 'departure'} title={tr('Qayerdan uchasiz?')} onClose={() => setSheet(null)}>
         {DEPARTURES.map((d) => (
           <Pressable
             key={d.code}
@@ -118,14 +130,14 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
             }}
             style={st.option}
           >
-            <Text style={[st.optionText, d.code === settings.departure && { color: colors.primary, fontWeight: '800' }]}>{d.name}</Text>
+            <Text style={[st.optionText, d.code === settings.departure && { color: colors.primary, fontWeight: '800' }]}>{tr(d.name)}</Text>
             <Text style={st.optionCode}>{d.code}</Text>
             {d.code === settings.departure && <Icon name="check" size={18} color={colors.primary} />}
           </Pressable>
         ))}
       </Sheet>
 
-      <Sheet visible={sheet === 'currency'} title="Narxlar qaysi valyutada?" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === 'currency'} title={tr('Narxlar qaysi valyutada?')} onClose={() => setSheet(null)}>
         {CURRENCIES.map((c) => {
           const on = c.code === settings.currency;
           return (
@@ -137,54 +149,68 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
               }}
               style={st.option}
             >
-              <Text style={[st.optionText, on && { color: colors.primary, fontWeight: '800' }]}>{c.label}</Text>
+              <Text style={[st.optionText, on && { color: colors.primary, fontWeight: '800' }]}>{tr(c.label)}</Text>
               <Text style={st.optionCode}>{c.code === 'USD' ? '' : `1$ ≈ ${c.perUsd.toLocaleString('ru-RU')}`}</Text>
               {on && <Icon name="check" size={18} color={colors.primary} />}
             </Pressable>
           );
         })}
         <Text style={[st.about, { marginTop: 12 }]}>
-          Kurs taxminiy. Har bir sayohatning valyutasini sayohat oynasida alohida tanlash mumkin.
+          {tr('Kurs taxminiy. Har bir sayohatning valyutasini sayohat oynasida alohida tanlash mumkin.')}
         </Text>
       </Sheet>
 
-      <Sheet visible={sheet === 'language'} title="Til" onClose={() => setSheet(null)}>
-        {[
-          ["O'zbekcha", true],
-          ['Русский', false],
-          ['English', false],
-        ].map(([l, on]) => (
-          <View key={l as string} style={st.option}>
-            <Text style={[st.optionText, on ? { color: colors.primary, fontWeight: '800' } : { color: colors.muted }]}>{l as string}</Text>
-            {on ? <Icon name="check" size={18} color={colors.primary} /> : <Text style={st.optionCode}>Tez orada</Text>}
-          </View>
-        ))}
+      <Sheet visible={sheet === 'language'} title={tr('Til')} onClose={() => setSheet(null)}>
+        {LANGS.map((l) => {
+          const on = l.code === lang;
+          return (
+            <Pressable
+              key={l.code}
+              onPress={() => {
+                onChange({ lang: l.code });
+                setSheet(null);
+              }}
+              style={st.option}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+            >
+              <Text style={[st.optionText, on && { color: colors.primary, fontWeight: '800' }]}>{l.name}</Text>
+              <Text style={st.optionCode}>{l.short}</Text>
+              {on && <Icon name="check" size={18} color={colors.primary} />}
+            </Pressable>
+          );
+        })}
       </Sheet>
 
-      <Sheet visible={sheet === 'credits'} title="Rasm mualliflari" onClose={() => setSheet(null)}>
-        <Text style={st.about}>Shahar rasmlari Wikimedia Commons'dan, mualliflarning ochiq litsenziyalari asosida.</Text>
+      <Sheet visible={sheet === 'credits'} title={tr('Rasm mualliflari')} onClose={() => setSheet(null)}>
+        <Text style={st.about}>{tr("Shahar rasmlari Wikimedia Commons'dan, mualliflarning ochiq litsenziyalari asosida.")}</Text>
         {PHOTO_CREDITS.map((c) => (
           <Pressable key={c.city} onPress={() => Linking.openURL(c.url)} style={st.credit}>
-            <Text style={st.creditCity}>{CITIES.find((x) => x.id === c.city)?.name ?? c.city}</Text>
+            <Text style={st.creditCity}>
+              {(() => {
+                const x = CITIES.find((y) => y.id === c.city);
+                return x ? cityName(x) : c.city;
+              })()}
+            </Text>
             <Text style={st.creditMeta} numberOfLines={2}>
               {c.author} · {c.license}
             </Text>
           </Pressable>
         ))}
-        <Text style={[st.about, { marginTop: 18 }]}>Joylar rasmlari ham Wikimedia Commons'dan:</Text>
+        <Text style={[st.about, { marginTop: 18 }]}>{tr("Joylar rasmlari ham Wikimedia Commons'dan:")}</Text>
         {CITIES.map((city) => {
           const list = city.places.filter((p) => PLACE_PHOTOS[p.id]);
           if (!list.length) return null;
           return (
             <View key={city.id}>
-              <Text style={[st.creditCity, { marginTop: 10, marginBottom: 4 }]}>{city.name}</Text>
+              <Text style={[st.creditCity, { marginTop: 10, marginBottom: 4 }]}>{cityName(city)}</Text>
               {list.map((p) => {
                 const ph = PLACE_PHOTOS[p.id];
                 return (
                   <Pressable key={p.id} onPress={() => Linking.openURL(ph.page)} style={st.creditSmall}>
                     <Text style={st.creditMeta} numberOfLines={2}>
-                      <Text style={{ color: colors.text, fontWeight: '600' }}>{p.name}</Text> — {ph.author || 'Wikimedia Commons'} ·{' '}
-                      {ph.license}
+                      <Text style={{ color: colors.text, fontWeight: '600' }}>{placeName(p)}</Text> — {ph.author || tr('Wikimedia Commons')}{' '}
+                      · {ph.license}
                     </Text>
                   </Pressable>
                 );
@@ -194,13 +220,12 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
         })}
       </Sheet>
 
-      <Sheet visible={sheet === 'about'} title="Zento haqida" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === 'about'} title={tr('Zento haqida')} onClose={() => setSheet(null)}>
         <Text style={st.about}>
-          Zento — sayohatni rejalashtirish ilovasi: {CITIES.length} ta shahar uchun kunlik reja, byudjet, jomadon, bron havolalari va AI
-          yordamchi.
-          {'\n\n'}Zento hech narsa sotmaydi: mehmonxona va chiptalar uchun ishonchli saytlarga yo'naltiradi. Ma'lumotlaringiz telefoningizda
-          saqlanadi.
-          {'\n\n'}Sinov versiyasi · 2026
+          {tr(
+            "Zento — sayohatni rejalashtirish ilovasi: {length} ta shahar uchun kunlik reja, byudjet, jomadon, bron havolalari va AI yordamchi. Zento hech narsa sotmaydi: mehmonxona va chiptalar uchun ishonchli saytlarga yo'naltiradi. Ma'lumotlaringiz telefoningizda saqlanadi. Sinov versiyasi · 2026",
+            { length: CITIES.length },
+          )}
         </Text>
       </Sheet>
     </ScrollView>

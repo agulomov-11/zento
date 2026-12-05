@@ -12,6 +12,8 @@ import PopularCarousel from '../components/PopularCarousel';
 import CitySearchSheet from '../components/CitySearchSheet';
 import { City } from '../destinations/types';
 import { aiLeft, Settings } from '../settings';
+import { tr, tk, useI18n } from '../i18n';
+import { tripName } from '../i18n/data';
 
 type Props = {
   trips: Trip[];
@@ -25,13 +27,14 @@ type Props = {
 
 /** Kun maslahatlari — bildirishnomalar oynasida ko'rsatiladi */
 const TIPS = [
-  "Muzeylarga ochilishidan 15 daqiqa oldin boring — navbat ancha qisqa bo'ladi.",
-  "Pasport va chiptalarning nusxasini telefoningizga ham saqlab qo'ying.",
-  'Mahalliy bozorlarda savdolashish — odatiy hol. Birinchi narxning yarmidan boshlang.',
-  "Uzoq yo'lda suv va powerbank albatta yoningizda bo'lsin.",
+  tk("Muzeylarga ochilishidan 15 daqiqa oldin boring — navbat ancha qisqa bo'ladi."),
+  tk("Pasport va chiptalarning nusxasini telefoningizga ham saqlab qo'ying."),
+  tk('Mahalliy bozorlarda savdolashish — odatiy hol. Birinchi narxning yarmidan boshlang.'),
+  tk("Uzoq yo'lda suv va powerbank albatta yoningizda bo'lsin."),
 ];
 
 export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onGoAI, onGoShop, onGoProfile }: Props) {
+  useI18n();
   const [city, setCity] = useState<City | null>(null);
   const [bell, setBell] = useState(false);
   const [search, setSearch] = useState(false);
@@ -49,7 +52,7 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
   };
 
   const left = aiLeft(settings);
-  const name = settings.name.trim() || 'Sayohatchi';
+  const name = settings.name.trim() || tr('Sayohatchi');
   const status = next ? tripStatus(next.startDate, next.endDate) : null;
   const todayCount = next ? next.activities.filter((a) => a.date === todayISO()).length : 0;
 
@@ -57,25 +60,25 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
     <ScrollView contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false}>
       {/* Salomlashish */}
       <View style={st.header}>
-        <Pressable onPress={onGoProfile} style={st.avatar} accessibilityLabel="Profil">
+        <Pressable onPress={onGoProfile} style={st.avatar} accessibilityLabel={tr('Profil')}>
           <Text style={st.avatarText}>{name[0].toUpperCase()}</Text>
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={st.welcome}>Xush kelibsiz</Text>
+          <Text style={st.welcome}>{tr('Xush kelibsiz')}</Text>
           <Text style={st.name} numberOfLines={1}>
             {name}
           </Text>
         </View>
-        <IconButton name="bell" onPress={() => setBell(true)} size={48} label="Bildirishnomalar" />
+        <IconButton name="bell" onPress={() => setBell(true)} size={48} label={tr('Bildirishnomalar')} />
       </View>
 
       {/* Qidiruv */}
       <View style={st.search}>
         <Pressable onPress={() => setSearch(true)} style={st.searchTap}>
           <Icon name="search" size={20} color={colors.muted} />
-          <Text style={st.searchText}>Qayerga borasiz?</Text>
+          <Text style={st.searchText}>{tr('Qayerga borasiz?')}</Text>
         </Pressable>
-        <Pressable onPress={() => onNewTrip()} style={st.searchBtn} accessibilityLabel="Yangi sayohat">
+        <Pressable onPress={() => onNewTrip()} style={st.searchBtn} accessibilityLabel={tr('Yangi sayohat')}>
           <Icon name="plus" size={18} color="#fff" />
         </Pressable>
       </View>
@@ -83,7 +86,7 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
       {/* Navbatdagi sayohat */}
       {next && status && (
         <>
-          <Text style={st.section}>{status.kind === 'active' ? 'Hozirgi sayohat' : 'Navbatdagi sayohat'}</Text>
+          <Text style={st.section}>{status.kind === 'active' ? tr('Hozirgi sayohat') : tr('Navbatdagi sayohat')}</Text>
           <Pressable onPress={() => onOpenTrip(next.id)} style={({ pressed }) => [pressed && { opacity: 0.92 }]}>
             <CityImage destination={next.destination} style={st.nextCard} shade>
               <Pill
@@ -94,7 +97,7 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
               />
               <View>
                 <Text style={st.nextName} numberOfLines={1}>
-                  {next.name}
+                  {tripName(next)}
                 </Text>
                 <View style={st.row}>
                   <Icon name="calendar" size={14} color="#E6E6FF" />
@@ -102,10 +105,12 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
                 </View>
                 <View style={[st.row, { justifyContent: 'space-between', marginTop: 10 }]}>
                   <Text style={st.nextMeta}>
-                    {status.kind === 'active' ? `Bugun: ${todayCount} ta reja` : `${next.activities.length} ta reja tuzilgan`}
+                    {status.kind === 'active'
+                      ? tr('Bugun: {todayCount} ta reja', { todayCount })
+                      : tr('{length} ta reja tuzilgan', { length: next.activities.length })}
                   </Text>
                   <View style={st.openBtn}>
-                    <Text style={st.openText}>Ochish</Text>
+                    <Text style={st.openText}>{tr('Ochish')}</Text>
                     <Icon name="arrow-right" size={15} color={colors.primary} />
                   </View>
                 </View>
@@ -117,9 +122,9 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
 
       {/* Mashhur yo'nalishlar */}
       <View style={[st.row, { justifyContent: 'space-between', marginTop: 22, marginBottom: 12 }]}>
-        <Text style={[st.section, { marginTop: 0, marginBottom: 0 }]}>Mashhur yo'nalishlar</Text>
+        <Text style={[st.section, { marginTop: 0, marginBottom: 0 }]}>{tr("Mashhur yo'nalishlar")}</Text>
         <Pressable onPress={() => setSearch(true)} hitSlop={8} style={st.row}>
-          <Text style={st.all}>Barchasi · {CITIES.length}</Text>
+          <Text style={st.all}>{tr('Barchasi · {length}', { length: CITIES.length })}</Text>
           <Icon name="chevron-right" size={16} color={colors.primary} />
         </Pressable>
       </View>
@@ -132,21 +137,23 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
             <Icon name="message-circle" size={24} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={st.aiTitle}>Zento AI yordamchisi</Text>
-            <Text style={st.aiSub}>{left === null ? 'Cheksiz savollar' : `Bugun ${left} ta bepul savol`} · rejangizni birga tuzamiz</Text>
+            <Text style={st.aiTitle}>{tr('Zento AI yordamchisi')}</Text>
+            <Text style={st.aiSub}>
+              {left === null ? tr('Cheksiz savollar') : tr('Bugun {left} ta bepul savol', { left })} · {tr('rejangizni birga tuzamiz')}
+            </Text>
           </View>
           <Icon name="chevron-right" size={22} color="#fff" />
         </LinearGradient>
       </Pressable>
 
       {/* Xaridlar */}
-      <Text style={st.section}>Bron va chiptalar</Text>
+      <Text style={st.section}>{tr('Bron va chiptalar')}</Text>
       <View style={st.shopRow}>
         {(
           [
-            ['home', 'Mehmonxona'],
-            ['send', 'Aviachipta'],
-            ['tag', 'Joy chiptalari'],
+            ['home', tr('Mehmonxona')],
+            ['send', tr('Aviachipta')],
+            ['tag', tr('Joy chiptalari')],
           ] as const
         ).map(([icon, label]) => (
           <Pressable key={label} onPress={onGoShop} style={({ pressed }) => [st.shopItem, pressed && { opacity: 0.8 }]}>
@@ -172,11 +179,11 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
           onNewTrip(c.name);
         }}
       />
-      <Sheet visible={bell} title="Bildirishnomalar" onClose={() => setBell(false)}>
-        <Text style={st.empty}>Hozircha yangi bildirishnoma yo'q.</Text>
+      <Sheet visible={bell} title={tr('Bildirishnomalar')} onClose={() => setBell(false)}>
+        <Text style={st.empty}>{tr("Hozircha yangi bildirishnoma yo'q.")}</Text>
         <View style={st.tip}>
           <Icon name="sun" size={18} color={colors.accent} />
-          <Text style={st.tipText}>{TIPS[new Date().getDate() % TIPS.length]}</Text>
+          <Text style={st.tipText}>{tr(TIPS[new Date().getDate() % TIPS.length])}</Text>
         </View>
       </Sheet>
     </ScrollView>

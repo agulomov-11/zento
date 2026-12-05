@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { todayISO } from './utils';
 import { CurrencyCode, DEFAULT_CURRENCY } from './currency';
 import { User } from './auth';
+import { isLang, Lang, setLang, tk } from './i18n';
 
 export type Tier = 'free' | 'plus' | 'pro';
 
@@ -23,6 +24,8 @@ export type Settings = {
   remember: boolean;
   /** Hisobsiz (mehmon) foydalanish */
   guest: boolean;
+  /** Ilova tili */
+  lang: Lang;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -36,6 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   user: null,
   remember: true,
   guest: false,
+  lang: 'uz',
 };
 
 const KEY = 'zento.settings.v1';
@@ -44,6 +48,8 @@ export async function loadSettings(): Promise<Settings> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
     const s: Settings = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    if (!isLang(s.lang)) s.lang = 'uz';
+    setLang(s.lang);
     return s.user && !s.remember ? { ...s, user: null } : s;
   } catch {
     return DEFAULT_SETTINGS;
@@ -62,11 +68,11 @@ export async function saveSettings(s: Settings): Promise<void> {
 export const TIERS: { id: Tier; name: string; icon: string; aiPerDay: number | null; perks: string[]; soon: boolean }[] = [
   {
     id: 'free',
-    name: 'Bepul',
+    name: tk('Bepul'),
     icon: 'gift',
     aiPerDay: 10,
     soon: false,
-    perks: ['Kuniga 10 ta AI savol', 'Har kunga Zento taklifi', 'Byudjet va jomadon'],
+    perks: [tk('Kuniga 10 ta AI savol'), tk('Har kunga Zento taklifi'), tk('Byudjet va jomadon')],
   },
   {
     id: 'plus',
@@ -74,7 +80,7 @@ export const TIERS: { id: Tier; name: string; icon: string; aiPerDay: number | n
     icon: 'star',
     aiPerDay: 50,
     soon: true,
-    perks: ['Kuniga 50 ta AI savol', 'Butun sayohatga AI reja', 'Reklamasiz va ustuvor yordam'],
+    perks: [tk('Kuniga 50 ta AI savol'), tk('Butun sayohatga AI reja'), tk('Reklamasiz va ustuvor yordam')],
   },
   {
     id: 'pro',
@@ -82,7 +88,7 @@ export const TIERS: { id: Tier; name: string; icon: string; aiPerDay: number | n
     icon: 'award',
     aiPerDay: null,
     soon: true,
-    perks: ['Cheksiz AI savollar', 'Guruh sayohatlari', "Yangi imkoniyatlar birinchi bo'lib"],
+    perks: [tk('Cheksiz AI savollar'), tk('Guruh sayohatlari'), tk("Yangi imkoniyatlar birinchi bo'lib")],
   },
 ];
 

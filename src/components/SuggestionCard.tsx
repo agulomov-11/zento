@@ -7,6 +7,8 @@ import { colors, shadow } from '../theme';
 import { Trip } from '../types';
 import PlaceCard from './PlaceCard';
 import { Button, Icon } from './ui';
+import { tr, useI18n } from '../i18n';
+import { areaName, placeName, placeTip } from '../i18n/data';
 
 type Props = {
   trip: Trip;
@@ -26,6 +28,7 @@ const MAX_MEALS = 4;
  * "Ovqatlanish" — tanlangan joylarga yaqin 3–4 ta variant (tushlik va kechki ovqat).
  */
 export default function SuggestionCard({ trip, city, date, onApply }: Props) {
+  useI18n();
   const formatUsd = usePrice();
   // Faqat rejaga ta'sir qiladigan o'zgarishlarda qayta hisoblanadi (jomadon va h.k. emas)
   const { activities, startDate, endDate, style: tripStyle, arrival, departure } = trip;
@@ -97,7 +100,7 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
       <View style={[st.collapsed, { backgroundColor: colors.auroraLight }]}>
         <Icon name="sun" size={18} color={colors.aurora} />
         <Text style={[st.collapsedText, { color: colors.text }]}>
-          Shahardagi asosiy joylar oldingi kunlarga taqsimlandi — bu kun erkin dam olish uchun.
+          {tr('Shahardagi asosiy joylar oldingi kunlarga taqsimlandi — bu kun erkin dam olish uchun.')}
         </Text>
       </View>
     );
@@ -109,7 +112,7 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
         <View style={st.spark}>
           <Icon name="zap" size={16} color="#fff" />
         </View>
-        <Text style={st.collapsedText}>Zento'dan yana taklif ko'rish</Text>
+        <Text style={st.collapsedText}>{tr("Zento'dan yana taklif ko'rish")}</Text>
         <Icon name="chevron-right" size={20} color={colors.primary} />
       </Pressable>
     );
@@ -130,10 +133,10 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
           <Icon name="zap" size={16} color="#fff" />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={st.title}>Zento taklifi</Text>
+          <Text style={st.title}>{tr('Zento taklifi')}</Text>
           <Text style={st.sub}>
             {plan.area ? `${areaLabel(plan.area)} · ` : ''}
-            {hasOwnPlan ? "vaqt qolsa qo'shing" : "o'zingizga yoqqanini tanlang"}
+            {hasOwnPlan ? tr("vaqt qolsa qo'shing") : tr("o'zingizga yoqqanini tanlang")}
           </Text>
         </View>
         {hasOwnPlan && (
@@ -147,7 +150,10 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
         <View style={st.pace}>
           <Icon name="navigation" size={15} color={colors.primary} />
           <Text style={st.paceText}>
-            {arrival} da yetib kelasiz — reja joylashib olganingizdan keyin, {fmt(plan.window.start)} dan boshlanadi.
+            {tr('{arrival} da yetib kelasiz — reja joylashib olganingizdan keyin, {fmt} dan boshlanadi.', {
+              arrival,
+              fmt: fmt(plan.window.start),
+            })}
           </Text>
         </View>
       ) : null}
@@ -155,7 +161,7 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
         <View style={st.pace}>
           <Icon name="navigation" size={15} color={colors.primary} />
           <Text style={st.paceText}>
-            Reys {departure} da — {fmt(plan.window.end)} gacha aeroportga yo'lga chiqing.
+            {tr("Reys {departure} da — {fmt} gacha aeroportga yo'lga chiqing.", { departure, fmt: fmt(plan.window.end) })}
           </Text>
         </View>
       ) : null}
@@ -168,10 +174,8 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
 
       {/* Boriladigan joylar */}
       <View style={st.sectionRow}>
-        <Text style={st.section}>Boriladigan joylar</Text>
-        <Text style={st.count}>
-          {chosenSights.length}/{options.length} tanlandi
-        </Text>
+        <Text style={st.section}>{tr('Boriladigan joylar')}</Text>
+        <Text style={st.count}>{tr('{length}/{length2} tanlandi', { length: chosenSights.length, length2: options.length })}</Text>
       </View>
       {options.map((o) => (
         <PlaceCard
@@ -179,23 +183,21 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
           place={o.place}
           time={selected.has(o.key) ? timeOf.get(o.place.id) : undefined}
           selected={selected.has(o.key)}
-          badge={o.carriedActivityId ? 'Ulgurmagan edingiz' : undefined}
+          badge={o.carriedActivityId ? tr('Ulgurmagan edingiz') : undefined}
           onPress={() => toggle(o.key)}
         />
       ))}
 
       {/* Ovqatlanish */}
-      <MealGroup title="Tushlik" icon="coffee" options={lunchOptions} value={lunchId} onChange={setLunchId} timeOf={timeOf} />
-      <MealGroup title="Kechki ovqat" icon="sunset" options={dinnerOptions} value={dinnerId} onChange={setDinnerId} timeOf={timeOf} />
+      <MealGroup title={tr('Tushlik')} icon="coffee" options={lunchOptions} value={lunchId} onChange={setLunchId} timeOf={timeOf} />
+      <MealGroup title={tr('Kechki ovqat')} icon="sunset" options={dinnerOptions} value={dinnerId} onChange={setDinnerId} timeOf={timeOf} />
 
       {free && chosenSights.length > 0 && (
         <View style={st.free}>
           <Icon name="sun" size={16} color={colors.aurora} />
           <Text style={st.freeText}>
-            <Text style={{ fontWeight: '800' }}>
-              Bo'sh vaqt {free.from}–{free.to}.
-            </Text>{' '}
-            Dam oling, bozor yoki do'konlarni aylaning, yoqqan joyga qayta boring.
+            <Text style={{ fontWeight: '800' }}>{tr("Bo'sh vaqt {from}–{to}.", { from: free.from, to: free.to })}</Text>{' '}
+            {tr("Dam oling, bozor yoki do'konlarni aylaning, yoqqan joyga qayta boring.")}
           </Text>
         </View>
       )}
@@ -204,11 +206,11 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
       <View style={st.summary}>
         <View style={st.sumItem}>
           <Icon name="map-pin" size={15} color={colors.primary} />
-          <Text style={st.sumText}>{chosenSights.length} ta joy</Text>
+          <Text style={st.sumText}>{tr('{length} ta joy', { length: chosenSights.length })}</Text>
         </View>
         <View style={st.sumItem}>
           <Icon name="clock" size={15} color={colors.primary} />
-          <Text style={st.sumText}>~{Math.round(hours)} soat</Text>
+          <Text style={st.sumText}>{tr('~{v} soat', { v: Math.round(hours) })}</Text>
         </View>
         <View style={st.sumItem}>
           <Icon name="credit-card" size={15} color={colors.primary} />
@@ -216,12 +218,12 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
         </View>
       </View>
       <Button
-        title={`Rejaga qo'shish (${schedule.length})`}
+        title={tr("Rejaga qo'shish ({length})", { length: schedule.length })}
         onPress={() => onApply(schedule)}
         disabled={schedule.length === 0}
         style={{ marginTop: 12 }}
       />
-      <Text style={st.note}>Narx va ish vaqtlari taxminiy. Kartochkani bosib tanlang, “Batafsil” — maslahat.</Text>
+      <Text style={st.note}>{tr('Narx va ish vaqtlari taxminiy. Kartochkani bosib tanlang, “Batafsil” — maslahat.')}</Text>
     </View>
   );
 }
@@ -241,6 +243,7 @@ function MealGroup({
   onChange: (id: string | null) => void;
   timeOf: Map<string, string>;
 }) {
+  useI18n();
   const formatUsd = usePrice();
   if (!options.length) return null;
   return (
@@ -250,7 +253,7 @@ function MealGroup({
           <Icon name={icon} size={16} color={colors.accent} />
           <Text style={st.section}>{title}</Text>
         </View>
-        <Text style={st.count}>{value && timeOf.get(value) ? timeOf.get(value) : 'yaqin joylar'}</Text>
+        <Text style={st.count}>{value && timeOf.get(value) ? timeOf.get(value) : tr('yaqin joylar')}</Text>
       </View>
       {options.map((p) => {
         const on = p.id === value;
@@ -263,12 +266,12 @@ function MealGroup({
             <View style={[st.radio, on && st.radioOn]}>{on && <View style={st.radioDot} />}</View>
             <View style={{ flex: 1 }}>
               <Text style={[st.mealName, !on && { color: colors.text }]} numberOfLines={1}>
-                {p.name}
+                {placeName(p)}
               </Text>
               <Text style={st.meta} numberOfLines={on ? 3 : 1}>
-                {p.area !== '*' ? `${p.area} · ` : ''}
+                {p.area !== '*' ? `${areaName(p.area)} · ` : ''}
                 {formatUsd(p.cost)} · {'$'.repeat(p.tier ?? 2)}
-                {on ? `\n${p.tip}` : ''}
+                {on ? `\n${placeTip(p)}` : ''}
               </Text>
             </View>
           </Pressable>

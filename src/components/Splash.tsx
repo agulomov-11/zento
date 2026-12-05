@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAnimValue } from '../hooks/useAnimValue';
+import { tr, useI18n } from '../i18n';
 
 /** Telefonning o'z splash ekrani bilan bir xil fon — o'tish sezilmaydi */
 export const SPLASH_BG = '#0A1A2E';
@@ -10,6 +11,7 @@ const LOGO = require('../../assets/splash-icon.png');
 
 /** Ochilish ekrani: logotip kattalashib chiqadi, keyin nom va shior */
 export default function Splash({ onDone }: { onDone: () => void }) {
+  useI18n();
   const logo = useAnimValue(0);
   const text = useAnimValue(0);
   const glow = useAnimValue(0);
@@ -53,9 +55,10 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         }}
       >
         <Text style={st.name}>
-          Zento<Text style={{ color: '#F5A35C' }}>.</Text>
+          Zento
+          <Text style={{ color: '#F5A35C' }}>.</Text>
         </Text>
-        <Text style={st.tag}>Sayohatingiz — bir ilovada</Text>
+        <Text style={st.tag}>{tr('Sayohatingiz — bir ilovada')}</Text>
       </Animated.View>
     </View>
   );

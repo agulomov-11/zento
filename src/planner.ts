@@ -11,15 +11,16 @@ import { CITIES } from './destinations/data';
 import { BudgetStyle, City, MealType, Place } from './destinations/types';
 import { Activity, Trip } from './types';
 import { parseDate, todayISO, tripDays, uid } from './utils';
+import { tr, tk } from './i18n';
 
 export const DEFAULT_PACE = 4;
 export const MIN_PACE = 2;
 export const MAX_PACE = 6;
 
 export const STYLE_INFO: Record<BudgetStyle, { label: string; icon: string; hint: string }> = {
-  1: { label: 'Tejamkor', icon: '🎒', hint: 'Bepul joylar va arzon mahalliy taomlar' },
-  2: { label: "O'rtacha", icon: '🧳', hint: 'Asosiy pullik joylar va yaxshi restoranlar' },
-  3: { label: 'Hashamatli', icon: '💎', hint: 'Eng yaxshi tajribalar va mashhur restoranlar' },
+  1: { label: tk('Tejamkor'), icon: '🎒', hint: tk('Bepul joylar va arzon mahalliy taomlar') },
+  2: { label: tk("O'rtacha"), icon: '🧳', hint: tk('Asosiy pullik joylar va yaxshi restoranlar') },
+  3: { label: tk('Hashamatli'), icon: '💎', hint: tk('Eng yaxshi tajribalar va mashhur restoranlar') },
 };
 
 export const KIND_ICON: Record<string, string> = {
@@ -36,7 +37,7 @@ export const KIND_ICON: Record<string, string> = {
 
 export const placeIcon = (p: Place) => p.icon ?? KIND_ICON[p.kind] ?? '📍';
 
-export const MEAL_LABEL: Record<MealType, string> = { tushlik: 'Tushlik', kechki: 'Kechki ovqat', shirinlik: 'Shirinlik' };
+export const MEAL_LABEL: Record<MealType, string> = { tushlik: tk('Tushlik'), kechki: tk('Kechki ovqat'), shirinlik: tk('Shirinlik') };
 
 // ───────────── Shaharni topish ─────────────
 
@@ -124,8 +125,11 @@ export function computePace(trip: PlanInput, date: string): PaceInfo {
     const all = done === acts.length;
     const pace = all ? Math.min(MAX_PACE, acts.length + 1) : Math.max(MIN_PACE, done);
     const note = all
-      ? `Oldingi kuni ${acts.length} ta ishning hammasiga ulgurdingiz 👏 Endi ${pace} ta taklif qilamiz.`
-      : `Oldingi kuni ${acts.length} ta ishdan ${done} tasiga ulgurdingiz. Endi kuniga ${pace} ta ish taklif qilamiz — qolganlari keyingi kunlarga o'tdi.`;
+      ? tr('Oldingi kuni {length} ta ishning hammasiga ulgurdingiz 👏 Endi {pace} ta taklif qilamiz.', { length: acts.length, pace })
+      : tr(
+          "Oldingi kuni {length} ta ishdan {done} tasiga ulgurdingiz. Endi kuniga {pace} ta ish taklif qilamiz — qolganlari keyingi kunlarga o'tdi.",
+          { length: acts.length, done, pace },
+        );
     return { pace, note };
   }
   return { pace: DEFAULT_PACE, note: null };
@@ -591,9 +595,10 @@ export function suggestDayInTrip(trip: PlanInput, city: City, date: string): Day
 
 /** Kun hududi uchun o'qishli yozuv: "Eski shahar atrofida", "Shahar tashqarisida" */
 export function areaLabel(area: string): string {
-  if (area === 'Atrof') return 'Shahar tashqarisida';
-  if (/atrofi$/i.test(area)) return area.replace(/atrofi$/i, 'atrofida');
-  return `${area} atrofida`;
+  if (area === 'Atrof') return tr('Shahar tashqarisida');
+  // "Shahar markazi atrofi" kabi hududlar lug'atda — "atrofida" ko'rinishi alohida
+  if (/atrofi$/i.test(area)) return tr(area.replace(/atrofi$/i, 'atrofida'));
+  return tr('{area} atrofida', { area: tr(area) });
 }
 
 /** Taklif qilingan elementni rejadagi ishga aylantiradi */
@@ -623,4 +628,4 @@ export function applyPlan(trip: Trip, date: string, items: PlanItem[]): Trip {
   return { ...trip, activities: [...activities, ...added] };
 }
 
-export const formatUsd = (n: number) => (n === 0 ? 'Bepul' : `~$${Math.round(n)}`);
+export const formatUsd = (n: number) => (n === 0 ? tr('Bepul') : `~$${Math.round(n)}`);

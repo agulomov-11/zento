@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo } from 'react';
 import { User } from '../auth';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from '../settings';
 import { todayISO } from '../utils';
+import { setLang } from '../i18n';
 import { usePersisted } from './usePersisted';
 
 type SettingsStore = {
@@ -24,7 +25,14 @@ const SettingsContext = createContext<SettingsStore | null>(null);
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings, loaded] = usePersisted<Settings>(DEFAULT_SETTINGS, loadSettings, saveSettings);
 
-  const patch = useCallback((p: Partial<Settings>) => setSettings((s) => ({ ...s, ...p })), [setSettings]);
+  const patch = useCallback(
+    (p: Partial<Settings>) => {
+      // Til darhol almashadi (saqlash — keyin)
+      if (p.lang) setLang(p.lang);
+      setSettings((s) => ({ ...s, ...p }));
+    },
+    [setSettings],
+  );
 
   const spendAI = useCallback(
     () =>

@@ -7,6 +7,8 @@ import { kindStyle } from '../kinds';
 import { colors, shadow } from '../theme';
 import FadeInPhoto from './FadeInPhoto';
 import { Icon } from './ui';
+import { tr, useI18n } from '../i18n';
+import { areaName, placeDesc, placeName, placeTip } from '../i18n/data';
 
 type Props = {
   place: Place;
@@ -29,19 +31,21 @@ type Props = {
   onRemove?: () => void;
 };
 
-const duration = (h: number) => (h >= 1 ? `${h} soat` : `${Math.round(h * 60)} daq`);
+const duration = (h: number) => (h >= 1 ? tr('{h} soat', { h }) : tr('{min} daq', { min: Math.round(h * 60) }));
 
 /**
  * Joy kartochkasi: tepada rasm (yuklanguncha och fon, keyin silliq paydo bo'ladi),
  * nomi, hudud, vaqt va narx, joy haqida izoh. "Batafsil" — maslahat va rasm muallifi.
  */
 export default function PlaceCard({ place, time, title, selected, done, badge, note, onPress, onCheck, onRemove }: Props) {
+  useI18n();
   const formatUsd = usePrice();
   const [open, setOpen] = useState(false);
   const k = kindStyle(place);
   const photo = PLACE_PHOTOS[place.id];
   const dim = selected === false;
-  const tip = note ?? place.tip;
+  const desc = placeDesc(place);
+  const tip = note ?? placeTip(place);
 
   return (
     <Pressable
@@ -78,7 +82,7 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
             </Pressable>
           ) : null}
           {onRemove ? (
-            <Pressable onPress={onRemove} hitSlop={10} style={st.remove} accessibilityLabel="O'chirish">
+            <Pressable onPress={onRemove} hitSlop={10} style={st.remove} accessibilityLabel={tr("O'chirish")}>
               <Icon name="x" size={16} color={colors.text} />
             </Pressable>
           ) : null}
@@ -86,15 +90,15 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
       </View>
 
       <View style={st.body}>
-        <Text style={[st.name, (dim || done) && { color: colors.muted }, done && st.doneText]}>{title ?? place.name}</Text>
+        <Text style={[st.name, (dim || done) && { color: colors.muted }, done && st.doneText]}>{title ?? placeName(place)}</Text>
         <Text style={st.meta} numberOfLines={1}>
           {badge ? <Text style={{ color: colors.accent, fontWeight: '700' }}>{badge} · </Text> : null}
-          {place.area !== '*' ? `${place.area} · ` : ''}
+          {place.area !== '*' ? `${areaName(place.area)} · ` : ''}
           {duration(place.hours)} · {formatUsd(place.cost)}
         </Text>
-        {place.desc ? (
+        {desc ? (
           <Text style={st.desc} numberOfLines={open ? undefined : 3}>
-            {place.desc}
+            {desc}
           </Text>
         ) : null}
         {open && tip ? (
@@ -105,11 +109,11 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
         ) : null}
         {open && photo ? (
           <Text style={st.credit} numberOfLines={2}>
-            Rasm: {photo.author || 'Wikimedia Commons'} · {photo.license}
+            {tr('Rasm: {author} · {license}', { author: photo.author || 'Wikimedia Commons', license: photo.license })}
           </Text>
         ) : null}
         <Pressable onPress={() => setOpen((o) => !o)} hitSlop={8} style={st.more}>
-          <Text style={st.moreText}>{open ? 'Yopish' : 'Batafsil va maslahat'}</Text>
+          <Text style={st.moreText}>{open ? tr('Yopish') : tr('Batafsil va maslahat')}</Text>
           <Icon name={open ? 'chevron-up' : 'chevron-down'} size={15} color={colors.primary} />
         </Pressable>
       </View>

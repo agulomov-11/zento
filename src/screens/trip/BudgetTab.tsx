@@ -7,6 +7,7 @@ import { colors } from '../../theme';
 import { Expense, Trip } from '../../types';
 import { CATEGORIES, categoryInfo, formatDate, formatMoney, todayISO } from '../../utils';
 import { common } from './styles';
+import { tr, useI18n } from '../../i18n';
 
 type Props = {
   trip: Trip;
@@ -16,6 +17,7 @@ type Props = {
 
 /** "Byudjet" tabi: sarflangan summa, toifalar bo'yicha taqsimot va xarajatlar ro'yxati */
 export default function BudgetTab({ trip, dayCount, onChange }: Props) {
+  useI18n();
   const [form, setForm] = useState<{ open: boolean; item: Expense | null }>({ open: false, item: null });
 
   const spent = trip.expenses.reduce((s, e) => s + e.amount, 0);
@@ -36,7 +38,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
     setForm({ open: false, item: null });
   };
   const remove = (e: Expense) =>
-    confirm("Xarajatni o'chirish", `“${e.title}” o'chirilsinmi?`, () =>
+    confirm(tr("Xarajatni o'chirish"), tr("“{title}” o'chirilsinmi?", { title: e.title }), () =>
       onChange({ ...trip, expenses: trip.expenses.filter((x) => x.id !== e.id) }),
     );
 
@@ -44,7 +46,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110, gap: 12 }}>
         <Card>
-          <Text style={common.muted}>Sarflangan</Text>
+          <Text style={common.muted}>{tr('Sarflangan')}</Text>
           <Text style={st.big}>{formatMoney(spent, trip.currency)}</Text>
           {trip.budget > 0 ? (
             <>
@@ -52,30 +54,32 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
                 <ProgressBar value={spent / trip.budget} color={spent > trip.budget ? colors.danger : colors.primary} />
               </View>
               <View style={[common.rowBetween, { marginTop: 8 }]}>
-                <Text style={common.muted}>Byudjet: {formatMoney(trip.budget, trip.currency)}</Text>
+                <Text style={common.muted}>{tr('Byudjet: {money}', { money: formatMoney(trip.budget, trip.currency) })}</Text>
                 <Text style={{ color: spent > trip.budget ? colors.danger : colors.success, fontWeight: '700' }}>
-                  {spent > trip.budget ? `Oshib ketdi: ${formatMoney(spent - trip.budget)}` : `Qoldi: ${formatMoney(trip.budget - spent)}`}
+                  {spent > trip.budget
+                    ? tr('Oshib ketdi: {money}', { money: formatMoney(spent - trip.budget) })
+                    : tr('Qoldi: {money}', { money: formatMoney(trip.budget - spent) })}
                 </Text>
               </View>
               {dayCount > 0 && (
                 <Text style={[common.muted, { marginTop: 6 }]}>
-                  Kunlik o'rtacha limit: {formatMoney(Math.round(trip.budget / dayCount), trip.currency)}
+                  {tr("Kunlik o'rtacha limit: {money}", { money: formatMoney(Math.round(trip.budget / dayCount), trip.currency) })}
                 </Text>
               )}
             </>
           ) : (
-            <Text style={[common.muted, { marginTop: 6 }]}>Byudjet belgilanmagan. ✏️ tugmasi orqali qo'shishingiz mumkin.</Text>
+            <Text style={[common.muted, { marginTop: 6 }]}>{tr("Byudjet belgilanmagan. ✏️ tugmasi orqali qo'shishingiz mumkin.")}</Text>
           )}
         </Card>
 
         {byCategory.length > 0 && (
           <Card>
-            <Text style={common.cardTitle}>Toifalar bo'yicha</Text>
+            <Text style={common.cardTitle}>{tr("Toifalar bo'yicha")}</Text>
             {byCategory.map((c) => (
               <View key={c.key} style={{ marginTop: 10 }}>
                 <View style={common.rowBetween}>
                   <Text style={st.catLabel}>
-                    {c.icon} {c.label}
+                    {c.icon} {tr(c.label)}
                   </Text>
                   <Text style={st.catLabel}>{formatMoney(c.total)}</Text>
                 </View>
@@ -87,9 +91,9 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
           </Card>
         )}
 
-        <Text style={common.section}>Xarajatlar</Text>
+        <Text style={common.section}>{tr('Xarajatlar')}</Text>
         {expensesSorted.length === 0 ? (
-          <Empty icon="💸" title="Hali xarajat yo'q" hint="“+” tugmasi orqali xarajat qo'shing." />
+          <Empty icon="💸" title={tr("Hali xarajat yo'q")} hint={tr("“+” tugmasi orqali xarajat qo'shing.")} />
         ) : (
           expensesSorted.map((e) => {
             const c = categoryInfo(e.category);
@@ -100,7 +104,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
                   <View style={{ flex: 1 }}>
                     <Text style={common.actTitle}>{e.title}</Text>
                     <Text style={common.meta}>
-                      {c.label} · {formatDate(e.date)}
+                      {tr(c.label)} · {formatDate(e.date)}
                     </Text>
                   </View>
                   <Text style={st.amount}>{formatMoney(e.amount)}</Text>

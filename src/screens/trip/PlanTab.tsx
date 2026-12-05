@@ -14,6 +14,8 @@ import { colors } from '../../theme';
 import { Activity, Trip } from '../../types';
 import { formatDate } from '../../utils';
 import { common } from './styles';
+import { tr, useI18n } from '../../i18n';
+import { activityNote, activityTitle, areaName, cityName } from '../../i18n/data';
 
 type Props = {
   trip: Trip;
@@ -27,6 +29,7 @@ type Props = {
 
 /** "Reja" tabi: butun sayohatga taklif, kunlik Zento taklifi va foydalanuvchi rejalari */
 export default function PlanTab({ trip, city, day, dayActivities, onChange }: Props) {
+  useI18n();
   const [form, setForm] = useState<{ open: boolean; item: Activity | null }>({ open: false, item: null });
   const [planSheet, setPlanSheet] = useState(false);
   const firstDay = firstPlannableDay(trip);
@@ -39,7 +42,7 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
   };
   const toggle = (id: string) => onChange({ ...trip, activities: trip.activities.map((a) => (a.id === id ? { ...a, done: !a.done } : a)) });
   const remove = (a: Activity) =>
-    confirm("Rejani o'chirish", `“${a.title}” o'chirilsinmi?`, () =>
+    confirm(tr("Rejani o'chirish"), tr("“{title}” o'chirilsinmi?", { title: a.title }), () =>
       onChange({ ...trip, activities: trip.activities.filter((x) => x.id !== a.id) }),
     );
 
@@ -52,9 +55,9 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
               <Icon name="calendar" size={22} color="#fff" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={st.planAllTitle}>Butun sayohatga reja tuzish</Text>
+              <Text style={st.planAllTitle}>{tr('Butun sayohatga reja tuzish')}</Text>
               <Text style={st.planAllSub}>
-                {city.flag} {city.name} · har kunga yaqin joylar va ovqatlanish
+                {tr('{flag} {name} · har kunga yaqin joylar va ovqatlanish', { flag: city.flag, name: cityName(city) })}
               </Text>
             </View>
             <Icon name="chevron-right" size={22} color="#fff" />
@@ -63,8 +66,10 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
         {!city && trip.activities.length === 0 && (
           <View style={st.noCity}>
             <Text style={st.noCityText}>
-              🌍 “{trip.destination}” hali Zento bazasida yo'q — rejani “+” orqali o'zingiz tuzasiz. Tayyor reja taklif qilinadigan
-              shaharlar: {CITIES.map((c) => c.name).join(', ')}.
+              {tr(
+                "🌍 “{destination}” hali Zento bazasida yo'q — rejani “+” orqali o'zingiz tuzasiz. Tayyor reja taklif qilinadigan shaharlar: {v}.",
+                { destination: trip.destination, v: CITIES.map((c) => cityName(c)).join(', ') },
+              )}
             </Text>
           </View>
         )}
@@ -73,7 +78,7 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
           <SuggestionCard trip={trip} city={city} date={day} onApply={(items) => onChange(applyPlan(trip, day, items))} />
         )}
         {dayActivities.length === 0 && showSuggestions ? null : dayActivities.length === 0 ? (
-          <Empty icon="🗺️" title="Bu kun uchun reja yo'q" hint="“+” tugmasi orqali joy, tadbir yoki ish qo'shing." />
+          <Empty icon="🗺️" title={tr("Bu kun uchun reja yo'q")} hint={tr("“+” tugmasi orqali joy, tadbir yoki ish qo'shing.")} />
         ) : (
           <View style={{ gap: 10 }}>
             {dayActivities.map((a) => (
@@ -124,15 +129,16 @@ function ActivityRow({
 }) {
   const place = city && a.placeId ? placeById(city, a.placeId) : null;
   const k = place ? kindStyle(place) : null;
+  const note = activityNote(a, place);
   // Diqqatga sazovor joy — rasmli kartochka; ovqat va o'z ishlari — oddiy qator
   if (place && place.kind !== 'ovqat') {
     return (
       <PlaceCard
         place={place}
-        title={a.title}
+        title={activityTitle(a, place)}
         time={a.time || undefined}
         done={a.done}
-        note={a.note || undefined}
+        note={activityNote(a, place) || undefined}
         onPress={onEdit}
         onCheck={onToggle}
         onRemove={onRemove}
@@ -155,13 +161,13 @@ function ActivityRow({
         {a.place ? (
           <View style={st.metaRow}>
             <Icon name="map-pin" size={13} color={colors.muted} />
-            <Text style={common.meta}>{a.place}</Text>
+            <Text style={common.meta}>{place ? areaName(a.place) : a.place}</Text>
           </View>
         ) : null}
-        {a.note ? (
+        {note ? (
           <View style={st.metaRow}>
             <Icon name="info" size={13} color={colors.muted} />
-            <Text style={[common.meta, { flex: 1 }]}>{a.note}</Text>
+            <Text style={[common.meta, { flex: 1 }]}>{note}</Text>
           </View>
         ) : null}
       </Pressable>

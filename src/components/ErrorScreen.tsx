@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
 import { Icon } from './ui';
+import { tr, useI18n } from '../i18n';
 
 /**
  * Kutilmagan xato chiqqanda butun ilova oq ekranga aylanmasin — tushunarli xabar va
@@ -10,17 +11,18 @@ import { Icon } from './ui';
  * Expo Router buni marshrut fayllaridan `export { ErrorBoundary }` orqali ishlatadi.
  */
 export default function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
+  useI18n();
   return (
     <View style={st.wrap} accessibilityRole="alert">
       <View style={st.icon}>
         <Icon name="alert-triangle" size={30} color={colors.danger} />
       </View>
-      <Text style={st.title}>Nimadir noto'g'ri ketdi</Text>
-      <Text style={st.text}>Ilovada kutilmagan xato yuz berdi. Sayohatlaringiz telefonda saqlangan — ular yo'qolmaydi.</Text>
+      <Text style={st.title}>{tr("Nimadir noto'g'ri ketdi")}</Text>
+      <Text style={st.text}>{tr("Ilovada kutilmagan xato yuz berdi. Sayohatlaringiz telefonda saqlangan — ular yo'qolmaydi.")}</Text>
       {__DEV__ ? <Text style={st.detail}>{error.message}</Text> : null}
       <Pressable onPress={retry} style={({ pressed }) => [st.btn, pressed && { opacity: 0.9 }]} accessibilityRole="button">
         <Icon name="refresh-cw" size={18} color="#fff" />
-        <Text style={st.btnText}>Qayta urinish</Text>
+        <Text style={st.btnText}>{tr('Qayta urinish')}</Text>
       </Pressable>
     </View>
   );
