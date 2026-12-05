@@ -3,6 +3,7 @@
     "name": "Zento",
     "slug": "zento",
     "version": "1.0.0",
+    "scheme": "zento",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -36,7 +37,8 @@
           "backgroundColor": "#0A1A2E"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-router"
     ]
   }
 }
