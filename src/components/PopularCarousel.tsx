@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import CityImage from './CityImage';
 import { City } from '../destinations/types';
 import { colors } from '../theme';
 import { cityName, countryName } from '../i18n/data';
+import { useI18n } from '../i18n';
 
 const PER_PAGE = 3;
 const GAP = 10;
@@ -17,7 +18,8 @@ type Props = {
  * Mashhur shaharlar: ekranda 3 tadan, varaqlab o'tiladi; oxirgi sahifadan keyin yana boshiga qaytadi.
  * Cheksiz aylanish uchun boshiga oxirgi sahifa, oxiriga birinchi sahifa nusxasi qo'yiladi.
  */
-export default function PopularCarousel({ cities, onOpen }: Props) {
+function PopularCarousel({ cities, onOpen }: Props) {
+  useI18n();
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   const ref = useRef<ScrollViewInstance>(null);
@@ -141,3 +143,6 @@ const st = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.border },
   dotOn: { width: 22, backgroundColor: colors.primary },
 });
+
+/** Bosh sahifa qayta chizilganda (masalan qidiruv oynasi ochilganda) karusel qayta chizilmaydi */
+export default memo(PopularCarousel);

@@ -29,6 +29,30 @@ export const CITY_PHOTOS: Record<string, ImageSourcePropType> = {
   barselona: require('../../assets/cities/barselona.webp'),
 };
 
+/** Kichik nusxalar (160×160) — ro'yxatlardagi mayda rasmlar uchun: katta rasmni ochish telefonni sekinlashtiradi */
+export const CITY_THUMBS: Record<string, ImageSourcePropType> = {
+  istanbul: require('../../assets/cities/thumbs/istanbul.webp'),
+  antalya: require('../../assets/cities/thumbs/antalya.webp'),
+  dubai: require('../../assets/cities/thumbs/dubai.webp'),
+  samarqand: require('../../assets/cities/thumbs/samarqand.webp'),
+  buxoro: require('../../assets/cities/thumbs/buxoro.webp'),
+  xiva: require('../../assets/cities/thumbs/xiva.webp'),
+  parij: require('../../assets/cities/thumbs/parij.webp'),
+  rim: require('../../assets/cities/thumbs/rim.webp'),
+  london: require('../../assets/cities/thumbs/london.webp'),
+  xelsinki: require('../../assets/cities/thumbs/xelsinki.webp'),
+  seul: require('../../assets/cities/thumbs/seul.webp'),
+  tbilisi: require('../../assets/cities/thumbs/tbilisi.webp'),
+  boku: require('../../assets/cities/thumbs/boku.webp'),
+  kualalumpur: require('../../assets/cities/thumbs/kualalumpur.webp'),
+  bangkok: require('../../assets/cities/thumbs/bangkok.webp'),
+  sharm: require('../../assets/cities/thumbs/sharm.webp'),
+  makka: require('../../assets/cities/thumbs/makka.webp'),
+  moskva: require('../../assets/cities/thumbs/moskva.webp'),
+  olmaota: require('../../assets/cities/thumbs/olmaota.webp'),
+  barselona: require('../../assets/cities/thumbs/barselona.webp'),
+};
+
 export const PHOTO_CREDITS: PhotoCredit[] = [
   {
     city: 'Istanbul',

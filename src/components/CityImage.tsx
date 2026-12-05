@@ -3,7 +3,7 @@ import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
-import { CITY_PHOTOS } from '../destinations/photos';
+import { CITY_PHOTOS, CITY_THUMBS } from '../destinations/photos';
 import { matchCity } from '../planner';
 import FadeInPhoto from './FadeInPhoto';
 
@@ -17,6 +17,8 @@ type Props = {
   children?: React.ReactNode;
   /** Rasm to'liq yuklanganda (masalan, keyingi rasmni oldindan yuklash uchun) */
   onLoad?: () => void;
+  /** Kichik rasm (ro'yxatdagi mayda kvadrat uchun) */
+  thumb?: boolean;
 };
 
 const memo = new Map<string, string | null>();
@@ -55,12 +57,12 @@ function useRemotePhoto(name: string | null): string | null {
 }
 
 /** Shahar rasmi: bazadagi rasm → Vikipediya rasmi → Qutb shafag'i foni */
-export default function CityImage({ cityId, destination, style, shade, children, onLoad }: Props) {
+export default function CityImage({ cityId, destination, style, shade, children, onLoad, thumb }: Props) {
   const id = cityId ?? (destination ? matchCity(destination)?.id : undefined);
-  const local = id ? CITY_PHOTOS[id] : undefined;
+  const local = id ? (thumb && CITY_THUMBS[id]) || CITY_PHOTOS[id] : undefined;
   const remote = useRemotePhoto(!local && destination ? destination : null);
   const source = local ?? (remote ? { uri: remote } : null);
-  const photoKey = local ? `city:${id}` : (remote ?? '');
+  const photoKey = local ? `${thumb ? 'thumb' : 'city'}:${id}` : (remote ?? '');
 
   return (
     <View style={[st.wrap, style]}>

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, TextInputInstance, View } from 'react-native';
 import { CITIES, POPULAR, POPULAR_CITIES } from '../destinations/data';
 import { City } from '../destinations/types';
 import { colors, noOutline } from '../theme';
@@ -16,7 +16,13 @@ type Props = {
   onNewTrip: (destination: string) => void;
 };
 
+/** Oyna ko'tarilish animatsiyasi (ms) */
+const OPEN_MS = 320;
+
 const norm = (s: string) => s.toLowerCase().replace(/[ʻʼ'`‘’\s-]/g, '');
+
+/** Qidiruv bo'sh bo'lsa — faqat asosiy shaharlar */
+const MAIN: City[] = POPULAR_CITIES.slice(0, 3);
 
 /** Mashhurlar oldinda, keyin qolganlari alifbo bo'yicha */
 const ORDERED: City[] = [...POPULAR_CITIES, ...CITIES.filter((c) => !POPULAR.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name))];
@@ -34,10 +40,16 @@ export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }:
 function SearchBody({ onPick, onNewTrip }: Pick<Props, 'onPick' | 'onNewTrip'>) {
   useI18n();
   const [q, setQ] = useState('');
+  const input = useRef<TextInputInstance>(null);
+  // Klaviatura oyna ko'tarilib bo'lgach ochiladi: ikkalasi bir vaqtda bo'lsa, telefonda animatsiya qotadi
+  useEffect(() => {
+    const t = setTimeout(() => input.current?.focus(), OPEN_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   const list = useMemo(() => {
     const k = norm(q);
-    if (!k) return ORDERED;
+    if (!k) return MAIN;
     return ORDERED.filter(
       (c) =>
         norm(c.name).includes(k) ||
@@ -53,12 +65,12 @@ function SearchBody({ onPick, onNewTrip }: Pick<Props, 'onPick' | 'onNewTrip'>) 
       <View style={st.search}>
         <Icon name="search" size={18} color={colors.muted} />
         <TextInput
+          ref={input}
           value={q}
           onChangeText={setQ}
           placeholder={tr('Shahar yoki davlat nomi')}
           placeholderTextColor={colors.muted}
           style={[st.input, noOutline]}
-          autoFocus
           autoCorrect={false}
         />
         {q ? (
@@ -69,12 +81,14 @@ function SearchBody({ onPick, onNewTrip }: Pick<Props, 'onPick' | 'onNewTrip'>) 
       </View>
 
       {!typed && (
-        <Text style={st.caption}>{tr('Zento bazasida {length} ta shahar — har biriga kunlik tayyor reja', { length: CITIES.length })}</Text>
+        <Text style={st.caption}>
+          {tr("Mashhur yo'nalishlar. Zento bazasida {length} ta shahar bor — nomini yozing.", { length: CITIES.length })}
+        </Text>
       )}
 
       {list.map((c) => (
         <Pressable key={c.id} onPress={() => onPick(c)} style={({ pressed }) => [st.row, pressed && { opacity: 0.7 }]}>
-          <CityImage cityId={c.id} style={st.thumb} />
+          <CityImage cityId={c.id} style={st.thumb} thumb />
           <View style={{ flex: 1 }}>
             <Text style={st.name}>{cityName(c)}</Text>
             <Text style={st.country}>

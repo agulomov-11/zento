@@ -515,6 +515,8 @@ export const EN: Record<string, string> = {
   '{sum} transport': '{sum} transport',
   '{sum} kirish': '{sum} entry',
   '{city} sayohati': '{city} trip',
+  "Mashhur yo'nalishlar. Zento bazasida {length} ta shahar bor — nomini yozing.":
+    'Popular destinations. Zento has {length} cities — type a name to find one.',
   'Eski shahar': 'Old City',
   "Beyo'g'lu": 'Beyoğlu',
   Bosfor: 'Bosphorus',

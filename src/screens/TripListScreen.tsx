@@ -85,7 +85,7 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
           return (
             <Pressable onPress={() => onOpen(item.id)} style={({ pressed }) => [st.card, pressed && { opacity: 0.9 }]}>
               <View style={st.top}>
-                <CityImage destination={item.destination} style={st.thumb} />
+                <CityImage destination={item.destination} style={st.thumb} thumb />
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={st.city} numberOfLines={1}>
                     {destinationName(item.destination.split(',')[0])}
