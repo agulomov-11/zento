@@ -124,18 +124,21 @@ export function Sheet({
   title,
   onClose,
   children,
+  tall,
 }: {
   visible: boolean;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  /** Balandlik qat'iy (ichidagi ro'yxat o'zgarsa ham oyna sakramaydi — masalan, qidiruvda) */
+  tall?: boolean;
 }) {
   useI18n();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={s.sheet}>
+        <View style={[s.sheet, tall && s.sheetTall]}>
           <View style={s.sheetHeader}>
             <Text style={s.sheetTitle}>{title}</Text>
             <IconButton name="x" onPress={onClose} size={36} bg={colors.bg} label={tr('Yopish')} />
@@ -224,6 +227,7 @@ const s = StyleSheet.create({
     maxWidth: 640,
     alignSelf: 'center',
   },
+  sheetTall: { height: '90%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   sheetTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
   close: { fontSize: 20, color: colors.muted },

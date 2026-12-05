@@ -24,7 +24,7 @@ const ORDERED: City[] = [...POPULAR_CITIES, ...CITIES.filter((c) => !POPULAR.inc
 export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }: Props) {
   useI18n();
   return (
-    <Sheet visible={visible} title={tr('Qayerga borasiz?')} onClose={onClose}>
+    <Sheet visible={visible} title={tr('Qayerga borasiz?')} onClose={onClose} tall>
       <SearchBody onPick={onPick} onNewTrip={onNewTrip} />
     </Sheet>
   );
