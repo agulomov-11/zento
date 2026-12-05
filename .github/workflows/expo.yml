@@ -21,6 +21,8 @@ jobs:
         run: npm run lint
       - name: Prettier (formatlash)
         run: npm run format:check
+      - name: Unit testlar (Jest)
+        run: npm test -- --ci
       - name: Expo Doctor
         run: npx --yes expo-doctor
       - name: Web build
