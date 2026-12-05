@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Activity, Expense, Trip } from '../types';
-import { colors } from '../theme';
+import { colors, noOutline } from '../theme';
 import {
   CATEGORIES,
   categoryInfo,
@@ -362,7 +362,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
               placeholder="Yangi buyum qo'shish..."
               placeholderTextColor="#A3A3BC"
               returnKeyType="done"
-              style={st.addInput}
+              style={[st.addInput, noOutline]}
             />
             <Button title="Qo'shish" onPress={addPacking} style={{ paddingVertical: 11 }} />
           </View>

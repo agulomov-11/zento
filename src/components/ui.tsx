@@ -13,7 +13,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, noOutline, radius, shadow } from '../theme';
 
 export type IconName = React.ComponentProps<typeof Feather>['name'];
 
@@ -106,7 +106,7 @@ export function Field({ label, error, ...props }: TextInputProps & { label: stri
       <TextInput
         placeholderTextColor="#A0AEB5"
         {...props}
-        style={[s.input, props.multiline && { minHeight: 70, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null]}
+        style={[s.input, noOutline, props.multiline && { minHeight: 70, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null]}
       />
       {error ? <Text style={s.error}>{error}</Text> : null}
     </View>

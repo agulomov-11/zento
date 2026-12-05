@@ -1,3 +1,5 @@
+import { Platform, TextStyle } from 'react-native';
+
 /**
  * Zento dizayn tizimi — "Qutb shafag'i": ko'k-binafsha asosiy rang,
  * shafaqning yashil-moviy va pushti ranglari kichik urg'ular uchun.
@@ -24,6 +26,9 @@ export const colors = {
   border: '#E7E7F1',
   success: '#1FB38E',
 };
+
+/** Web'da brauzerning qora fokus ramkasini o'chiradi (maydonlarning o'z fokus uslubi bor) */
+export const noOutline: TextStyle | null = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
 
 export const radius = 22;
 

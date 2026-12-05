@@ -1,22 +1,25 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Trip } from '../types';
-import { colors, shadow } from '../theme';
+import { colors, noOutline, shadow } from '../theme';
 import { Icon, IconName, Sheet } from '../components/ui';
 import { aiLeft, aiLimit, Settings, TIERS } from '../settings';
 import { DEPARTURES, departureName } from '../links';
 import { CURRENCIES, currencyInfo } from '../currency';
 import { PHOTO_CREDITS } from '../destinations/photos';
 import { CITIES } from '../destinations/data';
+import { confirm } from '../confirm';
 
 type Props = {
   trips: Trip[];
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
   onTariffs: () => void;
+  onLogin: () => void;
+  onSignOut: () => void;
 };
 
-export default function ProfileScreen({ trips, settings, onChange, onTariffs }: Props) {
+export default function ProfileScreen({ trips, settings, onChange, onTariffs, onLogin, onSignOut }: Props) {
   const [sheet, setSheet] = useState<null | 'departure' | 'currency' | 'language' | 'credits' | 'about'>(null);
   const [name, setName] = useState(settings.name);
   const tier = TIERS.find((t) => t.id === settings.tier) ?? TIERS[0];
@@ -40,9 +43,12 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs }: 
             onSubmitEditing={() => onChange({ name: name.trim() })}
             placeholder="Ismingizni yozing"
             placeholderTextColor={colors.muted}
-            style={st.nameInput}
+            style={[st.nameInput, noOutline]}
             maxLength={30}
           />
+          <Text style={st.email} numberOfLines={1}>
+            {settings.user ? settings.user.email : 'Mehmon — hisobsiz'}
+          </Text>
         </View>
       </View>
 
@@ -72,7 +78,19 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs }: 
         <Row icon="send" title="Uchish shahri" value={`${departureName(settings.departure)} (${settings.departure})`} onPress={() => setSheet('departure')} />
         <Row icon="dollar-sign" title="Valyuta" value={currencyInfo(settings.currency).label} onPress={() => setSheet('currency')} />
         <Row icon="globe" title="Til" value="O'zbekcha" onPress={() => setSheet('language')} />
-        <Row icon="user-check" title="Hisob" value="Tez orada" last />
+        {settings.user ? (
+          <Row
+            icon="log-out"
+            title="Hisobdan chiqish"
+            danger
+            last
+            onPress={() =>
+              confirm('Hisobdan chiqish', 'Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo\'ladi.', onSignOut, 'Chiqish')
+            }
+          />
+        ) : (
+          <Row icon="log-in" title="Kirish yoki ro'yxatdan o'tish" last onPress={onLogin} />
+        )}
       </View>
 
       <Text style={st.section}>Ilova</Text>
@@ -166,13 +184,27 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-function Row({ icon, title, value, onPress, last }: { icon: IconName; title: string; value?: string; onPress?: () => void; last?: boolean }) {
+function Row({
+  icon,
+  title,
+  value,
+  onPress,
+  last,
+  danger,
+}: {
+  icon: IconName;
+  title: string;
+  value?: string;
+  onPress?: () => void;
+  last?: boolean;
+  danger?: boolean;
+}) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [st.row, !last && st.rowBorder, pressed && { opacity: 0.7 }]}>
-      <View style={st.rowIcon}>
-        <Icon name={icon} size={18} color={colors.primary} />
+      <View style={[st.rowIcon, danger && { backgroundColor: '#FDECEC' }]}>
+        <Icon name={icon} size={18} color={danger ? colors.danger : colors.primary} />
       </View>
-      <Text style={st.rowTitle}>{title}</Text>
+      <Text style={[st.rowTitle, danger && { color: colors.danger }]}>{title}</Text>
       {value && <Text style={st.rowValue}>{value}</Text>}
       {onPress && <Icon name="chevron-right" size={18} color={colors.muted} />}
     </Pressable>
@@ -187,6 +219,7 @@ const st = StyleSheet.create({
   avatarText: { fontSize: 24, fontWeight: '800', color: colors.primary },
   label: { fontSize: 12, color: colors.muted, fontWeight: '600' },
   nameInput: { fontSize: 19, fontWeight: '800', color: colors.text, paddingVertical: 4 },
+  email: { fontSize: 13, color: colors.muted },
   stats: { flexDirection: 'row', gap: 10, marginTop: 12 },
   stat: { flex: 1, backgroundColor: colors.card, borderRadius: 20, paddingVertical: 14, alignItems: 'center', ...shadow },
   statValue: { fontSize: 22, fontWeight: '800', color: colors.text },

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CITIES, POPULAR } from '../destinations/data';
 import { City } from '../destinations/types';
-import { colors } from '../theme';
+import { colors, noOutline } from '../theme';
 import CityImage from './CityImage';
 import { Icon, Sheet } from './ui';
 
@@ -44,7 +44,7 @@ export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }:
           onChangeText={setQ}
           placeholder="Shahar yoki davlat nomi"
           placeholderTextColor={colors.muted}
-          style={st.input}
+          style={[st.input, noOutline]}
           autoFocus
           autoCorrect={false}
         />
@@ -94,7 +94,7 @@ export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }:
 
 const st = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg, borderRadius: 999, paddingHorizontal: 16, marginBottom: 10 },
-  input: { flex: 1, minWidth: 0, fontSize: 16, color: colors.text, paddingVertical: 12, outlineWidth: 0 },
+  input: { flex: 1, minWidth: 0, fontSize: 16, color: colors.text, paddingVertical: 12 },
   caption: { fontSize: 13, color: colors.muted, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   thumb: { width: 48, height: 48, borderRadius: 14 },

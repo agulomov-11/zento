@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { todayISO } from './utils';
 import { CurrencyCode, DEFAULT_CURRENCY } from './currency';
+import { User } from './auth';
 
 export type Tier = 'free' | 'plus' | 'pro';
 
@@ -16,6 +17,12 @@ export type Settings = {
   aiUsed: number;
   /** Narxlar ko'rsatiladigan valyuta (yangi sayohat uchun ham standart) */
   currency: CurrencyCode;
+  /** Kirgan foydalanuvchi (null — kirilmagan) */
+  user: User | null;
+  /** "Meni eslab qol" — o'chiq bo'lsa, ilova yopilganda hisobdan chiqiladi */
+  remember: boolean;
+  /** Hisobsiz (mehmon) foydalanish */
+  guest: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -26,6 +33,9 @@ export const DEFAULT_SETTINGS: Settings = {
   aiDate: '',
   aiUsed: 0,
   currency: DEFAULT_CURRENCY,
+  user: null,
+  remember: true,
+  guest: false,
 };
 
 const KEY = 'zento.settings.v1';
@@ -33,7 +43,8 @@ const KEY = 'zento.settings.v1';
 export async function loadSettings(): Promise<Settings> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    const s: Settings = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    return s.user && !s.remember ? { ...s, user: null } : s;
   } catch {
     return DEFAULT_SETTINGS;
   }

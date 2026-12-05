@@ -1,0 +1,410 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Animated,
+  Easing,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { FontAwesome } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, noOutline } from '../theme';
+import { Icon, IconName } from '../components/ui';
+import CityImage from '../components/CityImage';
+import { CITIES, POPULAR } from '../destinations/data';
+import { emailError, nameError, passwordError, RESET_AVAILABLE, signIn, signUp, User } from '../auth';
+
+type Mode = 'login' | 'register';
+
+type Props = {
+  onSignedIn: (user: User, remember: boolean) => void;
+  onGuest: () => void;
+};
+
+const LOGO = require('../../assets/splash-icon.png');
+const HERO_CITIES = POPULAR.map((id) => CITIES.find((c) => c.id === id)).filter((c) => !!c);
+
+export default function AuthScreen({ onSignedIn, onGuest }: Props) {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const heroH = Math.round(Math.min(330, Math.max(250, height * 0.36)));
+
+  const [mode, setMode] = useState<Mode>('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [dirty, setDirty] = useState<Record<string, boolean>>({});
+  const [serverError, setServerError] = useState<{ field?: string; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Rasm: mashhur shaharlar navbatma-navbat almashadi
+  const [cityIdx, setCityIdx] = useState(0);
+  const photoOpacity = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    const t = setInterval(() => {
+      Animated.timing(photoOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => {
+        setCityIdx((i) => (i + 1) % HERO_CITIES.length);
+        Animated.timing(photoOpacity, { toValue: 1, duration: 450, useNativeDriver: true }).start();
+      });
+    }, 5000);
+    return () => clearInterval(t);
+  }, [photoOpacity]);
+  const city = HERO_CITIES[cityIdx];
+
+  // Ekran ochilganda forma pastdan chiqadi; rejim almashganda — silliq almashinadi
+  const form = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(form, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [form]);
+  const heroScale = useRef(new Animated.Value(1)).current;
+
+  const switchMode = (m: Mode) => {
+    Animated.timing(form, { toValue: 0.6, duration: 120, useNativeDriver: true }).start(() => {
+      setMode(m);
+      setDirty({});
+      setServerError(null);
+      setShow(false);
+      Animated.timing(form, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    });
+  };
+
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const say = (text: string) => {
+    setToast(text);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2800);
+  };
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
+
+  const errors = {
+    name: mode === 'register' ? nameError(name) : null,
+    email: emailError(email),
+    password: passwordError(password),
+  };
+  const shown = (k: 'name' | 'email' | 'password') =>
+    serverError?.field === k ? serverError.text : dirty[k] ? errors[k] : null;
+  const status = (k: 'name' | 'email' | 'password'): 'error' | 'ok' | null =>
+    shown(k) ? 'error' : dirty[k] && !errors[k] ? 'ok' : null;
+  const touch = (k: string) => {
+    setDirty((d) => (d[k] ? d : { ...d, [k]: true }));
+    if (serverError) setServerError(null);
+  };
+
+  const submit = async () => {
+    setDirty({ name: true, email: true, password: true });
+    if (errors.name || errors.email || errors.password || busy) return;
+    setBusy(true);
+    const res = mode === 'login' ? await signIn(email, password) : await signUp(name, email, password);
+    if (!res.ok) {
+      setBusy(false);
+      setServerError({ field: res.field, text: res.error });
+      return;
+    }
+    // Muvaffaqiyat: forma yo'qoladi, rasm kattalashib ilovaga o'tiladi
+    Animated.parallel([
+      Animated.timing(form, { toValue: 0, duration: 260, useNativeDriver: true }),
+      Animated.timing(heroScale, { toValue: 1.08, duration: 420, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+    ]).start(() => onSignedIn(res.user, mode === 'register' ? true : remember));
+  };
+
+  const login = mode === 'login';
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#fff' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
+        {/* Tepa: shahar rasmi */}
+        <Animated.View style={[st.heroWrap, { height: heroH, transform: [{ scale: heroScale }] }]}>
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: photoOpacity }]}>
+            {city && <CityImage cityId={city.id} style={StyleSheet.absoluteFill} />}
+          </Animated.View>
+          <LinearGradient
+            colors={['rgba(46,46,140,0.92)', 'rgba(67,67,176,0.55)', 'rgba(20,20,50,0.05)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0.6 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(10,10,40,0.45)']} style={[StyleSheet.absoluteFill, { top: '55%' }]} />
+          <View style={[st.heroContent, { paddingTop: insets.top + 18 }]}>
+            <View style={st.brandRow}>
+              <Image source={LOGO} style={st.logo} resizeMode="contain" />
+              <Text style={st.brand}>
+                Zento<Text style={{ color: '#F5A35C' }}>.</Text>
+              </Text>
+            </View>
+            <Text style={st.tagline}>{'Sayohatingiz —\nbir ilovada.'}</Text>
+            {city && (
+              <View style={st.cityChip}>
+                <Icon name="map-pin" size={13} color="#fff" />
+                <Text style={st.cityChipText}>
+                  {city.name} {city.flag}
+                </Text>
+              </View>
+            )}
+          </View>
+        </Animated.View>
+
+        {/* Forma */}
+        <Animated.View
+          style={[
+            st.form,
+            { opacity: form, transform: [{ translateY: form.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] },
+          ]}
+        >
+          <Text style={st.title}>{login ? 'Xush kelibsiz' : 'Hisob yaratish'}</Text>
+          <Text style={st.subtitle}>{login ? 'Sayohatlaringizni davom ettirish uchun kiring' : 'Bir daqiqada va bepul'}</Text>
+
+          {!login && (
+            <AuthField
+              icon="user"
+              placeholder="Ismingiz"
+              value={name}
+              onChangeText={(v) => {
+                setName(v);
+                touch('name');
+              }}
+              status={status('name')}
+              error={shown('name')}
+              autoCapitalize="words"
+              textContentType="name"
+              autoComplete="name"
+            />
+          )}
+          <AuthField
+            icon="mail"
+            placeholder="Email"
+            value={email}
+            onChangeText={(v) => {
+              setEmail(v.trim());
+              touch('email');
+            }}
+            status={status('email')}
+            error={shown('email')}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            textContentType="emailAddress"
+            autoComplete="email"
+          />
+          <AuthField
+            icon="lock"
+            placeholder="Parol"
+            value={password}
+            onChangeText={(v) => {
+              setPassword(v);
+              touch('password');
+            }}
+            status={status('password')}
+            error={shown('password')}
+            secureTextEntry={!show}
+            autoCapitalize="none"
+            autoCorrect={false}
+            textContentType={login ? 'password' : 'newPassword'}
+            autoComplete={login ? 'password' : 'new-password'}
+            onSubmitEditing={submit}
+            right={
+              <Pressable onPress={() => setShow((v) => !v)} hitSlop={10} accessibilityLabel={show ? 'Parolni yashirish' : "Parolni ko'rsatish"}>
+                <Icon name={show ? 'eye' : 'eye-off'} size={19} color={colors.muted} />
+              </Pressable>
+            }
+          />
+
+          {login && (
+            <View style={st.rowBetween}>
+              <Pressable onPress={() => setRemember((v) => !v)} style={st.remember} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: remember }}>
+                <View style={[st.box, remember && st.boxOn]}>{remember && <Icon name="check" size={13} color="#fff" />}</View>
+                <Text style={st.rememberText}>Meni eslab qol</Text>
+              </Pressable>
+              <Pressable
+                onPress={() =>
+                  say(RESET_AVAILABLE ? 'Tiklash havolasi emailingizga yuborildi' : "Parolni email orqali tiklash tez orada qo'shiladi")
+                }
+                hitSlop={6}
+              >
+                <Text style={st.link}>Parolni unutdingizmi?</Text>
+              </Pressable>
+            </View>
+          )}
+
+          {serverError && !serverError.field && <Text style={st.formError}>{serverError.text}</Text>}
+
+          <Pressable onPress={submit} disabled={busy} style={({ pressed }) => [{ marginTop: login ? 4 : 10 }, pressed && { opacity: 0.9 }]}>
+            <LinearGradient colors={['#3A3AA8', '#5B5BD6', '#7A6FF0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={st.button}>
+              {busy ? <ActivityIndicator color="#fff" /> : <Text style={st.buttonText}>{login ? 'Kirish' : "Ro'yxatdan o'tish"}</Text>}
+            </LinearGradient>
+          </Pressable>
+
+          <View style={st.divider}>
+            <View style={st.line} />
+            <Text style={st.dividerText}>yoki</Text>
+            <View style={st.line} />
+          </View>
+
+          <View style={st.socialRow}>
+            <SocialButton icon="google" color="#4285F4" label="Google" onPress={() => say("Google bilan kirish tez orada qo'shiladi")} />
+            <SocialButton icon="apple" color="#111" label="Apple" onPress={() => say("Apple bilan kirish tez orada qo'shiladi")} />
+          </View>
+
+          <View style={st.footer}>
+            <Text style={st.footerText}>{login ? "Hisobingiz yo'qmi? " : 'Hisobingiz bormi? '}</Text>
+            <Pressable onPress={() => switchMode(login ? 'register' : 'login')} hitSlop={8}>
+              <Text style={st.footerLink}>{login ? "Ro'yxatdan o'ting" : 'Kirish'}</Text>
+            </Pressable>
+          </View>
+          <Pressable onPress={onGuest} hitSlop={8} style={{ alignSelf: 'center', marginTop: 14 }}>
+            <Text style={st.guest}>Mehmon sifatida davom etish</Text>
+          </Pressable>
+        </Animated.View>
+      </ScrollView>
+
+      {toast && (
+        <View style={[st.toast, { bottom: insets.bottom + 20 }]} pointerEvents="none">
+          <Icon name="clock" size={16} color="#fff" />
+          <Text style={st.toastText}>{toast}</Text>
+        </View>
+      )}
+    </KeyboardAvoidingView>
+  );
+}
+
+function AuthField({
+  icon,
+  status,
+  error,
+  right,
+  ...input
+}: TextInputProps & { icon: IconName; status: 'error' | 'ok' | null; error: string | null; right?: React.ReactNode }) {
+  const [focus, setFocus] = useState(false);
+  const border = status === 'error' ? colors.danger : status === 'ok' ? colors.aurora : focus ? colors.primary : 'transparent';
+  const iconColor = status === 'error' ? colors.danger : focus || status === 'ok' ? colors.primary : colors.muted;
+  return (
+    <View style={{ marginBottom: error ? 6 : 14 }}>
+      <View style={[st.field, { borderColor: border }, (focus || status) && { backgroundColor: '#fff' }]}>
+        <Icon name={icon} size={18} color={iconColor} />
+        <TextInput
+          {...input}
+          placeholderTextColor={colors.muted}
+          style={[st.input, noOutline]}
+          onFocus={(e) => {
+            setFocus(true);
+            input.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocus(false);
+            input.onBlur?.(e);
+          }}
+        />
+        {right}
+      </View>
+      {error ? <Text style={st.fieldError}>{error}</Text> : null}
+    </View>
+  );
+}
+
+function SocialButton({ icon, color, label, onPress }: { icon: 'google' | 'apple'; color: string; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [st.social, pressed && { opacity: 0.8 }]}>
+      <FontAwesome name={icon} size={20} color={color} />
+      <Text style={st.socialText}>{label}</Text>
+      <View style={st.soon}>
+        <Text style={st.soonText}>Tez orada</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const st = StyleSheet.create({
+  heroWrap: { borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: colors.primaryDark },
+  heroContent: { flex: 1, paddingHorizontal: 24, paddingBottom: 22 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logo: { width: 48, height: 48, marginLeft: -6 },
+  brand: { color: '#fff', fontSize: 32, fontWeight: '800', letterSpacing: 0.3 },
+  tagline: { color: 'rgba(255,255,255,0.88)', fontSize: 16, lineHeight: 23, marginTop: 10 },
+  cityChip: {
+    position: 'absolute',
+    right: 18,
+    bottom: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.35)',
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  cityChipText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  form: { paddingHorizontal: 24, paddingTop: 26 },
+  title: { fontSize: 30, fontWeight: '800', color: colors.text },
+  subtitle: { fontSize: 15, color: colors.muted, marginTop: 4, marginBottom: 22 },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#F4F4FA',
+    borderRadius: 999,
+    borderWidth: 1.5,
+    paddingHorizontal: 18,
+    height: 56,
+  },
+  input: { flex: 1, minWidth: 0, fontSize: 16, color: colors.text, height: '100%' },
+  fieldError: { color: colors.danger, fontSize: 12.5, marginTop: 5, marginLeft: 18, marginBottom: 4 },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, marginTop: 2 },
+  remember: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  box: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  rememberText: { fontSize: 14, color: colors.text },
+  link: { fontSize: 14, fontWeight: '700', color: colors.primary },
+  formError: { color: colors.danger, fontSize: 13, textAlign: 'center', marginBottom: 10 },
+  button: { height: 58, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 22 },
+  line: { flex: 1, height: 1, backgroundColor: colors.border },
+  dividerText: { fontSize: 13, color: colors.muted },
+  socialRow: { flexDirection: 'row', gap: 12 },
+  social: {
+    flex: 1,
+    height: 56,
+    borderRadius: 999,
+    backgroundColor: '#F4F4FA',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+  },
+  socialText: { fontSize: 16, fontWeight: '700', color: colors.text },
+  soon: { position: 'absolute', top: -8, right: 12, backgroundColor: colors.accentLight, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
+  soonText: { fontSize: 10, fontWeight: '800', color: colors.accent },
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 24 },
+  footerText: { fontSize: 14, color: colors.muted },
+  footerLink: { fontSize: 14, fontWeight: '800', color: colors.primary },
+  guest: { fontSize: 13, color: colors.muted, textDecorationLine: 'underline' },
+  toast: {
+    position: 'absolute',
+    left: 24,
+    right: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.night,
+    borderRadius: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+  },
+  toastText: { color: '#fff', fontSize: 14, flex: 1 },
+});

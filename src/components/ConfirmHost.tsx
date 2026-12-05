@@ -3,14 +3,14 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
 import { setConfirmHandler } from '../confirm';
 
-type Pending = { title: string; message: string; onOk: () => void };
+type Pending = { title: string; message: string; onOk: () => void; okText: string };
 
 /** Web uchun o'chirishni tasdiqlash oynasi (mobil qurilmada tizim Alert'i ishlatiladi) */
 export default function ConfirmHost() {
   const [pending, setPending] = useState<Pending | null>(null);
 
   useEffect(() => {
-    setConfirmHandler((title, message, onOk) => setPending({ title, message, onOk }));
+    setConfirmHandler((title, message, onOk, okText) => setPending({ title, message, onOk, okText }));
     return () => setConfirmHandler(null);
   }, []);
 
@@ -34,7 +34,7 @@ export default function ConfirmHost() {
               }}
               style={({ pressed }) => [st.btn, st.danger, pressed && { opacity: 0.8 }]}
             >
-              <Text style={st.ok}>O'chirish</Text>
+              <Text style={st.ok}>{pending?.okText}</Text>
             </Pressable>
           </View>
         </View>

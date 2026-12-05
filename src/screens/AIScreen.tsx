@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Trip } from '../types';
-import { colors, shadow } from '../theme';
+import { colors, noOutline, shadow } from '../theme';
 import { todayISO } from '../utils';
 import { Icon } from '../components/ui';
 import { AIAction, askZento, ChatMessage, newMessage, starterChips } from '../ai';
@@ -19,9 +19,12 @@ type Props = {
   onLimit: () => void;
   /** Javobdagi tugma; true qaytarsa — bajarildi */
   onAction: (a: AIAction) => boolean;
+  /** Mehmon: AI faqat hisob bilan */
+  locked: boolean;
+  onLogin: () => void;
 };
 
-export default function AIScreen({ trips, settings, messages, setMessages, onSpend, onLimit, onAction }: Props) {
+export default function AIScreen({ trips, settings, messages, setMessages, onSpend, onLimit, onAction, locked, onLogin }: Props) {
   const today = todayISO();
   const current = useMemo(
     () => trips.filter((t) => t.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate)),
@@ -68,6 +71,24 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
       setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, done: true } : x)));
     }
   };
+
+  if (locked) {
+    return (
+      <View style={st.lockWrap}>
+        <LinearGradient colors={['#4343B0', '#5B5BD6', '#1FB38E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.lockIcon}>
+          <Icon name="message-circle" size={34} color="#fff" />
+        </LinearGradient>
+        <Text style={st.lockTitle}>Zento AI uchun hisobingizga kiring</Text>
+        <Text style={st.lockText}>
+          Hisob bilan har kuni {limit ?? 10} ta bepul savol beriladi: kunlik reja, ovqat, byudjet, chiptalar — hammasi bir joyda.
+        </Text>
+        <Pressable onPress={onLogin} style={({ pressed }) => [st.lockBtn, pressed && { opacity: 0.9 }]}>
+          <Icon name="log-in" size={18} color="#fff" />
+          <Text style={st.lockBtnText}>Kirish yoki ro'yxatdan o'tish</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -168,7 +189,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
           onChangeText={setText}
           placeholder={left === 0 ? 'Bugungi savollar tugadi' : 'Savolingizni yozing…'}
           placeholderTextColor={colors.muted}
-          style={st.input}
+          style={[st.input, noOutline]}
           multiline
           onSubmitEditing={() => send(text)}
           blurOnSubmit
@@ -187,6 +208,12 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
 }
 
 const st = StyleSheet.create({
+  lockWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },
+  lockIcon: { width: 76, height: 76, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  lockTitle: { fontSize: 21, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  lockText: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20 },
+  lockBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, paddingHorizontal: 22, marginTop: 8 },
+  lockBtnText: { color: '#fff', fontSize: 15, fontWeight: '800' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 10 },
   logo: { width: 44, height: 44, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 22, fontWeight: '800', color: colors.text },
