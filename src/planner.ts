@@ -172,9 +172,9 @@ export type DayWindow = { start: number; end: number };
 const DAY_START = 9 * 60;
 const DAY_END = 22 * 60;
 /** Aeroportdan shaharga, mehmonxonaga joylashish */
-const AFTER_ARRIVAL = 90;
+export const AFTER_ARRIVAL = 90;
 /** Reysdan oldin aeroportga yetib borish */
-const BEFORE_DEPARTURE = 180;
+export const BEFORE_DEPARTURE = 180;
 
 /**
  * Shu kuni sayr uchun qancha vaqt bor: birinchi kuni yetib kelgandan keyin,
@@ -292,6 +292,8 @@ export function scheduleDay(sights: PlanItem[], lunch: Place | null, dinner: Pla
     } else if (!lunchDone && t >= 12 * 60 + 30) {
       pushLunch();
     }
+    // Ketish kunida reysga ulgurish uchun: kun oxiridan oshib ketadigan joy qo'yilmaydi
+    if (win && t + it.place.hours * 60 > end + 15) continue;
     it.time = fmtTime(t);
     day.push(it);
     t += it.place.hours * 60 + 30;
@@ -302,18 +304,29 @@ export function scheduleDay(sights: PlanItem[], lunch: Place | null, dinner: Pla
   return day;
 }
 
+/** Kun jadvalidagi bitta band vaqt: boshlanishi, davomiyligi (daqiqa), ovqatmi */
+export type BusySlot = { time: string; min: number; meal?: MealType };
+
 /**
  * Kun jadvalidagi eng katta bo'sh oraliq (2 soatdan uzun bo'lsa): joylar kam bo'lgan kunlarda
  * "bo'sh vaqt" — dam olish, bozor yoki yoqqan joyga qayta borish uchun.
  */
 export function freeTimeOf(items: PlanItem[], win?: DayWindow): { from: string; to: string } | null {
-  const sights = items.filter((i) => !i.meal);
+  return freeTimeOfSlots(
+    items.map((i) => ({ time: i.time, min: i.meal ? 75 : i.place.hours * 60 + 30, meal: i.meal })),
+    win,
+  );
+}
+
+/** freeTimeOf'ning umumiy ko'rinishi: har qanday band vaqtlar ro'yxati uchun */
+export function freeTimeOfSlots(slots: BusySlot[], win?: DayWindow): { from: string; to: string } | null {
+  const sights = slots.filter((i) => !i.meal);
   if (!sights.length) return null;
   const end = win?.end ?? DAY_END;
-  const busy = items
+  const busy = slots
     .map((i) => {
       const s = toMinutes(i.time) ?? 0;
-      return { s, e: s + (i.meal ? 75 : i.place.hours * 60 + 30) };
+      return { s, e: s + i.min };
     })
     .sort((a, b) => a.s - b.s);
   let best: { from: number; to: number } | null = null;
@@ -332,7 +345,7 @@ export function freeTimeOf(items: PlanItem[], win?: DayWindow): { from: string; 
     cur = Math.max(cur, b.e);
   }
   // Kechki ovqatdan keyin emas — oxirgi ishdan kun oxirigacha (21:00 gacha hisoblaymiz)
-  if (!items.some((i) => i.meal === 'kechki')) consider(cur, Math.min(end, 21 * 60));
+  if (!slots.some((i) => i.meal === 'kechki')) consider(cur, Math.min(end, 21 * 60));
   const b = best as { from: number; to: number } | null;
   return b ? { from: fmtTime(b.from), to: fmtTime(b.to) } : null;
 }

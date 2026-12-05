@@ -1,16 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import RouteView from '../components/RouteView';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CurrencyContext, normCurrency } from '../currency';
 import { matchCity } from '../planner';
 import { colors } from '../theme';
 import { Trip } from '../types';
-import { formatDate, todayISO, tripDays } from '../utils';
+import { todayISO, tripDays } from '../utils';
 import BudgetTab from './trip/BudgetTab';
 import DayChips from './trip/DayChips';
 import PackingTab from './trip/PackingTab';
 import PlanTab from './trip/PlanTab';
-import { common } from './trip/styles';
+import RouteTab from './trip/RouteTab';
 import TripHero from './trip/TripHero';
 
 type Tab = 'plan' | 'route' | 'budget' | 'packing';
@@ -62,16 +61,20 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
           ))}
         </View>
 
-        {(tab === 'plan' || tab === 'route') && (
-          <DayChips days={days} selected={day} activities={trip.activities} onSelect={setSelectedDay} />
-        )}
+        {tab === 'plan' && <DayChips days={days} selected={day} activities={trip.activities} onSelect={setSelectedDay} />}
 
         {tab === 'plan' && <PlanTab trip={trip} city={city} day={day} dayActivities={dayActivities} onChange={onChange} />}
         {tab === 'route' && (
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
-            <Text style={common.section}>{formatDate(day, true)}</Text>
-            <RouteView city={city} activities={dayActivities} onGoPlan={() => setTab('plan')} />
-          </ScrollView>
+          <RouteTab
+            trip={trip}
+            city={city}
+            day={day}
+            onSelectDay={setSelectedDay}
+            onGoPlan={(d) => {
+              if (d) setSelectedDay(d);
+              setTab('plan');
+            }}
+          />
         )}
         {tab === 'budget' && <BudgetTab trip={trip} dayCount={days.length} onChange={onChange} />}
         {tab === 'packing' && <PackingTab trip={trip} onChange={onChange} />}

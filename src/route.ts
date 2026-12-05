@@ -1,9 +1,20 @@
 import { Platform } from 'react-native';
 import { Activity } from './types';
+import { tripDays } from './utils';
 import { City, Place, TransitMode } from './destinations/types';
 import { MAP_NAMES, TRANSIT } from './destinations/transit';
 import { searchName } from './links';
-import { placeById, regionOf } from './planner';
+import {
+  BEFORE_DEPARTURE,
+  BusySlot,
+  dayWindow,
+  firstPlannableDay,
+  freeTimeOfSlots,
+  PlanInput,
+  placeById,
+  regionOf,
+  toMinutes,
+} from './planner';
 
 /** Kun yo'nalishidagi bitta to'xtash joyi */
 export type Stop = {
@@ -118,4 +129,64 @@ export function formatMin(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `${h} soat ${m} daq` : `${h} soat`;
+}
+
+// ───────────── Butun sayohat yo'nalishi ─────────────
+
+/** Yo'nalish ochilishi uchun: qaysi kunlar rejalangan, qaysilari hali bo'sh */
+export type Readiness = { days: string[]; ready: string[]; missing: string[] };
+
+/**
+ * Har bir kun rejalanganmi (kamida bitta ish bor). O'tib ketgan kunlar va sayr uchun
+ * vaqt qolmagan kunlar (masalan, kechasi yetib kelish) hisobga olinmaydi.
+ */
+export function routeReadiness(trip: PlanInput): Readiness {
+  const from = firstPlannableDay(trip);
+  const all = tripDays(trip.startDate, trip.endDate);
+  const days = all.filter(
+    (d) =>
+      (!from || d >= from) &&
+      (() => {
+        const w = dayWindow(trip, d);
+        return w.end - w.start >= 90;
+      })(),
+  );
+  const has = new Set(trip.activities.map((a) => a.date));
+  return { days, ready: days.filter((d) => has.has(d)), missing: days.filter((d) => !has.has(d)) };
+}
+
+/** Kun vaqt chizig'idagi reys: yetib kelish (1-kun) yoki ketish (oxirgi kun) */
+export type Flight = { kind: 'arrival' | 'departure'; time: string; /** ketish kuni — aeroportga yo'lga chiqish */ leaveAt?: string };
+
+const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+export function dayFlights(trip: Pick<PlanInput, 'startDate' | 'endDate' | 'arrival' | 'departure'>, date: string): Flight[] {
+  const out: Flight[] = [];
+  const arr = toMinutes(trip.arrival);
+  const dep = toMinutes(trip.departure);
+  if (date === trip.startDate && arr !== null) out.push({ kind: 'arrival', time: hhmm(arr) });
+  if (date === trip.endDate && dep !== null)
+    out.push({ kind: 'departure', time: hhmm(dep), leaveAt: hhmm(Math.max(0, dep - BEFORE_DEPARTURE)) });
+  return out;
+}
+
+/** Kun rejasidagi bo'sh vaqt (joylar kam bo'lgan kunda) */
+export function dayFreeTime(trip: PlanInput, route: DayRoute, date: string): { from: string; to: string } | null {
+  const slots: BusySlot[] = route.stops
+    .filter((s) => s.activity.time)
+    .map((s) => ({
+      time: s.activity.time,
+      min: s.place ? (s.place.kind === 'ovqat' ? 75 : s.place.hours * 60 + 30) : 90,
+      meal: s.place?.kind === 'ovqat' ? s.place.meal : undefined,
+    }));
+  return freeTimeOfSlots(slots, dayWindow(trip, date));
+}
+
+/** Kunda borilgan hududlar (tartib bilan, takrorsiz) */
+export function dayAreas(route: DayRoute): string[] {
+  const out: string[] = [];
+  for (const s of route.stops) {
+    if (s.place && s.place.kind !== 'ovqat' && s.area && s.area !== '*' && !out.includes(s.area)) out.push(s.area);
+  }
+  return out;
 }

@@ -9,16 +9,17 @@ Bitta TypeScript kodi (Expo SDK 58, React Native 0.88) **Android, iPhone va web*
 
 ## Imkoniyatlar
 
-| Bo'lim               | Nima qiladi                                                                                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Kirish**           | Email + parol bilan ro'yxatdan o'tish / kirish, "Meni eslab qol", mehmon rejimi. Animatsiyali splash.                                                                          |
-| **Bosh sahifa**      | Hozirgi sayohat, 9 ta mashhur yo'nalish karuseli (cheksiz aylanadi), shahar qidiruvi.                                                                                          |
-| **Aqlli reja**       | Joylar har kuni bitta hududda jamlanadi, yopiq kunlar hisobga olinadi, ovqatlanish yaqin joydan va byudjet uslubiga mos (Tejamkor / O'rtacha / Hashamatli). Tempga moslashadi. |
-| **Yo'nalish**        | Kun rejasi bo'yicha joylar orasidagi yo'l: piyoda / metro / taksi, vaqt va narx, xaritada ochish (iOS — Apple Maps, boshqalar — Google Maps).                                  |
-| **Byudjet, jomadon** | Xarajatlar toifalar bo'yicha, qolgan summa, kunlik limit; standart va o'z buyumlaringiz bilan jomadon ro'yxati.                                                                |
-| **Zento AI**         | Savol-javob yordamchisi (hozir oflayn — Zento bazasidan javob beradi, kunlik limit bilan). Javobdagi rejani bir bosishda sayohatga qo'shadi.                                   |
-| **Xaridlar**         | Aviachipta, mehmonxona va chiptalar uchun shahar/sana to'ldirilgan havolalar.                                                                                                  |
-| **Valyuta**          | Narxlar so'm, USD yoki RUB'da (taxminiy kurs bilan).                                                                                                                           |
+| Bo'lim               | Nima qiladi                                                                                                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kirish**           | Email + parol bilan ro'yxatdan o'tish / kirish, "Meni eslab qol", mehmon rejimi. Animatsiyali splash.                                                                               |
+| **Bosh sahifa**      | Hozirgi sayohat, 9 ta mashhur yo'nalish karuseli (cheksiz aylanadi), shahar qidiruvi.                                                                                               |
+| **Aqlli reja**       | Joylar har kuni bitta hududda jamlanadi, yopiq kunlar hisobga olinadi, ovqatlanish yaqin joydan va byudjet uslubiga mos (Tejamkor / O'rtacha / Hashamatli). Tempga moslashadi.      |
+| **Joylar**           | Har bir joy — rasmli kartochka (Wikimedia Commons), qisqa izoh va maslahat. Kunlar teng taqsimlanadi, yetib kelish va ketish reysi vaqti hisobga olinadi.                           |
+| **Yo'nalish**        | Hamma kunlar rejalangach ochiladi: butun sayohat kunma-kun vaqt chizig'ida — reys, joylar, ular orasidagi yo'l (piyoda / metro / parom, vaqt va narx), bo'sh vaqt, xaritada ochish. |
+| **Byudjet, jomadon** | Xarajatlar toifalar bo'yicha, qolgan summa, kunlik limit; standart va o'z buyumlaringiz bilan jomadon ro'yxati.                                                                     |
+| **Zento AI**         | Savol-javob yordamchisi (hozir oflayn — Zento bazasidan javob beradi, kunlik limit bilan). Javobdagi rejani bir bosishda sayohatga qo'shadi.                                        |
+| **Xaridlar**         | Aviachipta, mehmonxona va chiptalar uchun shahar/sana to'ldirilgan havolalar.                                                                                                       |
+| **Valyuta**          | Narxlar so'm, USD yoki RUB'da (taxminiy kurs bilan).                                                                                                                                |
 
 Bazada **20 ta shahar** bor (Istanbul, Dubay, Samarqand, Makka va Madina, Parij, Seul, Bangkok va boshqalar) — har birida joylar, ish vaqtlari, narxlar, hududlar va jamoat transporti.
 
@@ -68,9 +69,11 @@ src/
 │   ├── data.ts               CITIES, POPULAR_CITIES — yagona kirish nuqtasi
 │   ├── cities/               shaharlar ma'lumoti (core, asia-caucasus, extended)
 │   ├── transit.ts            shahar transporti va hududlar orasidagi yo'llar
-│   └── photos.ts             shahar rasmlari (litsenziyalari bilan)
+│   ├── photos.ts             shahar rasmlari (litsenziyalari bilan)
+│   ├── placePhotos.ts        joylar rasmlari (Wikimedia Commons havolalari, mualliflari bilan)
+│   └── descriptions.ts       joylar haqida qisqa izohlar
 ├── planner.ts                reja tuzuvchi: hudud, temp, ovqatlanish, butun sayohat
-├── route.ts                  kunlik yo'nalish va xarita havolalari
+├── route.ts                  kunlik yo'nalish, reyslar, bo'sh vaqt, xarita havolalari
 ├── ai.ts                     Zento AI javoblari (keyin — Claude)
 ├── auth.ts, sha256.ts        lokal hisoblar (vaqtinchalik, pastga qarang)
 ├── currency.ts               valyuta va narx formatlash (usePrice)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { CITIES } from '../destinations/data';
 import { TRANSIT } from '../destinations/transit';
-import { dayRoute, directionsUrl, formatMin, legBetween, wholeDayUrl } from '../route';
+import { dayAreas, dayFlights, dayFreeTime, dayRoute, directionsUrl, formatMin, legBetween, routeReadiness, wholeDayUrl } from '../route';
 import { Activity } from '../types';
 
 const istanbul = CITIES.find((c) => c.id === 'istanbul')!;
@@ -82,5 +82,55 @@ describe('xarita havolalari', () => {
     expect(formatMin(45)).toBe('45 daq');
     expect(formatMin(60)).toBe('1 soat');
     expect(formatMin(80)).toBe('1 soat 20 daq');
+  });
+});
+
+describe('routeReadiness', () => {
+  const trip = (activities: Activity[], extra = {}) => ({
+    startDate: '2099-03-10',
+    endDate: '2099-03-12',
+    activities,
+    ...extra,
+  });
+  const on = (date: string): Activity => ({ ...act('10:00', istanbul.places[0].id), id: date, date });
+
+  it('rejasi yo‘q kunlarni sanaydi', () => {
+    const r = routeReadiness(trip([on('2099-03-10'), on('2099-03-12')]));
+    expect(r.days).toHaveLength(3);
+    expect(r.ready).toEqual(['2099-03-10', '2099-03-12']);
+    expect(r.missing).toEqual(['2099-03-11']);
+  });
+
+  it('hamma kun rejalangan bo‘lsa — ochiq', () => {
+    const r = routeReadiness(trip([on('2099-03-10'), on('2099-03-11'), on('2099-03-12')]));
+    expect(r.missing).toEqual([]);
+  });
+
+  it('sayr uchun vaqt qolmagan kun talab qilinmaydi (kechasi yetib kelish)', () => {
+    const r = routeReadiness(trip([on('2099-03-11'), on('2099-03-12')], { arrival: '22:30' }));
+    expect(r.days).not.toContain('2099-03-10');
+    expect(r.missing).toEqual([]);
+  });
+});
+
+describe('dayFlights', () => {
+  const t = { startDate: '2099-03-10', endDate: '2099-03-12', arrival: '15:00', departure: '18:30' };
+  it('1-kun — yetib kelish, oxirgi kun — ketish va aeroportga chiqish', () => {
+    expect(dayFlights(t, '2099-03-10')).toEqual([{ kind: 'arrival', time: '15:00' }]);
+    expect(dayFlights(t, '2099-03-11')).toEqual([]);
+    expect(dayFlights(t, '2099-03-12')).toEqual([{ kind: 'departure', time: '18:30', leaveAt: '15:30' }]);
+  });
+  it('vaqt kiritilmagan bo‘lsa — reys yo‘q', () => {
+    expect(dayFlights({ startDate: '2099-03-10', endDate: '2099-03-10' }, '2099-03-10')).toEqual([]);
+  });
+});
+
+describe('dayFreeTime va dayAreas', () => {
+  it('bitta qisqa joyli kunda bo‘sh vaqt chiqadi', () => {
+    const p = istanbul.places.find((x) => x.kind !== 'ovqat' && x.hours <= 2)!;
+    const r = dayRoute(istanbul, [act('09:00', p.id)]);
+    const free = dayFreeTime({ startDate: '2027-03-12', endDate: '2027-03-12', activities: [] }, r, '2027-03-12');
+    expect(free).not.toBeNull();
+    expect(dayAreas(r)).toEqual(p.area === '*' ? [] : [p.area]);
   });
 });

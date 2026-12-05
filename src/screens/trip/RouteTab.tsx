@@ -1,0 +1,603 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { Linking, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Icon, IconName } from '../../components/ui';
+import { usePrice } from '../../currency';
+import { TRANSIT } from '../../destinations/transit';
+import { City } from '../../destinations/types';
+import { kindStyle, MODE_STYLE } from '../../kinds';
+import {
+  dayAreas,
+  dayFlights,
+  dayFreeTime,
+  dayRoute,
+  DayRoute,
+  directionsUrl,
+  Flight,
+  formatMin,
+  Leg,
+  placeUrl,
+  Readiness,
+  routeReadiness,
+  Stop,
+  wholeDayUrl,
+} from '../../route';
+import { colors, shadow } from '../../theme';
+import { Trip } from '../../types';
+import { formatDate, tripDays } from '../../utils';
+import DayChips from './DayChips';
+
+type Props = {
+  trip: Trip;
+  city: City | null;
+  day: string;
+  onSelectDay: (day: string) => void;
+  /** Rejaga o'tish (berilgan kun tanlanadi) */
+  onGoPlan: (day?: string) => void;
+};
+
+/**
+ * "Yo'nalish" tabi. Hamma kunlar rejalanmaguncha — qancha kun tayyorligi.
+ * Keyin — butun sayohat bir sahifada: har kun uchun vaqt chizig'i (reys, joylar,
+ * ular orasidagi yo'l, bo'sh vaqt), tepada umumiy ko'rsatkichlar.
+ */
+export default function RouteTab({ trip, city, day, onSelectDay, onGoPlan }: Props) {
+  const readiness = useMemo(() => routeReadiness(trip), [trip]);
+  if (readiness.missing.length > 0) return <Locked trip={trip} readiness={readiness} onGoPlan={onGoPlan} />;
+  return <Itinerary trip={trip} city={city} day={day} onSelectDay={onSelectDay} />;
+}
+
+// ───────────── Hali tayyor emas ─────────────
+
+function Locked({ trip, readiness, onGoPlan }: { trip: Trip; readiness: Readiness; onGoPlan: (day?: string) => void }) {
+  const all = tripDays(trip.startDate, trip.endDate);
+  const { days, ready, missing } = readiness;
+  const pct = days.length ? ready.length / days.length : 0;
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
+      <View style={st.lock}>
+        <View style={st.lockIcon}>
+          <Icon name="map" size={28} color={colors.primary} />
+        </View>
+        <Text style={st.lockTitle}>Yo'nalish reja tayyor bo'lgach ochiladi</Text>
+        <Text style={st.lockHint}>
+          Har kuni nima qilishingizni belgilang — keyin shu yerda butun sayohat kunma-kun chiqadi: qayerga, qachon va qanday borish.
+        </Text>
+        <View style={st.progressRow}>
+          <Text style={st.progressText}>
+            {ready.length}/{days.length} kun tayyor
+          </Text>
+          <Text style={st.progressPct}>{Math.round(pct * 100)}%</Text>
+        </View>
+        <View style={st.bar}>
+          <View style={[st.barFill, { width: `${Math.max(4, pct * 100)}%` }]} />
+        </View>
+        <Text style={st.missingLabel}>Rejasi yo'q kunlar:</Text>
+        <View style={st.missingWrap}>
+          {missing.map((d) => (
+            <Pressable key={d} onPress={() => onGoPlan(d)} style={({ pressed }) => [st.missingChip, pressed && { opacity: 0.8 }]}>
+              <Text style={st.missingChipText}>
+                {all.indexOf(d) + 1}-kun · {formatDate(d)}
+              </Text>
+              <Icon name="chevron-right" size={14} color={colors.primaryDark} />
+            </Pressable>
+          ))}
+        </View>
+        <Pressable onPress={() => onGoPlan(missing[0])} style={({ pressed }) => [st.lockBtn, pressed && { opacity: 0.85 }]}>
+          <Icon name="edit-3" size={17} color="#fff" />
+          <Text style={st.lockBtnText}>Rejani davom ettirish</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
+// ───────────── Butun sayohat ─────────────
+
+type DayData = { date: string; index: number; route: DayRoute };
+
+function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | null; day: string; onSelectDay: (d: string) => void }) {
+  const formatUsd = usePrice();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const offsets = useRef<Record<string, number>>({});
+  const jumped = useRef(false);
+
+  const data: DayData[] = useMemo(() => {
+    const all = tripDays(trip.startDate, trip.endDate);
+    return all.map((date, index) => {
+      const acts = trip.activities.filter((a) => a.date === date);
+      return { date, index, route: dayRoute(city, acts) };
+    });
+  }, [trip, city]);
+
+  const totals = useMemo(() => {
+    let places = 0;
+    let min = 0;
+    let cost = 0;
+    let entry = 0;
+    for (const d of data) {
+      places += d.route.stops.filter((s) => !s.place || s.place.kind !== 'ovqat').length;
+      min += d.route.totalMin;
+      cost += d.route.totalCost;
+      entry += d.route.stops.reduce((s, x) => s + (x.place && x.place.kind !== 'ovqat' ? x.place.cost : 0), 0);
+    }
+    return { places, min, cost, entry };
+  }, [data]);
+
+  const jump = (d: string) => {
+    onSelectDay(d);
+    const y = offsets.current[d];
+    if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
+  };
+
+  return (
+    <View style={{ flex: 1 }}>
+      <DayChips days={data.map((d) => d.date)} selected={day} activities={trip.activities} onSelect={jump} />
+      <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 60 }}>
+        <View style={st.pills}>
+          <SumPill icon="calendar" text={`${data.length} kun`} />
+          <SumPill icon="map-pin" text={`${totals.places} ta joy`} />
+          <SumPill icon="clock" text={totals.min ? `~${formatMin(totals.min)} yo'lda` : "Yo'l vaqti —"} />
+          <SumPill icon="credit-card" text={totals.cost ? `${formatUsd(totals.cost)} transport` : 'Transport bepul'} />
+          {totals.entry > 0 && <SumPill icon="tag" text={`${formatUsd(totals.entry)} kirish`} />}
+        </View>
+
+        {city && <TransitCard city={city} />}
+
+        {data.map((d) => (
+          <View
+            key={d.date}
+            onLayout={(e) => {
+              const y = e.nativeEvent.layout.y;
+              offsets.current[d.date] = y;
+              // Tab ochilganda tanlangan kunga o'tamiz
+              if (!jumped.current && d.date === day) {
+                jumped.current = true;
+                if (d.index > 0) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: false });
+              }
+            }}
+          >
+            <DaySection trip={trip} data={d} />
+          </View>
+        ))}
+        <Text style={st.note}>Vaqt va narxlar taxminiy (1 kishi uchun). Aniq jadvalni xaritadagi yo'nalishdan tekshiring.</Text>
+      </ScrollView>
+    </View>
+  );
+}
+
+function SumPill({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <View style={st.pill}>
+      <Icon name={icon} size={14} color={colors.primary} />
+      <Text style={st.pillText} numberOfLines={1}>
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+function TransitCard({ city }: { city: City }) {
+  const transit = TRANSIT[city.id];
+  const [open, setOpen] = useState(false);
+  if (!transit) return null;
+  return (
+    <View style={st.transit}>
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+        <View style={st.transitIcon}>
+          <Icon name="credit-card" size={20} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={st.transitTitle}>{city.name} transporti</Text>
+          <Text style={st.transitText}>{transit.card}</Text>
+        </View>
+      </View>
+      {transit.tips.length > 0 && (
+        <>
+          <Pressable onPress={() => setOpen((v) => !v)} style={st.tipsToggle} hitSlop={6}>
+            <Text style={st.tipsToggleText}>{open ? 'Maslahatlarni yopish' : `Maslahatlar (${transit.tips.length})`}</Text>
+            <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
+          </Pressable>
+          {open &&
+            transit.tips.map((t) => (
+              <View key={t} style={st.tipRow}>
+                <View style={st.tipDot} />
+                <Text style={st.tipText}>{t}</Text>
+              </View>
+            ))}
+        </>
+      )}
+    </View>
+  );
+}
+
+// ───────────── Bitta kun ─────────────
+
+type Entry =
+  | { type: 'flight'; flight: Flight }
+  | { type: 'stop'; stop: Stop }
+  | { type: 'leg'; leg: Leg; from: Stop; to: Stop }
+  | { type: 'free'; from: string; to: string };
+
+function buildEntries(trip: Trip, d: DayData): Entry[] {
+  const { route, date } = d;
+  const flights = dayFlights(trip, date);
+  const free = dayFreeTime(trip, route, date);
+  const out: Entry[] = [];
+  const arrival = flights.find((f) => f.kind === 'arrival');
+  if (arrival) out.push({ type: 'flight', flight: arrival });
+  let freeDone = !free;
+  route.stops.forEach((s, i) => {
+    // Bo'sh vaqt — undan keyin boshlanadigan birinchi joydan oldin
+    if (!freeDone && free && s.activity.time && s.activity.time >= free.to) {
+      out.push({ type: 'free', ...free });
+      freeDone = true;
+    }
+    if (i > 0) out.push({ type: 'leg', leg: route.legs[i - 1], from: route.stops[i - 1], to: s });
+    out.push({ type: 'stop', stop: s });
+  });
+  if (!freeDone && free) out.push({ type: 'free', ...free });
+  const departure = flights.find((f) => f.kind === 'departure');
+  if (departure) out.push({ type: 'flight', flight: departure });
+  return out;
+}
+
+function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
+  const formatUsd = usePrice();
+  const { route, date, index } = data;
+  const entries = useMemo(() => buildEntries(trip, data), [trip, data]);
+  const areas = dayAreas(route);
+  const allUrl = wholeDayUrl(route.stops.map((s) => s.query));
+  const sights = route.stops.filter((s) => !s.place || s.place.kind !== 'ovqat').length;
+
+  return (
+    <View style={st.day}>
+      <View style={st.dayHead}>
+        <View style={st.dayNum}>
+          <Text style={st.dayNumSmall}>KUN</Text>
+          <Text style={st.dayNumBig}>{index + 1}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={st.dayDate}>{formatDate(date, true)}</Text>
+          {areas.length > 0 && (
+            <Text style={st.dayAreas} numberOfLines={2}>
+              {areas.join(' · ')}
+            </Text>
+          )}
+          <Text style={st.dayStats}>
+            {sights} ta joy
+            {route.totalMin ? ` · ~${formatMin(route.totalMin)} yo'lda` : ''}
+            {route.totalCost ? ` · ${formatUsd(route.totalCost)}` : ''}
+          </Text>
+        </View>
+        {allUrl && (
+          <Pressable
+            onPress={() => Linking.openURL(allUrl)}
+            style={({ pressed }) => [st.dayMap, pressed && { opacity: 0.8 }]}
+            accessibilityLabel="Kunni xaritada ochish"
+          >
+            <Icon name="map" size={18} color={colors.primary} />
+          </Pressable>
+        )}
+      </View>
+
+      {route.stops.length === 0 && entries.length === 0 ? (
+        <Text style={st.dayEmpty}>Bu kunga reja yo'q — dam olish kuni.</Text>
+      ) : (
+        <View style={st.timeline}>
+          {entries.map((e, i) => {
+            const last = i === entries.length - 1;
+            switch (e.type) {
+              case 'flight':
+                return <FlightRow key={`f-${e.flight.kind}`} flight={e.flight} last={last} />;
+              case 'free':
+                return <FreeRow key="free" from={e.from} to={e.to} last={last} />;
+              case 'leg':
+                return <LegRow key={`l-${e.to.activity.id}`} leg={e.leg} from={e.from} to={e.to} />;
+              default:
+                return <StopRow key={e.stop.activity.id} stop={e.stop} last={last} />;
+            }
+          })}
+        </View>
+      )}
+
+      {allUrl && route.stops.length > 1 && (
+        <Pressable onPress={() => Linking.openURL(allUrl)} style={({ pressed }) => [st.allBtn, pressed && { opacity: 0.85 }]}>
+          <Icon name="navigation" size={16} color={colors.primary} />
+          <Text style={st.allBtnText}>Butun kunni xaritada ochish</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/** Vaqt chizig'idagi qator: chapda vaqt, o'rtada nuqta va chiziq, o'ngda mazmun */
+function Row({
+  time,
+  dot,
+  last,
+  dashed,
+  children,
+}: {
+  time?: string;
+  dot?: React.ReactNode;
+  last?: boolean;
+  dashed?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={st.row}>
+      <Text style={st.time}>{time ?? ''}</Text>
+      <View style={st.rail}>
+        {dot ?? null}
+        {!last && <View style={[st.railLine, dashed && st.railDashed]} />}
+      </View>
+      <View style={[st.content, last && { paddingBottom: 2 }]}>{children}</View>
+    </View>
+  );
+}
+
+const duration = (h: number) => (h >= 1 ? `${h} soat` : `${Math.round(h * 60)} daq`);
+
+function StopRow({ stop, last }: { stop: Stop; last: boolean }) {
+  const formatUsd = usePrice();
+  const p = stop.place;
+  const k = p ? kindStyle(p) : null;
+  const color = k?.color ?? colors.primary;
+  const meta = p
+    ? [k?.label, p.area !== '*' ? p.area : null, p.kind === 'ovqat' ? null : duration(p.hours), formatUsd(p.cost)]
+    : [stop.activity.place || null];
+  return (
+    <Row time={stop.activity.time || '—'} last={last} dot={<View style={[st.dot, { backgroundColor: color }]} />}>
+      <Pressable onPress={() => Linking.openURL(placeUrl(stop.query))} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+          <Text style={[st.stopTitle, stop.activity.done && st.done]} numberOfLines={2}>
+            {stop.activity.title}
+          </Text>
+          <Icon name="external-link" size={14} color={colors.muted} />
+        </View>
+        {p?.desc ? (
+          <Text style={st.stopDesc} numberOfLines={2}>
+            {p.desc}
+          </Text>
+        ) : stop.activity.note ? (
+          <Text style={st.stopDesc} numberOfLines={2}>
+            {stop.activity.note}
+          </Text>
+        ) : null}
+        <Text style={st.stopMeta} numberOfLines={1}>
+          {meta.filter(Boolean).join(' · ')}
+        </Text>
+      </Pressable>
+    </Row>
+  );
+}
+
+function LegRow({ leg, from, to }: { leg: Leg; from: Stop; to: Stop }) {
+  const formatUsd = usePrice();
+  const m = leg.mode ? MODE_STYLE[leg.mode] : null;
+  const color = m?.color ?? colors.muted;
+  const info = [leg.min ? `~${formatMin(leg.min)}` : '', leg.mode && leg.min ? (leg.cost ? formatUsd(leg.cost) : 'Bepul') : '']
+    .filter(Boolean)
+    .join(' · ');
+  const open = () => Linking.openURL(directionsUrl(from.query, to.query, leg.mode));
+  // Bir hudud ichida piyoda — ixcham bitta qator
+  if (leg.mode === 'piyoda' && !leg.approx && leg.cost === 0 && leg.min <= 15) {
+    return (
+      <Row dashed>
+        <Pressable onPress={open} style={({ pressed }) => [st.walk, pressed && { opacity: 0.7 }]} hitSlop={4}>
+          <Icon name={m?.icon ?? 'user'} size={12} color={color} />
+          <Text style={[st.walkText, { color }]}>Piyoda · ~{formatMin(leg.min)}</Text>
+        </Pressable>
+      </Row>
+    );
+  }
+  return (
+    <Row dashed>
+      <Pressable onPress={open} style={({ pressed }) => [st.leg, pressed && { opacity: 0.75 }]}>
+        <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={[st.modeChip, { backgroundColor: color + '1A' }]}>
+              <Icon name={m?.icon ?? 'navigation'} size={12} color={color} />
+              <Text style={[st.modeText, { color }]}>{m?.label ?? "Yo'l"}</Text>
+            </View>
+            {info ? (
+              <Text style={st.legInfo}>
+                {info}
+                {leg.approx && leg.mode && leg.min > 0 ? <Text style={st.approx}> · taxminiy</Text> : null}
+              </Text>
+            ) : null}
+          </View>
+          <Text style={st.legLine} numberOfLines={2}>
+            {leg.line}
+          </Text>
+        </View>
+        <Icon name="navigation" size={14} color={colors.primary} />
+      </Pressable>
+    </Row>
+  );
+}
+
+function FlightRow({ flight, last }: { flight: Flight; last: boolean }) {
+  const arrival = flight.kind === 'arrival';
+  const dot = (
+    <View style={st.planeDot}>
+      <MaterialCommunityIcons name={arrival ? 'airplane-landing' : 'airplane-takeoff'} size={13} color="#fff" />
+    </View>
+  );
+  if (arrival) {
+    return (
+      <Row time={flight.time} dot={dot} last={last}>
+        <Text style={st.stopTitle}>Yetib kelish</Text>
+        <Text style={st.stopDesc}>Aeroportdan shaharga borib, mehmonxonaga joylashish — taxminan 1,5 soat.</Text>
+      </Row>
+    );
+  }
+  return (
+    <>
+      <Row time={flight.leaveAt} dot={<View style={[st.dot, { backgroundColor: colors.night }]} />}>
+        <Text style={st.stopTitle}>Aeroportga yo'lga chiqish</Text>
+        <Text style={st.stopDesc}>Xalqaro reysga 3 soat oldin yetib boring: ro'yxatdan o'tish va tekshiruv.</Text>
+      </Row>
+      <Row time={flight.time} dot={dot} last={last}>
+        <Text style={st.stopTitle}>Ketish reysi</Text>
+        <Text style={st.stopDesc}>Oq yo'l! Xarajatlarni “Byudjet” bo'limida yakunlab qo'ying.</Text>
+      </Row>
+    </>
+  );
+}
+
+function FreeRow({ from, to, last }: { from: string; to: string; last: boolean }) {
+  return (
+    <Row time={from} last={last} dot={<View style={[st.dot, st.freeDot]} />}>
+      <View style={st.free}>
+        <Text style={st.freeTitle}>
+          Bo'sh vaqt · {from}–{to}
+        </Text>
+        <Text style={st.freeText}>Dam olish, bozor va xarid yoki yoqqan joyga qayta borish uchun.</Text>
+      </View>
+    </Row>
+  );
+}
+
+const TIME_W = 48;
+const RAIL_W = 22;
+
+const st = StyleSheet.create({
+  // Qulf
+  lock: { backgroundColor: colors.card, borderRadius: 24, padding: 20, alignItems: 'center', ...shadow },
+  lockIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 20,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  lockTitle: { fontSize: 18, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  lockHint: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20, marginTop: 6 },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch', marginTop: 18 },
+  progressText: { fontSize: 15, fontWeight: '800', color: colors.text },
+  progressPct: { fontSize: 15, fontWeight: '800', color: colors.primary },
+  bar: { alignSelf: 'stretch', height: 10, borderRadius: 999, backgroundColor: colors.primaryLight, marginTop: 8, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 999, backgroundColor: colors.primary },
+  missingLabel: { alignSelf: 'flex-start', fontSize: 13, color: colors.muted, marginTop: 16, marginBottom: 8, fontWeight: '600' },
+  missingWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' },
+  missingChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 999,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  missingChipText: { color: colors.primaryDark, fontWeight: '700', fontSize: 13 },
+  lockBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingVertical: 13,
+    paddingHorizontal: 22,
+    marginTop: 18,
+  },
+  lockBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
+
+  // Umumiy
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.card,
+    borderRadius: 999,
+    paddingVertical: 7,
+    paddingHorizontal: 11,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pillText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  transit: { backgroundColor: colors.card, borderRadius: 22, padding: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 14 },
+  transitIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  transitTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+  transitText: { fontSize: 13, color: colors.muted, marginTop: 3, lineHeight: 18 },
+  tipsToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10, alignSelf: 'flex-start' },
+  tipsToggleText: { fontSize: 13, fontWeight: '700', color: colors.primary },
+  tipRow: { flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'flex-start' },
+  tipDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, marginTop: 7 },
+  tipText: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 19 },
+  note: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 17, marginTop: 4 },
+
+  // Kun
+  day: { backgroundColor: colors.card, borderRadius: 24, padding: 16, marginBottom: 14, ...shadow },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+  dayNum: {
+    width: 52,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayNumSmall: { color: '#DCDCFF', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  dayNumBig: { color: '#fff', fontSize: 22, fontWeight: '900', marginTop: -2 },
+  dayDate: { fontSize: 16, fontWeight: '800', color: colors.text },
+  dayAreas: { fontSize: 13, color: colors.primaryDark, fontWeight: '600', marginTop: 2 },
+  dayStats: { fontSize: 12, color: colors.muted, marginTop: 3 },
+  dayMap: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  dayEmpty: { fontSize: 14, color: colors.muted },
+  timeline: {},
+  row: { flexDirection: 'row' },
+  time: { width: TIME_W, fontSize: 13, fontWeight: '800', color: colors.text, paddingTop: 1 },
+  rail: { width: RAIL_W, alignItems: 'center' },
+  railLine: { flex: 1, width: 2, backgroundColor: colors.border, marginVertical: 2 },
+  railDashed: { backgroundColor: 'transparent', borderLeftWidth: 2, borderStyle: 'dashed', borderColor: colors.border, width: 0 },
+  dot: { width: 14, height: 14, borderRadius: 7, marginTop: 2, borderWidth: 3, borderColor: colors.card },
+  freeDot: { backgroundColor: colors.aurora },
+  planeDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.night, alignItems: 'center', justifyContent: 'center' },
+  content: { flex: 1, paddingLeft: 8, paddingBottom: 14 },
+  stopTitle: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.text },
+  done: { textDecorationLine: 'line-through', color: colors.muted },
+  stopDesc: { fontSize: 13, color: colors.text, lineHeight: 19, marginTop: 3, opacity: 0.85 },
+  stopMeta: { fontSize: 12, color: colors.muted, marginTop: 4 },
+  leg: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.bg,
+    borderRadius: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  modeChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 999 },
+  modeText: { fontSize: 11, fontWeight: '800' },
+  legInfo: { flex: 1, fontSize: 12, fontWeight: '700', color: colors.text },
+  walk: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingVertical: 2 },
+  walkText: { fontSize: 12, fontWeight: '700' },
+  approx: { fontWeight: '400', color: colors.muted, fontStyle: 'italic' },
+  legLine: { fontSize: 12, color: colors.muted, lineHeight: 16 },
+  free: { backgroundColor: colors.auroraLight, borderRadius: 14, padding: 10 },
+  freeTitle: { fontSize: 14, fontWeight: '800', color: '#0E8A6E' },
+  freeText: { fontSize: 13, color: colors.text, marginTop: 2, lineHeight: 18 },
+  allBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 999,
+    paddingVertical: 11,
+    backgroundColor: colors.primaryLight,
+    marginTop: 4,
+  },
+  allBtnText: { color: colors.primaryDark, fontSize: 14, fontWeight: '800' },
+});
