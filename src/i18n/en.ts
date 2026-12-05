@@ -359,6 +359,7 @@ export const EN: Record<string, string> = {
   'Bugun {left}/{ailimit} ta AI savol qoldi': '{left}/{ailimit} AI questions left today',
   Tariflar: 'Plans',
   Sozlamalar: 'Settings',
+  Hisob: 'Account',
   'Uchish shahri': 'Departure city',
   Til: 'Language',
   'Hisobdan chiqish': 'Sign out',

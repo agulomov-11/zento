@@ -1,12 +1,13 @@
+import { useRouter } from 'expo-router';
 import React from 'react';
 import ProfileScreen from '@/screens/ProfileScreen';
-import { useChat, useSettings, useTrips } from '@/store';
+import { useSettings, useTrips } from '@/store';
 import { useUI } from '@/store/ui';
 
 export default function ProfileRoute() {
+  const router = useRouter();
   const { trips } = useTrips();
-  const { settings, patch, goToLogin, signOut } = useSettings();
-  const { clearChat } = useChat();
+  const { settings, patch, goToLogin } = useSettings();
   const { showTariffs } = useUI();
   return (
     <ProfileScreen
@@ -14,12 +15,8 @@ export default function ProfileRoute() {
       settings={settings}
       onChange={patch}
       onTariffs={() => showTariffs('profile')}
+      onSettings={() => router.push('/settings')}
       onLogin={goToLogin}
-      onSignOut={() => {
-        // Stack.Protected kirish ekraniga o'zi qaytaradi
-        signOut();
-        clearChat();
-      }}
     />
   );
 }

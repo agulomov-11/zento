@@ -20,7 +20,7 @@ Bitta TypeScript kodi (Expo SDK 58, React Native 0.88) **Android, iPhone va web*
 | **Zento AI**         | Savol-javob yordamchisi (hozir oflayn — Zento bazasidan javob beradi, kunlik limit bilan). Javobdagi rejani bir bosishda sayohatga qo'shadi.                                        |
 | **Xaridlar**         | Aviachipta, mehmonxona va chiptalar uchun shahar/sana to'ldirilgan havolalar.                                                                                                       |
 | **Valyuta**          | Narxlar so'm, USD yoki RUB'da (taxminiy kurs bilan).                                                                                                                                |
-| **Tillar**           | O'zbekcha va inglizcha. Kirish sahifasidagi tugmalardan yoki Profil → Til orqali almashadi; joylar, shaharlar, transport va AI javoblari ham tarjima qilingan.                      |
+| **Tillar**           | O'zbekcha va inglizcha. Kirish sahifasidagi tugmalardan yoki Profil → ⚙ Sozlamalar → Til orqali almashadi; joylar, shaharlar, transport va AI javoblari ham tarjima qilingan.       |
 
 Bazada **20 ta shahar** bor (Istanbul, Dubay, Samarqand, Makka va Madina, Parij, Seul, Bangkok va boshqalar) — har birida joylar, ish vaqtlari, narxlar, hududlar va jamoat transporti.
 
@@ -56,6 +56,7 @@ src/
 │   ├── _layout.tsx           ildiz: provayderlar, splash, kirish/ilova himoyasi, ErrorBoundary
 │   ├── sign-in.tsx           kirish va ro'yxatdan o'tish
 │   ├── (tabs)/               pastki menyu: index (bosh), trips, ai, shop, profile
+│   ├── settings.tsx          sozlamalar: til, valyuta, uchish shahri, hisob, litsenziyalar (Profil → ⚙)
 │   └── trip/[id].tsx         sayohat sahifasi
 ├── store/                    ilova holati (React Context)
 │   ├── trips.tsx             sayohatlar: useTrips()
