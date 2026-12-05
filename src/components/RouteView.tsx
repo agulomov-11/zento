@@ -87,9 +87,7 @@ export default function RouteView({ city, activities, onGoPlan }: Props) {
               <Text style={st.allBtnText}>Butun kunni xaritada ochish</Text>
             </Pressable>
           )}
-          <Text style={st.note}>
-            Vaqt va narxlar taxminiy (1 kishi uchun). Aniq jadvalni xaritadagi yo'nalishdan tekshiring.
-          </Text>
+          <Text style={st.note}>Vaqt va narxlar taxminiy (1 kishi uchun). Aniq jadvalni xaritadagi yo'nalishdan tekshiring.</Text>
         </>
       )}
     </View>
@@ -128,7 +126,12 @@ function StopRow({ stop, index }: { stop: Stop; index: number }) {
             {[stop.activity.time, stop.area && stop.area !== '*' ? stop.area : stop.activity.place].filter(Boolean).join(' · ')}
           </Text>
         </View>
-        <Pressable onPress={() => Linking.openURL(placeUrl(stop.query))} hitSlop={8} style={st.pinBtn} accessibilityLabel="Xaritada ko'rish">
+        <Pressable
+          onPress={() => Linking.openURL(placeUrl(stop.query))}
+          hitSlop={8}
+          style={st.pinBtn}
+          accessibilityLabel="Xaritada ko'rish"
+        >
           <Icon name="external-link" size={16} color={colors.primary} />
         </Pressable>
       </View>
@@ -175,7 +178,14 @@ const RAIL = 30;
 
 const st = StyleSheet.create({
   cardBox: { backgroundColor: colors.card, borderRadius: 22, padding: 14, borderWidth: 1, borderColor: colors.border },
-  cardIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  cardIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   cardTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
   cardText: { fontSize: 13, color: colors.muted, marginTop: 3, lineHeight: 18 },
   tipsToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10, alignSelf: 'flex-start' },
@@ -184,14 +194,34 @@ const st = StyleSheet.create({
   tipDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, marginTop: 7 },
   tipText: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 19 },
   summary: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  sumItem: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.card, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 11, borderWidth: 1, borderColor: colors.border },
+  sumItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.card,
+    borderRadius: 999,
+    paddingVertical: 7,
+    paddingHorizontal: 11,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   sumText: { fontSize: 12, fontWeight: '700', color: colors.text },
   timeline: {},
   stop: { flexDirection: 'row', alignItems: 'center' },
   rail: { width: RAIL, alignItems: 'center', alignSelf: 'stretch', justifyContent: 'center' },
   node: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.bg },
   nodeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
-  stopCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 18, padding: 11, borderWidth: 1, borderColor: colors.border },
+  stopCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.card,
+    borderRadius: 18,
+    padding: 11,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   kind: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   stopTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   stopMeta: { fontSize: 12, color: colors.muted, marginTop: 2 },
@@ -207,11 +237,34 @@ const st = StyleSheet.create({
   legLine: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   mapBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingVertical: 4 },
   mapBtnText: { fontSize: 13, fontWeight: '700', color: colors.primary },
-  allBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14 },
+  allBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingVertical: 14,
+  },
   allBtnText: { color: '#fff', fontSize: 15, fontWeight: '800' },
   note: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 17 },
-  empty: { alignItems: 'center', backgroundColor: colors.card, borderRadius: 22, padding: 22, gap: 8, borderWidth: 1, borderColor: colors.border },
-  emptyIcon: { width: 54, height: 54, borderRadius: 18, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  empty: {
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: 22,
+    padding: 22,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  emptyIcon: {
+    width: 54,
+    height: 54,
+    borderRadius: 18,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   emptyTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
   emptyHint: { fontSize: 13, color: colors.muted, textAlign: 'center', lineHeight: 19 },
   emptyBtn: { marginTop: 4, backgroundColor: colors.primaryLight, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18 },

@@ -84,7 +84,9 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
               <View style={st.top}>
                 <CityImage destination={item.destination} style={st.thumb} />
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={st.city} numberOfLines={1}>{item.destination.split(',')[0]}</Text>
+                  <Text style={st.city} numberOfLines={1}>
+                    {item.destination.split(',')[0]}
+                  </Text>
                   <Text style={st.dates}>{formatRange(item.startDate, item.endDate)}</Text>
                   <Pill text={status.kind === 'active' ? 'Davom etmoqda' : status.label} color={ss.color} bg={ss.bg} icon={ss.icon} />
                 </View>
@@ -93,7 +95,9 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
                 <View style={{ gap: 6, flex: 1 }}>
                   <View style={st.row}>
                     <Icon name="check-circle" size={15} color={colors.aurora} />
-                    <Text style={st.stat} numberOfLines={1}>{item.name}</Text>
+                    <Text style={st.stat} numberOfLines={1}>
+                      {item.name}
+                    </Text>
                   </View>
                   <View style={st.row}>
                     <Icon name="list" size={15} color={colors.muted} />

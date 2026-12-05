@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAnimValue } from '../hooks/useAnimValue';
 
 /** Telefonning o'z splash ekrani bilan bir xil fon — o'tish sezilmaydi */
 export const SPLASH_BG = '#0A1A2E';
@@ -9,9 +10,9 @@ const LOGO = require('../../assets/splash-icon.png');
 
 /** Ochilish ekrani: logotip kattalashib chiqadi, keyin nom va shior */
 export default function Splash({ onDone }: { onDone: () => void }) {
-  const logo = useRef(new Animated.Value(0)).current;
-  const text = useRef(new Animated.Value(0)).current;
-  const glow = useRef(new Animated.Value(0)).current;
+  const logo = useAnimValue(0);
+  const text = useAnimValue(0);
+  const glow = useAnimValue(0);
 
   useEffect(() => {
     const anim = Animated.sequence([
@@ -45,7 +46,11 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         <Image source={LOGO} style={st.logo} resizeMode="contain" />
       </Animated.View>
       <Animated.View
-        style={{ alignItems: 'center', opacity: text, transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}
+        style={{
+          alignItems: 'center',
+          opacity: text,
+          transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
+        }}
       >
         <Text style={st.name}>
           Zento<Text style={{ color: '#F5A35C' }}>.</Text>

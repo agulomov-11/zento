@@ -14,15 +14,15 @@ type Props = {
 };
 
 const TITLE = {
-  welcome: 'Zento\'ga xush kelibsiz!',
+  welcome: "Zento'ga xush kelibsiz!",
   limit: 'Bugungi bepul savollar tugadi',
   profile: 'Tarif rejalari',
 } as const;
 
 const SUB = {
-  welcome: 'Bepul tarifda har kuni 10 ta savolni Zento AI yordamchisiga berishingiz mumkin. Ko\'proq kerak bo\'lsa — Plus yoki Pro.',
+  welcome: "Bepul tarifda har kuni 10 ta savolni Zento AI yordamchisiga berishingiz mumkin. Ko'proq kerak bo'lsa — Plus yoki Pro.",
   limit: 'Ertaga yana 10 ta bepul savol beriladi. Hozir davom etish uchun kattaroq tarifni tanlang.',
-  profile: 'O\'zingizga mos rejani tanlang.',
+  profile: "O'zingizga mos rejani tanlang.",
 } as const;
 
 export default function TariffsSheet({ visible, current, reason, onClose }: Props) {

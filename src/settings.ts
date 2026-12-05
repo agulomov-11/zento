@@ -74,7 +74,7 @@ export const TIERS: { id: Tier; name: string; icon: string; aiPerDay: number | n
     icon: 'star',
     aiPerDay: 50,
     soon: true,
-    perks: ['Kuniga 50 ta AI savol', 'Butun sayohatga AI reja', "Reklamasiz va ustuvor yordam"],
+    perks: ['Kuniga 50 ta AI savol', 'Butun sayohatga AI reja', 'Reklamasiz va ustuvor yordam'],
   },
   {
     id: 'pro',
@@ -82,7 +82,7 @@ export const TIERS: { id: Tier; name: string; icon: string; aiPerDay: number | n
     icon: 'award',
     aiPerDay: null,
     soon: true,
-    perks: ['Cheksiz AI savollar', 'Guruh sayohatlari', 'Yangi imkoniyatlar birinchi bo\'lib'],
+    perks: ['Cheksiz AI savollar', 'Guruh sayohatlari', "Yangi imkoniyatlar birinchi bo'lib"],
   },
 ];
 

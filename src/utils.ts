@@ -74,7 +74,9 @@ export function tripStatus(start: string, end: string): TripStatus {
 /** 1234567 -> "1 234 567" */
 export function formatMoney(n: number, currency = ''): string {
   const neg = n < 0;
-  const [int, frac] = Math.abs(Math.round(n * 100) / 100).toString().split('.');
+  const [int, frac] = Math.abs(Math.round(n * 100) / 100)
+    .toString()
+    .split('.');
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return `${neg ? '-' : ''}${grouped}${frac ? ',' + frac : ''}${currency ? ' ' + currency : ''}`;
 }

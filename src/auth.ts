@@ -54,7 +54,7 @@ export async function signUp(name: string, email: string, password: string): Pro
   await wait(600); // tugmadagi yuklanish ko'rinsin
   const all = await load();
   const key = norm(email);
-  if (all[key]) return { ok: false, field: 'email', error: "Bu email bilan hisob bor — «Kirish»ni bosing" };
+  if (all[key]) return { ok: false, field: 'email', error: 'Bu email bilan hisob bor — «Kirish»ni bosing' };
   const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const acc: StoredAccount = { name: name.trim(), email: key, salt, hash: salted(salt, password), createdAt: Date.now() };
   try {

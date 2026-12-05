@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
 import { usePrice } from '../currency';
@@ -19,12 +19,20 @@ type Props = {
 
 /** Butun sayohat uchun kunma-kun reja taklifi: "bugun shu, ertaga shu" */
 export default function TripPlanSheet({ visible, trip, city, onClose, onApply }: Props) {
-  const formatUsd = usePrice();
-  const plans = useMemo(() => (visible ? suggestTrip(trip, city) : []), [visible, trip, city]);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const days = tripDays(trip.startDate, trip.endDate);
+  return (
+    <Sheet visible={visible} title={`${city.flag} ${city.name}: butun reja`} onClose={onClose}>
+      <TripPlanBody trip={trip} city={city} onApply={onApply} />
+    </Sheet>
+  );
+}
 
-  useEffect(() => setSelected(new Set(plans.map((p) => p.date))), [plans]);
+/** Sheet ochiq paytdagi tarkib: reja faqat ko'rinayotganda hisoblanadi, tanlov har ochilishda yangilanadi */
+function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'onApply'>) {
+  const formatUsd = usePrice();
+  const plans = useMemo(() => suggestTrip(trip, city), [trip, city]);
+  // Standart: hamma kunlar belgilangan
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(plans.map((p) => p.date)));
+  const days = tripDays(trip.startDate, trip.endDate);
 
   const toggle = (d: string) =>
     setSelected((prev) => {
@@ -38,14 +46,12 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
   const style = STYLE_INFO[trip.style ?? 2];
 
   return (
-    <Sheet visible={visible} title={`${city.flag} ${city.name}: butun reja`} onClose={onClose}>
+    <>
       <Text style={st.intro}>
         {city.intro} Joylar har kuni bitta hududda jamlangan, ovqatlanish — “{style.label}” uslubiga mos.
       </Text>
       {plans.length > 0 && plans[0].pace.note && <Text style={st.pace}>📈 {plans[0].pace.note}</Text>}
-      {plans.length === 0 && (
-        <Text style={st.empty}>Bo'sh kunlar qolmadi yoki bazadagi joylarning hammasi rejangizda bor 🎉</Text>
-      )}
+      {plans.length === 0 && <Text style={st.empty}>Bo'sh kunlar qolmadi yoki bazadagi joylarning hammasi rejangizda bor 🎉</Text>}
       {plans.map((p) => {
         const on = selected.has(p.date);
         const n = days.indexOf(p.date) + 1;
@@ -80,8 +86,8 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
       {plans.length > 0 && (
         <>
           <Text style={st.note}>
-            Kunni bosib olib tashlashingiz mumkin. Qo'shgandan keyin har bir kunni alohida o'zgartira olasiz. Narxlar
-            taxminiy, 1 kishi uchun.
+            Kunni bosib olib tashlashingiz mumkin. Qo'shgandan keyin har bir kunni alohida o'zgartira olasiz. Narxlar taxminiy, 1 kishi
+            uchun.
           </Text>
           <Button
             title={`${chosen.length} kunni rejaga qo'shish · ${formatUsd(total)}`}
@@ -90,13 +96,21 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
           />
         </>
       )}
-    </Sheet>
+    </>
   );
 }
 
 const st = StyleSheet.create({
   intro: { fontSize: 14, color: colors.muted, lineHeight: 20, marginBottom: 10 },
-  pace: { fontSize: 13, color: colors.text, backgroundColor: colors.primaryLight, padding: 10, borderRadius: 14, marginBottom: 10, lineHeight: 18 },
+  pace: {
+    fontSize: 13,
+    color: colors.text,
+    backgroundColor: colors.primaryLight,
+    padding: 10,
+    borderRadius: 14,
+    marginBottom: 10,
+    lineHeight: 18,
+  },
   empty: { fontSize: 15, color: colors.text, paddingVertical: 20, textAlign: 'center' },
   day: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 20, padding: 12, marginBottom: 10, backgroundColor: '#fff' },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
@@ -107,7 +121,15 @@ const st = StyleSheet.create({
   item: { flex: 1, fontSize: 14, color: colors.text },
   kind: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   time: { fontSize: 12, fontWeight: '800', color: colors.primary, width: 40 },
-  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  check: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   checkOn: { backgroundColor: colors.primary },
   checkMark: { color: '#fff', fontWeight: '800', fontSize: 13 },
   note: { fontSize: 12, color: colors.muted, marginVertical: 10, lineHeight: 17 },

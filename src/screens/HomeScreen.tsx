@@ -27,7 +27,7 @@ type Props = {
 const TIPS = [
   "Muzeylarga ochilishidan 15 daqiqa oldin boring — navbat ancha qisqa bo'ladi.",
   "Pasport va chiptalarning nusxasini telefoningizga ham saqlab qo'ying.",
-  "Mahalliy bozorlarda savdolashish — odatiy hol. Birinchi narxning yarmidan boshlang.",
+  'Mahalliy bozorlarda savdolashish — odatiy hol. Birinchi narxning yarmidan boshlang.',
   "Uzoq yo'lda suv va powerbank albatta yoningizda bo'lsin.",
 ];
 
@@ -40,9 +40,7 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
   /** Davom etayotgan yoki eng yaqin sayohat */
   const next = useMemo(() => {
     const today = todayISO();
-    return [...trips]
-      .filter((t) => t.endDate >= today)
-      .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+    return [...trips].filter((t) => t.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   }, [trips]);
 
   /** Qidiruv oynasi yopilgach keyingisini ochish (iPhone'da ikki oyna bir vaqtda ochilmaydi) */
@@ -65,7 +63,9 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={st.welcome}>Xush kelibsiz</Text>
-          <Text style={st.name} numberOfLines={1}>{name}</Text>
+          <Text style={st.name} numberOfLines={1}>
+            {name}
+          </Text>
         </View>
         <IconButton name="bell" onPress={() => setBell(true)} size={48} label="Bildirishnomalar" />
       </View>
@@ -94,7 +94,9 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
                 bg="rgba(255,255,255,0.94)"
               />
               <View>
-                <Text style={st.nextName} numberOfLines={1}>{next.name}</Text>
+                <Text style={st.nextName} numberOfLines={1}>
+                  {next.name}
+                </Text>
                 <View style={st.row}>
                   <Icon name="calendar" size={14} color="#E6E6FF" />
                   <Text style={st.nextMeta}>{formatRange(next.startDate, next.endDate)}</Text>
@@ -132,9 +134,7 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
           </View>
           <View style={{ flex: 1 }}>
             <Text style={st.aiTitle}>Zento AI yordamchisi</Text>
-            <Text style={st.aiSub}>
-              {left === null ? 'Cheksiz savollar' : `Bugun ${left} ta bepul savol`} · rejangizni birga tuzamiz
-            </Text>
+            <Text style={st.aiSub}>{left === null ? 'Cheksiz savollar' : `Bugun ${left} ta bepul savol`} · rejangizni birga tuzamiz</Text>
           </View>
           <Icon name="chevron-right" size={22} color="#fff" />
         </LinearGradient>
@@ -187,11 +187,31 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
 const st = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 40 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
   avatarText: { fontSize: 20, fontWeight: '800', color: colors.primary },
   welcome: { fontSize: 13, color: colors.muted },
   name: { fontSize: 19, fontWeight: '800', color: colors.text, marginTop: 1 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 999, paddingLeft: 18, paddingRight: 6, paddingVertical: 6, marginTop: 20, ...shadow },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.card,
+    borderRadius: 999,
+    paddingLeft: 18,
+    paddingRight: 6,
+    paddingVertical: 6,
+    marginTop: 20,
+    ...shadow,
+  },
   searchTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   searchText: { flex: 1, fontSize: 15, color: colors.muted },
   all: { fontSize: 14, fontWeight: '700', color: colors.primary },
@@ -201,15 +221,37 @@ const st = StyleSheet.create({
   nextCard: { height: 210, borderRadius: 28, padding: 16, justifyContent: 'space-between' },
   nextName: { color: '#fff', fontSize: 24, fontWeight: '800' },
   nextMeta: { color: '#E6E6FF', fontSize: 13 },
-  openBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  openBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#fff',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
   openText: { color: colors.primary, fontWeight: '800', fontSize: 14 },
   ai: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, padding: 16 },
-  aiIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  aiIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   aiTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
   aiSub: { color: '#E6E6FF', fontSize: 13, marginTop: 2 },
   shopRow: { flexDirection: 'row', gap: 10 },
   shopItem: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 22, paddingVertical: 16, ...shadow },
-  shopIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  shopIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   shopLabel: { fontSize: 13, fontWeight: '700', color: colors.text },
   empty: { fontSize: 15, color: colors.muted, marginBottom: 14 },
   tip: { flexDirection: 'row', gap: 10, backgroundColor: colors.accentLight, borderRadius: 18, padding: 14 },

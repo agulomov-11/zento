@@ -64,9 +64,7 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
         </View>
         <View style={{ flex: 1 }}>
           <Text style={st.tierName}>Tarif: {tier.name}</Text>
-          <Text style={st.tierSub}>
-            {left === null ? 'Cheksiz AI savollar' : `Bugun ${left}/${aiLimit(settings)} ta AI savol qoldi`}
-          </Text>
+          <Text style={st.tierSub}>{left === null ? 'Cheksiz AI savollar' : `Bugun ${left}/${aiLimit(settings)} ta AI savol qoldi`}</Text>
         </View>
         <View style={st.upgrade}>
           <Text style={st.upgradeText}>Tariflar</Text>
@@ -75,7 +73,12 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
 
       <Text style={st.section}>Sozlamalar</Text>
       <View style={st.group}>
-        <Row icon="send" title="Uchish shahri" value={`${departureName(settings.departure)} (${settings.departure})`} onPress={() => setSheet('departure')} />
+        <Row
+          icon="send"
+          title="Uchish shahri"
+          value={`${departureName(settings.departure)} (${settings.departure})`}
+          onPress={() => setSheet('departure')}
+        />
         <Row icon="dollar-sign" title="Valyuta" value={currencyInfo(settings.currency).label} onPress={() => setSheet('currency')} />
         <Row icon="globe" title="Til" value="O'zbekcha" onPress={() => setSheet('language')} />
         {settings.user ? (
@@ -85,7 +88,12 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
             danger
             last
             onPress={() =>
-              confirm('Hisobdan chiqish', 'Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo\'ladi.', onSignOut, 'Chiqish')
+              confirm(
+                'Hisobdan chiqish',
+                "Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo'ladi.",
+                onSignOut,
+                'Chiqish',
+              )
             }
           />
         ) : (
@@ -166,8 +174,10 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
 
       <Sheet visible={sheet === 'about'} title="Zento haqida" onClose={() => setSheet(null)}>
         <Text style={st.about}>
-          Zento — sayohatni rejalashtirish ilovasi: {CITIES.length} ta shahar uchun kunlik reja, byudjet, jomadon, bron havolalari va AI yordamchi.
-          {'\n\n'}Zento hech narsa sotmaydi: mehmonxona va chiptalar uchun ishonchli saytlarga yo'naltiradi. Ma'lumotlaringiz telefoningizda saqlanadi.
+          Zento — sayohatni rejalashtirish ilovasi: {CITIES.length} ta shahar uchun kunlik reja, byudjet, jomadon, bron havolalari va AI
+          yordamchi.
+          {'\n\n'}Zento hech narsa sotmaydi: mehmonxona va chiptalar uchun ishonchli saytlarga yo'naltiradi. Ma'lumotlaringiz telefoningizda
+          saqlanadi.
           {'\n\n'}Sinov versiyasi · 2026
         </Text>
       </Sheet>
@@ -224,7 +234,15 @@ const st = StyleSheet.create({
   stat: { flex: 1, backgroundColor: colors.card, borderRadius: 20, paddingVertical: 14, alignItems: 'center', ...shadow },
   statValue: { fontSize: 22, fontWeight: '800', color: colors.text },
   statLabel: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  tier: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primaryLight, borderRadius: 22, padding: 14, marginTop: 12 },
+  tier: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 22,
+    padding: 14,
+    marginTop: 12,
+  },
   tierIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   tierName: { fontSize: 16, fontWeight: '800', color: colors.text },
   tierSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
@@ -234,10 +252,24 @@ const st = StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 22, paddingHorizontal: 14, ...shadow },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  rowIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   rowTitle: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
   rowValue: { fontSize: 14, color: colors.muted },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: colors.border },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 13,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   optionText: { flex: 1, fontSize: 16, color: colors.text },
   optionCode: { fontSize: 13, color: colors.muted, fontWeight: '700' },
   about: { fontSize: 15, color: colors.text, lineHeight: 22, marginBottom: 10 },

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City, MealType, Place } from '../destinations/types';
 import { usePrice } from '../currency';
@@ -28,10 +28,10 @@ const MAX_MEALS = 4;
 export default function SuggestionCard({ trip, city, date, onApply }: Props) {
   const formatUsd = usePrice();
   // Faqat rejaga ta'sir qiladigan o'zgarishlarda qayta hisoblanadi (jomadon va h.k. emas)
+  const { activities, startDate, endDate, style: tripStyle } = trip;
   const plan: DayPlan = useMemo(
-    () => suggestDayInTrip(trip, city, date),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trip.activities, trip.style, trip.startDate, trip.endDate, city, date]
+    () => suggestDayInTrip({ activities, startDate, endDate, style: tripStyle }, city, date),
+    [activities, startDate, endDate, tripStyle, city, date],
   );
   const hasOwnPlan = trip.activities.some((a) => a.date === date && a.kind !== 'ovqat');
   const style = trip.style ?? 2;
@@ -48,26 +48,32 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
   const defaultMeal = (m: MealType) => plan.items.find((i) => i.meal === m)?.place.id ?? null;
 
   const [open, setOpen] = useState(!hasOwnPlan);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [lunchId, setLunchId] = useState<string | null>(null);
-  const [dinnerId, setDinnerId] = useState<string | null>(null);
+  const zentoPicks = () => new Set(plan.items.filter((i) => !i.meal).map((i) => i.key));
+  const [selected, setSelected] = useState<Set<string>>(zentoPicks);
+  const [lunchId, setLunchId] = useState<string | null>(() => defaultMeal('tushlik'));
+  const [dinnerId, setDinnerId] = useState<string | null>(() => defaultMeal('kechki'));
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  useEffect(() => {
-    setSelected(new Set(plan.items.filter((i) => !i.meal).map((i) => i.key)));
+  // Reja yoki kun o'zgarsa — tanlov Zento taklifiga qaytadi.
+  // Effekt o'rniga render paytida moslashtiriladi (React: "Adjusting state when a prop changes").
+  const [seen, setSeen] = useState({ plan, date, hasOwnPlan });
+  if (seen.plan !== plan) {
+    setSeen((prev) => ({ ...prev, plan }));
+    setSelected(zentoPicks());
     setLunchId(defaultMeal('tushlik'));
     setDinnerId(defaultMeal('kechki'));
     setExpanded(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan]);
-
-  useEffect(() => setOpen(!hasOwnPlan), [date, hasOwnPlan]);
+  }
+  if (seen.date !== date || seen.hasOwnPlan !== hasOwnPlan) {
+    setSeen((prev) => ({ ...prev, date, hasOwnPlan }));
+    setOpen(!hasOwnPlan);
+  }
 
   const chosenSights = options.filter((o) => selected.has(o.key));
   const areas = chosenSights.length ? chosenSights.map((o) => o.place.area) : plan.area ? [plan.area] : [];
   const eatenBefore = useMemo(
     () => new Set(trip.activities.filter((a) => a.kind === 'ovqat' && a.placeId && a.date !== date).map((a) => a.placeId as string)),
-    [trip.activities, date]
+    [trip.activities, date],
   );
 
   const mealOptions = (m: MealType, current: string | null): Place[] => {
@@ -322,15 +328,47 @@ const st = StyleSheet.create({
   meta: { fontSize: 12, color: colors.muted, flexShrink: 1, lineHeight: 17 },
   tip: { fontSize: 13, color: colors.text, marginTop: 6, lineHeight: 18 },
   info: { padding: 4 },
-  check: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  check: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  meal: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 16, marginBottom: 6, backgroundColor: '#FBFBFE' },
+  meal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    marginBottom: 6,
+    backgroundColor: '#FBFBFE',
+  },
   mealOn: { backgroundColor: colors.accentLight },
   mealName: { fontSize: 14, fontWeight: '700', color: colors.text },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   radioOn: { borderColor: colors.accent },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
-  summary: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#F7F7FC', borderRadius: 16, padding: 12, marginTop: 14 },
+  summary: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#F7F7FC',
+    borderRadius: 16,
+    padding: 12,
+    marginTop: 14,
+  },
   sumItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sumText: { fontSize: 14, fontWeight: '700', color: colors.text },
   note: { fontSize: 12, color: colors.muted, marginTop: 10, textAlign: 'center' },

@@ -1,0 +1,7 @@
+dist
+archive
+store
+design
+coverage
+node_modules
+package-lock.json

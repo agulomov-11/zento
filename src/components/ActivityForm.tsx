@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Activity } from '../types';
 import { formatDate, uid } from '../utils';
@@ -13,20 +13,23 @@ type Props = {
 };
 
 export default function ActivityForm({ visible, date, initial, onClose, onSave }: Props) {
-  const [time, setTime] = useState('');
-  const [title, setTitle] = useState('');
-  const [place, setPlace] = useState('');
-  const [note, setNote] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  return (
+    <Sheet visible={visible} title={`${initial ? 'Tahrirlash' : "Reja qo'shish"} · ${formatDate(initial?.date ?? date)}`} onClose={onClose}>
+      <ActivityFormBody date={date} initial={initial} onSave={onSave} />
+    </Sheet>
+  );
+}
 
-  useEffect(() => {
-    if (!visible) return;
-    setTime(initial?.time ?? '');
-    setTitle(initial?.title ?? '');
-    setPlace(initial?.place ?? '');
-    setNote(initial?.note ?? '');
-    setErrors({});
-  }, [visible, initial]);
+/**
+ * Forma maydonlari. Sheet (Modal) yopilganda ichidagisi o'chiriladi, shuning uchun
+ * har ochilishda holat `initial`dan yangidan olinadi — qayta tiklash effekti kerak emas.
+ */
+function ActivityFormBody({ date, initial, onSave }: Pick<Props, 'date' | 'initial' | 'onSave'>) {
+  const [time, setTime] = useState(initial?.time ?? '');
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [place, setPlace] = useState(initial?.place ?? '');
+  const [note, setNote] = useState(initial?.note ?? '');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = () => {
     const e: Record<string, string> = {};
@@ -48,7 +51,7 @@ export default function ActivityForm({ visible, date, initial, onClose, onSave }
   };
 
   return (
-    <Sheet visible={visible} title={`${initial ? 'Tahrirlash' : 'Reja qo\'shish'} · ${formatDate(initial?.date ?? date)}`} onClose={onClose}>
+    <>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ width: 100 }}>
           <Field label="Vaqt" value={time} onChangeText={setTime} placeholder="09:00" error={errors.time} />
@@ -60,6 +63,6 @@ export default function ActivityForm({ visible, date, initial, onClose, onSave }
       <Field label="Joy / manzil" value={place} onChangeText={setPlace} placeholder="Registon ko'chasi" />
       <Field label="Izoh" value={note} onChangeText={setNote} placeholder="Chipta oldindan olinsin..." multiline />
       <Button title="Saqlash" onPress={submit} />
-    </Sheet>
+    </>
   );
 }

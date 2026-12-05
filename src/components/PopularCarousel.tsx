@@ -36,9 +36,12 @@ export default function PopularCarousel({ cities, onOpen }: Props) {
     if (width && loop) ref.current?.scrollTo({ x: width, animated: false });
   }, [width, loop]);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const settle = (x: number) => {
     if (!width) return;
@@ -57,7 +60,7 @@ export default function PopularCarousel({ cities, onOpen }: Props) {
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = e.nativeEvent.contentOffset.x;
-    if (width) setPage(((Math.round(x / width) - (loop ? 1 : 0)) % n + n) % n);
+    if (width) setPage((((Math.round(x / width) - (loop ? 1 : 0)) % n) + n) % n);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => settle(x), 140);
   };
@@ -81,7 +84,12 @@ export default function PopularCarousel({ cities, onOpen }: Props) {
           {slides.map((group, si) => (
             <View key={si} style={[st.page, { width }]}>
               {group.map((c) => (
-                <Pressable key={c.id} onPress={() => onOpen(c)} style={({ pressed }) => [pressed && { opacity: 0.9 }]} accessibilityLabel={c.name}>
+                <Pressable
+                  key={c.id}
+                  onPress={() => onOpen(c)}
+                  style={({ pressed }) => [pressed && { opacity: 0.9 }]}
+                  accessibilityLabel={c.name}
+                >
                   <CityImage cityId={c.id} style={[st.card, { width: card }]} shade>
                     <View style={st.flag}>
                       <Text style={{ fontSize: 13 }}>{c.flag}</Text>
@@ -117,7 +125,15 @@ export default function PopularCarousel({ cities, onOpen }: Props) {
 const st = StyleSheet.create({
   page: { flexDirection: 'row', gap: GAP },
   card: { height: 168, borderRadius: 22, padding: 10, justifyContent: 'space-between' },
-  flag: { alignSelf: 'flex-end', width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
+  flag: {
+    alignSelf: 'flex-end',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   name: { color: '#fff', fontSize: 15, fontWeight: '800', lineHeight: 18 },
   country: { color: '#E6E6FF', fontSize: 11, marginTop: 2 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 12 },

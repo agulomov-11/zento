@@ -11,7 +11,7 @@ export const s = (
   time: DayPart,
   priority: 1 | 2 | 3,
   tip: string,
-  extra: Partial<Place> = {}
+  extra: Partial<Place> = {},
 ): Place => ({ id, name, kind, area, hours, cost, time, priority, tip, ...extra });
 
 /** Ovqatlanish joyi */

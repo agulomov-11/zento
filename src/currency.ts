@@ -26,7 +26,10 @@ export const DEFAULT_CURRENCY: CurrencyCode = "so'm";
 
 /** Eski sayohatlardagi erkin yozilgan valyutani tanilgan kodga aylantiradi */
 export function normCurrency(c: string | undefined | null): CurrencyCode {
-  const s = (c ?? '').trim().toLowerCase().replace(/[‘’`ʻʼ]/g, "'");
+  const s = (c ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[‘’`ʻʼ]/g, "'");
   if (['usd', '$', 'dollar', 'доллар'].includes(s)) return 'USD';
   if (['rub', 'rubl', '₽', 'руб', 'рубль', 'rur'].includes(s)) return 'RUB';
   return "so'm";
