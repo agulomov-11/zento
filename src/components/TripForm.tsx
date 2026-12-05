@@ -22,44 +22,46 @@ type Props = {
 };
 
 export default function TripForm({ visible, initial, preset, defaultCurrency, onClose, onSave }: Props) {
-  const [name, setName] = useState('');
-  const [destination, setDestination] = useState('');
-  const [startDate, setStart] = useState('');
-  const [endDate, setEnd] = useState('');
-  const [budget, setBudget] = useState('');
-  const [currency, setCurrency] = useState<CurrencyCode>(defaultCurrency);
-  const [openKey, setOpenKey] = useState(0);
+  return (
+    <Sheet visible={visible} title={initial ? 'Sayohatni tahrirlash' : 'Yangi sayohat'} onClose={onClose}>
+      <TripFormBody initial={initial} preset={preset} defaultCurrency={defaultCurrency} onSave={onSave} />
+    </Sheet>
+  );
+}
+
+/** Bugundan uch kun keyin — yangi sayohatning standart qaytish sanasi */
+function inThreeDays(): string {
+  const t = new Date();
+  return toISO(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 3));
+}
+
+/**
+ * Forma maydonlari. Sheet (Modal) yopilganda ichidagisi o'chiriladi, shuning uchun
+ * har ochilishda holat `initial`dan yangidan olinadi — qayta tiklash effekti kerak emas.
+ */
+function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 'visible' | 'onClose'>) {
+  const [name, setName] = useState(initial?.name ?? (preset ? `${preset} sayohati` : ''));
+  const [destination, setDestination] = useState(initial?.destination ?? preset ?? '');
+  const [startDate, setStart] = useState(initial?.startDate ?? todayISO());
+  const [endDate, setEnd] = useState(initial?.endDate ?? inThreeDays);
+  const [budget, setBudget] = useState(initial ? String(initial.budget || '') : '');
+  const [currency, setCurrency] = useState<CurrencyCode>(initial ? normCurrency(initial.currency) : defaultCurrency);
   // Rasm har harf yozilganda emas, yozib bo'lgach yangilansin
-  const [photoFor, setPhotoFor] = useState('');
+  const [photoFor, setPhotoFor] = useState(destination);
   useEffect(() => {
     const t = setTimeout(() => setPhotoFor(destination.trim().length >= 3 ? destination : ''), 600);
     return () => clearTimeout(t);
   }, [destination]);
-  const [style, setStyle] = useState<BudgetStyle>(2);
+  const [style, setStyle] = useState<BudgetStyle>(initial?.style ?? 2);
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (!visible) return;
-    const t = new Date();
-    setName(initial?.name ?? (preset ? `${preset} sayohati` : ''));
-    setDestination(initial?.destination ?? preset ?? '');
-    setStart(initial?.startDate ?? todayISO());
-    setEnd(initial?.endDate ?? toISO(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 3)));
-    setBudget(initial ? String(initial.budget || '') : '');
-    setCurrency(initial ? normCurrency(initial.currency) : defaultCurrency);
-    setPhotoFor(initial?.destination ?? preset ?? '');
-    setOpenKey((k) => k + 1);
-    setStyle(initial?.style ?? 2);
-    setErrors({});
-  }, [visible, initial, preset, defaultCurrency]);
 
   const submit = () => {
     const e: Record<string, string> = {};
     if (!name.trim()) e.name = 'Sayohat nomini kiriting';
-    if (!destination.trim()) e.destination = "Manzilni kiriting";
+    if (!destination.trim()) e.destination = 'Manzilni kiriting';
     if (!parseDate(startDate) || !parseDate(endDate) || endDate < startDate) e.dates = 'Kalendardan sanalarni tanlang';
     const b = budget.trim() ? parseAmount(budget) : 0;
-    if (Number.isNaN(b) || b < 0) e.budget = "Raqam kiriting";
+    if (Number.isNaN(b) || b < 0) e.budget = 'Raqam kiriting';
     setErrors(e);
     if (Object.keys(e).length) return;
 
@@ -81,13 +83,18 @@ export default function TripForm({ visible, initial, preset, defaultCurrency, on
   };
 
   return (
-    <Sheet visible={visible} title={initial ? 'Sayohatni tahrirlash' : 'Yangi sayohat'} onClose={onClose}>
+    <>
       <Field label="Sayohat nomi" value={name} onChangeText={setName} placeholder="Masalan: Yozgi ta'til" error={errors.name} />
-      <Field label="Manzil (shahar)" value={destination} onChangeText={setDestination} placeholder="Masalan: Istanbul" error={errors.destination} />
+      <Field
+        label="Manzil (shahar)"
+        value={destination}
+        onChangeText={setDestination}
+        placeholder="Masalan: Istanbul"
+        error={errors.destination}
+      />
       <CityHint destination={destination} />
       <Text style={st.label}>Sanalar</Text>
       <DateRangeCalendar
-        key={openKey}
         destination={photoFor}
         start={startDate}
         end={endDate}
@@ -137,7 +144,7 @@ export default function TripForm({ visible, initial, preset, defaultCurrency, on
         </Text>
       )}
       <Button title={initial ? 'Saqlash' : "Sayohat qo'shish"} onPress={submit} />
-    </Sheet>
+    </>
   );
 }
 
@@ -150,16 +157,22 @@ function CityHint({ destination }: { destination: string }) {
       ✨ {city.flag} {city.name} uchun Zento har kunga tayyor reja taklif qiladi
     </Text>
   ) : (
-    <Text style={st.hint}>
-      Bu shahar hali bazada yo'q — rejani o'zingiz tuzasiz. Bazada: {CITIES.map((c) => c.name).join(', ')}.
-    </Text>
+    <Text style={st.hint}>Bu shahar hali bazada yo'q — rejani o'zingiz tuzasiz. Bazada: {CITIES.map((c) => c.name).join(', ')}.</Text>
   );
 }
 
 const st = StyleSheet.create({
   error: { color: colors.danger, fontSize: 13, marginTop: -8, marginBottom: 12 },
   chips: { flexDirection: 'row', gap: 8, marginBottom: 14 },
-  chip: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: '#FAFBFC' },
+  chip: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: '#FAFBFC',
+  },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   chipText: { fontSize: 14, fontWeight: '700', color: colors.text },
   chipTextOn: { color: colors.primary },

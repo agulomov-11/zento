@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Expense, ExpenseCategory } from '../types';
 import { colors } from '../theme';
@@ -15,26 +15,29 @@ type Props = {
 };
 
 export default function ExpenseForm({ visible, currency, defaultDate, initial, onClose, onSave }: Props) {
-  const [title, setTitle] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>('ovqat');
-  const [date, setDate] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  return (
+    <Sheet visible={visible} title={initial ? 'Xarajatni tahrirlash' : 'Yangi xarajat'} onClose={onClose}>
+      <ExpenseFormBody currency={currency} defaultDate={defaultDate} initial={initial} onSave={onSave} />
+    </Sheet>
+  );
+}
 
-  useEffect(() => {
-    if (!visible) return;
-    setTitle(initial?.title ?? '');
-    setAmount(initial ? String(initial.amount) : '');
-    setCategory(initial?.category ?? 'ovqat');
-    setDate(initial?.date ?? defaultDate ?? todayISO());
-    setErrors({});
-  }, [visible, initial, defaultDate]);
+/**
+ * Forma maydonlari. Sheet (Modal) yopilganda ichidagisi o'chiriladi, shuning uchun
+ * har ochilishda holat `initial`dan yangidan olinadi — qayta tiklash effekti kerak emas.
+ */
+function ExpenseFormBody({ currency, defaultDate, initial, onSave }: Omit<Props, 'visible' | 'onClose'>) {
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
+  const [category, setCategory] = useState<ExpenseCategory>(initial?.category ?? 'ovqat');
+  const [date, setDate] = useState(initial?.date ?? defaultDate ?? todayISO());
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = () => {
     const e: Record<string, string> = {};
     if (!title.trim()) e.title = 'Nomini kiriting';
     const a = parseAmount(amount);
-    if (!amount.trim() || Number.isNaN(a) || a <= 0) e.amount = "Musbat summa kiriting";
+    if (!amount.trim() || Number.isNaN(a) || a <= 0) e.amount = 'Musbat summa kiriting';
     if (!parseDate(date)) e.date = 'Format: YYYY-MM-DD';
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -42,11 +45,18 @@ export default function ExpenseForm({ visible, currency, defaultDate, initial, o
   };
 
   return (
-    <Sheet visible={visible} title={initial ? 'Xarajatni tahrirlash' : 'Yangi xarajat'} onClose={onClose}>
+    <>
       <Field label="Nima uchun" value={title} onChangeText={setTitle} placeholder="Tushlik" error={errors.title} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Field label={`Summa (${currency})`} value={amount} onChangeText={setAmount} keyboardType="numeric" placeholder="120000" error={errors.amount} />
+          <Field
+            label={`Summa (${currency})`}
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="numeric"
+            placeholder="120000"
+            error={errors.amount}
+          />
         </View>
         <View style={{ flex: 1 }}>
           <Field label="Sana" value={date} onChangeText={setDate} placeholder="2026-12-20" error={errors.date} />
@@ -66,14 +76,21 @@ export default function ExpenseForm({ visible, currency, defaultDate, initial, o
         })}
       </View>
       <Button title="Saqlash" onPress={submit} />
-    </Sheet>
+    </>
   );
 }
 
 const st = StyleSheet.create({
   label: { fontSize: 13, color: colors.muted, marginBottom: 8, fontWeight: '600' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 },
-  chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: '#FAFBFC' },
+  chip: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: '#FAFBFC',
+  },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontSize: 14, color: colors.text },
 });

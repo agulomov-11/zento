@@ -23,6 +23,7 @@ import { Icon, IconName } from '../components/ui';
 import CityImage from '../components/CityImage';
 import { CITIES, POPULAR } from '../destinations/data';
 import { emailError, nameError, passwordError, RESET_AVAILABLE, signIn, signUp, User } from '../auth';
+import { useAnimValue } from '../hooks/useAnimValue';
 
 type Mode = 'login' | 'register';
 
@@ -52,7 +53,7 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
 
   // Rasm: mashhur shaharlar navbatma-navbat almashadi
   const [cityIdx, setCityIdx] = useState(0);
-  const photoOpacity = useRef(new Animated.Value(1)).current;
+  const photoOpacity = useAnimValue(1);
   useEffect(() => {
     const t = setInterval(() => {
       Animated.timing(photoOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => {
@@ -65,11 +66,11 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
   const city = HERO_CITIES[cityIdx];
 
   // Ekran ochilganda forma pastdan chiqadi; rejim almashganda — silliq almashinadi
-  const form = useRef(new Animated.Value(0)).current;
+  const form = useAnimValue(0);
   useEffect(() => {
     Animated.timing(form, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [form]);
-  const heroScale = useRef(new Animated.Value(1)).current;
+  const heroScale = useAnimValue(1);
 
   const switchMode = (m: Mode) => {
     Animated.timing(form, { toValue: 0.6, duration: 120, useNativeDriver: true }).start(() => {
@@ -87,19 +88,20 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 2800);
   };
-  useEffect(() => () => {
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    [],
+  );
 
   const errors = {
     name: mode === 'register' ? nameError(name) : null,
     email: emailError(email),
     password: passwordError(password),
   };
-  const shown = (k: 'name' | 'email' | 'password') =>
-    serverError?.field === k ? serverError.text : dirty[k] ? errors[k] : null;
-  const status = (k: 'name' | 'email' | 'password'): 'error' | 'ok' | null =>
-    shown(k) ? 'error' : dirty[k] && !errors[k] ? 'ok' : null;
+  const shown = (k: 'name' | 'email' | 'password') => (serverError?.field === k ? serverError.text : dirty[k] ? errors[k] : null);
+  const status = (k: 'name' | 'email' | 'password'): 'error' | 'ok' | null => (shown(k) ? 'error' : dirty[k] && !errors[k] ? 'ok' : null);
   const touch = (k: string) => {
     setDirty((d) => (d[k] ? d : { ...d, [k]: true }));
     if (serverError) setServerError(null);
@@ -126,7 +128,11 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#fff' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Tepa: shahar rasmi */}
         <Animated.View style={[st.heroWrap, { height: heroH, transform: [{ scale: heroScale }] }]}>
           <Animated.View style={[StyleSheet.absoluteFill, { opacity: photoOpacity }]}>
@@ -160,10 +166,7 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
 
         {/* Forma */}
         <Animated.View
-          style={[
-            st.form,
-            { opacity: form, transform: [{ translateY: form.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] },
-          ]}
+          style={[st.form, { opacity: form, transform: [{ translateY: form.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }]}
         >
           <Text style={st.title}>{login ? 'Xush kelibsiz' : 'Hisob yaratish'}</Text>
           <Text style={st.subtitle}>{login ? 'Sayohatlaringizni davom ettirish uchun kiring' : 'Bir daqiqada va bepul'}</Text>
@@ -217,7 +220,11 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
             autoComplete={login ? 'password' : 'new-password'}
             onSubmitEditing={submit}
             right={
-              <Pressable onPress={() => setShow((v) => !v)} hitSlop={10} accessibilityLabel={show ? 'Parolni yashirish' : "Parolni ko'rsatish"}>
+              <Pressable
+                onPress={() => setShow((v) => !v)}
+                hitSlop={10}
+                accessibilityLabel={show ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+              >
                 <Icon name={show ? 'eye' : 'eye-off'} size={19} color={colors.muted} />
               </Pressable>
             }
@@ -225,7 +232,13 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
 
           {login && (
             <View style={st.rowBetween}>
-              <Pressable onPress={() => setRemember((v) => !v)} style={st.remember} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: remember }}>
+              <Pressable
+                onPress={() => setRemember((v) => !v)}
+                style={st.remember}
+                hitSlop={6}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: remember }}
+              >
                 <View style={[st.box, remember && st.boxOn]}>{remember && <Icon name="check" size={13} color="#fff" />}</View>
                 <Text style={st.rememberText}>Meni eslab qol</Text>
               </Pressable>
@@ -366,7 +379,15 @@ const st = StyleSheet.create({
   fieldError: { color: colors.danger, fontSize: 12.5, marginTop: 5, marginLeft: 18, marginBottom: 4 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, marginTop: 2 },
   remember: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  box: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  box: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   rememberText: { fontSize: 14, color: colors.text },
   link: { fontSize: 14, fontWeight: '700', color: colors.primary },
@@ -388,7 +409,15 @@ const st = StyleSheet.create({
     gap: 9,
   },
   socialText: { fontSize: 16, fontWeight: '700', color: colors.text },
-  soon: { position: 'absolute', top: -8, right: 12, backgroundColor: colors.accentLight, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
+  soon: {
+    position: 'absolute',
+    top: -8,
+    right: 12,
+    backgroundColor: colors.accentLight,
+    borderRadius: 999,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
   soonText: { fontSize: 10, fontWeight: '800', color: colors.accent },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 24 },
   footerText: { fontSize: 14, color: colors.muted },

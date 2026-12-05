@@ -31,7 +31,7 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('home');
   const [openId, setOpenId] = useState<string | null>(null);
   const [form, setForm] = useState<{ open: boolean; trip: Trip | null; preset?: string }>({ open: false, trip: null });
-  const [tariffs, setTariffs] = useState<null | 'welcome' | 'limit' | 'profile'>(null);
+  const [tariffs, setTariffs] = useState<null | 'limit' | 'profile'>(null);
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [splash, setSplash] = useState(true);
   const endSplash = useCallback(() => setSplash(false), []);
@@ -174,10 +174,8 @@ export default function App() {
 
   const signedIn = !!settings.user || settings.guest;
 
-  // Kirgandan keyin, birinchi marta — tariflar bilan tanishtirish
-  useEffect(() => {
-    if (loaded && !splash && signedIn && !settings.onboarded && tariffs === null) setTariffs('welcome');
-  }, [loaded, splash, signedIn, settings.onboarded]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Kirgandan keyin, birinchi marta — tariflar bilan tanishtirish (holatdan kelib chiqadi, effekt shart emas)
+  const tariffsReason = tariffs ?? (settings.onboarded ? null : 'welcome');
 
   const onSignedIn = (user: User, remember: boolean) => {
     patch({ user, remember, guest: false, name: user.name });
@@ -212,43 +210,43 @@ export default function App() {
 
   return (
     <CurrencyContext.Provider value={settings.currency}>
-    <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <SafeAreaView style={st.safe} edges={['top']}>
-        <View style={st.body}>
-          {!loaded ? (
-            <View style={st.center}>
-              <ActivityIndicator size="large" color={colors.primary} />
-            </View>
-          ) : (
-            screen()
-          )}
-        </View>
-        {loaded && !openTrip && <TabBar tab={tab} onChange={setTab} />}
-      </SafeAreaView>
-      <TripForm
-        visible={form.open}
-        defaultCurrency={settings.currency}
-        initial={form.trip}
-        preset={form.preset}
-        onClose={() => setForm({ open: false, trip: null })}
-        onSave={(t) => {
-          upsert(t);
-          setForm({ open: false, trip: null });
-          setOpenId(t.id);
-        }}
-      />
-      <TariffsSheet
-        visible={tariffs !== null}
-        reason={tariffs ?? 'profile'}
-        current={settings.tier}
-        onClose={() => {
-          if (tariffs === 'welcome') patch({ onboarded: true });
-          setTariffs(null);
-        }}
-      />
-      <ConfirmHost />
-    </SafeAreaProvider>
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <SafeAreaView style={st.safe} edges={['top']}>
+          <View style={st.body}>
+            {!loaded ? (
+              <View style={st.center}>
+                <ActivityIndicator size="large" color={colors.primary} />
+              </View>
+            ) : (
+              screen()
+            )}
+          </View>
+          {loaded && !openTrip && <TabBar tab={tab} onChange={setTab} />}
+        </SafeAreaView>
+        <TripForm
+          visible={form.open}
+          defaultCurrency={settings.currency}
+          initial={form.trip}
+          preset={form.preset}
+          onClose={() => setForm({ open: false, trip: null })}
+          onSave={(t) => {
+            upsert(t);
+            setForm({ open: false, trip: null });
+            setOpenId(t.id);
+          }}
+        />
+        <TariffsSheet
+          visible={tariffsReason !== null}
+          reason={tariffsReason ?? 'profile'}
+          current={settings.tier}
+          onClose={() => {
+            if (tariffsReason === 'welcome') patch({ onboarded: true });
+            setTariffs(null);
+          }}
+        />
+        <ConfirmHost />
+      </SafeAreaProvider>
     </CurrencyContext.Provider>
   );
 }

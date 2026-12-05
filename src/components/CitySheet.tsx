@@ -16,7 +16,12 @@ type Props = {
 /** Mashhur yo'nalish haqida qisqacha: rasm, tavsif va albatta ko'rish kerak bo'lgan joylar */
 export default function CitySheet({ city, onClose, onPlan }: Props) {
   const formatUsd = usePrice();
-  if (!city) return <Sheet visible={false} title="" onClose={onClose}>{null}</Sheet>;
+  if (!city)
+    return (
+      <Sheet visible={false} title="" onClose={onClose}>
+        {null}
+      </Sheet>
+    );
   const sights = city.places.filter((p) => p.kind !== 'ovqat');
   const food = city.places.length - sights.length;
   const top = sights.filter((p) => p.priority === 1).slice(0, 6);
@@ -67,7 +72,14 @@ const st = StyleSheet.create({
   statValue: { fontSize: 18, fontWeight: '800', color: colors.text },
   statLabel: { fontSize: 12, color: colors.muted },
   section: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 18, marginBottom: 6 },
-  place: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.border },
+  place: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 9,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   kind: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   placeName: { fontSize: 15, fontWeight: '600', color: colors.text },
   placeMeta: { fontSize: 12, color: colors.muted, marginTop: 2 },

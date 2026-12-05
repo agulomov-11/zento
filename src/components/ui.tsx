@@ -106,7 +106,12 @@ export function Field({ label, error, ...props }: TextInputProps & { label: stri
       <TextInput
         placeholderTextColor="#A0AEB5"
         {...props}
-        style={[s.input, noOutline, props.multiline && { minHeight: 70, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null]}
+        style={[
+          s.input,
+          noOutline,
+          props.multiline && { minHeight: 70, textAlignVertical: 'top' },
+          error ? { borderColor: colors.danger } : null,
+        ]}
       />
       {error ? <Text style={s.error}>{error}</Text> : null}
     </View>
@@ -176,7 +181,15 @@ export function ProgressBar({ value, color = colors.primary }: { value: number; 
 const s = StyleSheet.create({
   btn: { paddingVertical: 14, paddingHorizontal: 20, borderRadius: 999, alignItems: 'center' },
   iconBtnBorder: { borderWidth: 1, borderColor: colors.border },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
   pillText: { fontSize: 12, fontWeight: '700' },
   btnText: { fontSize: 16, fontWeight: '600' },
   label: { fontSize: 13, color: colors.muted, marginBottom: 6, fontWeight: '600' },

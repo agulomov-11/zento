@@ -68,7 +68,12 @@ export default function DateRangeCalendar({ destination, start, end, onChange, m
       </View>
 
       <View style={st.monthRow}>
-        <Pressable onPress={() => canPrev && shift(-1)} hitSlop={10} style={[st.nav, !canPrev && { opacity: 0.35 }]} accessibilityLabel="Oldingi oy">
+        <Pressable
+          onPress={() => canPrev && shift(-1)}
+          hitSlop={10}
+          style={[st.nav, !canPrev && { opacity: 0.35 }]}
+          accessibilityLabel="Oldingi oy"
+        >
           <Icon name="chevron-left" size={18} color="#fff" />
         </Pressable>
         <Text style={st.month}>
@@ -141,7 +146,14 @@ const st = StyleSheet.create({
   dateBig: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 1 },
   dateSub: { color: 'rgba(255,255,255,0.8)', fontSize: 12 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 4 },
-  nav: { width: 32, height: 32, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
+  nav: {
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   month: { color: '#fff', fontSize: 16, fontWeight: '800' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   week: { width: '14.2857%', textAlign: 'center', color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '700', paddingVertical: 6 },

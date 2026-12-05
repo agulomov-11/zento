@@ -5,18 +5,25 @@ import { Transit, TransitLink, TransitMode } from './types';
  * Bir hudud ichida — odatda piyoda. Aniq yo'l bo'lmasa — `fallback`.
  */
 
-const L = (a: string, b: string, mode: TransitMode, line: string, min: number, cost: number): TransitLink => ({ a, b, mode, line, min, cost });
+const L = (a: string, b: string, mode: TransitMode, line: string, min: number, cost: number): TransitLink => ({
+  a,
+  b,
+  mode,
+  line,
+  min,
+  cost,
+});
 
 export const TRANSIT: Record<string, Transit> = {
   istanbul: {
-    card: "Istanbulkart — metro, tramvay, parom, funikulyor va avtobusda yagona karta.",
+    card: 'Istanbulkart — metro, tramvay, parom, funikulyor va avtobusda yagona karta.',
     tips: [
       "Istanbulkart'ni bekatlardagi avtomatlardan oling; bitta kartadan bir necha kishi to'lashi mumkin.",
       "Taksida BiTaksi ilovasidan foydalaning — ko'chadagi taksilar yo'lni uzaytirishi mumkin.",
-      "Paromlar — eng arzon va eng chiroyli transport.",
+      'Paromlar — eng arzon va eng chiroyli transport.',
     ],
     links: [
-      L('Eski shahar', "Beyo'g'lu", 'tramvay', "T1 tramvay: Sultanahmet → Karaköy, keyin Tünel funikulyori", 20, 1),
+      L('Eski shahar', "Beyo'g'lu", 'tramvay', 'T1 tramvay: Sultanahmet → Karaköy, keyin Tünel funikulyori', 20, 1),
       L('Eski shahar', 'Bosfor', 'tramvay', 'T1 tramvay: Sultanahmet → Kabataş', 25, 1),
       L("Beyo'g'lu", 'Bosfor', 'funikulyor', 'F1 funikulyor: Taksim → Kabataş', 5, 1),
       L('Eski shahar', "Osiyo qirg'og'i", 'parom', 'Parom: Eminönü → Kadıköy', 25, 1),
@@ -30,9 +37,9 @@ export const TRANSIT: Record<string, Transit> = {
     card: 'AntalyaKart — tramvay va avtobuslarda.',
     tips: ["Kaleiçi va qirg'oq bo'yini piyoda aylanish qulay.", "Antik shaharlarga tur yoki ijaraga avtomobil bilan borgan ma'qul."],
     links: [
-      L('Kaleiçi', 'Shahar markazi', 'piyoda', 'Piyoda, Atatürk ko\'chasi bo\'ylab', 10, 0),
+      L('Kaleiçi', 'Shahar markazi', 'piyoda', "Piyoda, Atatürk ko'chasi bo'ylab", 10, 0),
       L('Kaleiçi', 'Konyaaltı', 'tramvay', 'Nostalji tramvayi: Kalekapısı → Muzey bekati', 20, 1),
-      L('Shahar markazi', 'Konyaaltı', 'tramvay', 'Nostalji tramvayi (qirg\'oq bo\'ylab)', 15, 1),
+      L('Shahar markazi', 'Konyaaltı', 'tramvay', "Nostalji tramvayi (qirg'oq bo'ylab)", 15, 1),
       L('Kaleiçi', 'Lara', 'avtobus', 'Lara avtobusi (Kalekapısı bekatidan)', 30, 1),
       L('Lara', 'Atrof', 'taksi', 'Tur yoki ijaraga avtomobil', 50, 30),
     ],
@@ -41,9 +48,9 @@ export const TRANSIT: Record<string, Transit> = {
   dubai: {
     card: 'Nol kartasi — metro, tramvay va avtobuslarda.',
     tips: [
-      "Metroda ovqatlanish va ichish taqiqlangan — jarima bor.",
-      "Metroda ayollar va bolalar uchun alohida vagon bor.",
-      "Yozda kunduzi 40°C dan oshadi — ochiq joylarni ertalab va kechqurunga qoldiring.",
+      'Metroda ovqatlanish va ichish taqiqlangan — jarima bor.',
+      'Metroda ayollar va bolalar uchun alohida vagon bor.',
+      'Yozda kunduzi 40°C dan oshadi — ochiq joylarni ertalab va kechqurunga qoldiring.',
     ],
     links: [
       L('Eski Dubay', 'Downtown', 'metro', 'Qizil liniya: BurJuman → Burj Khalifa/Dubai Mall', 20, 2),
@@ -51,16 +58,16 @@ export const TRANSIT: Record<string, Transit> = {
       L('Jumeira', 'Palma', 'taksi', 'Taksi yoki Careem', 15, 8),
       L('Palma', 'Marina', 'monorels', 'Palm monorelsi + Dubay tramvayi', 25, 6),
       L('Downtown', 'Marina', 'metro', 'Qizil liniya: Burj Khalifa → DMCC', 25, 2),
-      L('Downtown', "Cho'l", 'taksi', "Safari turi mehmonxonadan olib ketadi", 60, 0),
+      L('Downtown', "Cho'l", 'taksi', 'Safari turi mehmonxonadan olib ketadi', 60, 0),
     ],
     fallback: { mode: 'taksi', line: 'Taksi yoki Careem', min: 20, cost: 10 },
   },
   samarqand: {
-    card: "Taksi juda arzon — Yandex Go orqali chaqiring.",
+    card: 'Taksi juda arzon — Yandex Go orqali chaqiring.',
     tips: [
       "Yandex Go taksilari shahar ichida ~10–20 ming so'm.",
-      "Afrosiyob tezyurar poyezdi Toshkentdan ~2 soat — chiptani oldindan oling.",
-      "Registon, Bibixonim va Shohi Zinda bir-biriga yaqin — piyoda yurish qulay.",
+      'Afrosiyob tezyurar poyezdi Toshkentdan ~2 soat — chiptani oldindan oling.',
+      'Registon, Bibixonim va Shohi Zinda bir-biriga yaqin — piyoda yurish qulay.',
     ],
     links: [
       L('Registon', 'Shimoliy', 'piyoda', "Piyoda, Toshkent ko'chasi (piyodalar ko'chasi) bo'ylab", 15, 0),
@@ -71,10 +78,10 @@ export const TRANSIT: Record<string, Transit> = {
     fallback: { mode: 'taksi', line: 'Yandex Go taksi', min: 10, cost: 1.5 },
   },
   buxoro: {
-    card: 'Eski shahar to\'liq piyoda aylanadi; uzoqroq joylarga taksi.',
+    card: "Eski shahar to'liq piyoda aylanadi; uzoqroq joylarga taksi.",
     tips: ['Kechqurun Labi Hovuz atrofi eng jonli joy.', 'Yozda kunduzi juda issiq — ertalab va kechqurun yuring.'],
     links: [
-      L('Markaz', 'Ark atrofi', 'piyoda', "Piyoda, savdo gumbazlari orqali", 10, 0),
+      L('Markaz', 'Ark atrofi', 'piyoda', 'Piyoda, savdo gumbazlari orqali', 10, 0),
       L('Ark atrofi', 'Atrof', 'taksi', 'Yandex Go taksi', 20, 3),
       L('Markaz', 'Atrof', 'taksi', 'Yandex Go taksi', 25, 3),
     ],
@@ -82,11 +89,11 @@ export const TRANSIT: Record<string, Transit> = {
   },
   xiva: {
     card: "Ichan qal'a ichida faqat piyoda yuriladi.",
-    tips: ["Urganch aeroportidan Xivagacha taksi ~35 daqiqa.", "Umumiy chipta bilan ko'p muzeylarga kirasiz — uni yo'qotmang."],
+    tips: ['Urganch aeroportidan Xivagacha taksi ~35 daqiqa.', "Umumiy chipta bilan ko'p muzeylarga kirasiz — uni yo'qotmang."],
     links: [
       L("G'arbiy qism", 'Markaz', 'piyoda', 'Piyoda', 5, 0),
       L('Markaz', 'Sharqiy qism', 'piyoda', 'Piyoda', 5, 0),
-      L('Sharqiy qism', "Dishan qal'a", 'piyoda', "Piyoda, Polvon darvozasi orqali", 10, 0),
+      L('Sharqiy qism', "Dishan qal'a", 'piyoda', 'Piyoda, Polvon darvozasi orqali', 10, 0),
     ],
     fallback: { mode: 'piyoda', line: 'Piyoda', min: 10, cost: 0 },
   },
@@ -94,10 +101,10 @@ export const TRANSIT: Record<string, Transit> = {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [
       "Metroda va turistik joylarda cho'ntakkesarlardan ehtiyot bo'ling.",
-      "Muzeylarga vaqtli chiptani oldindan oling — navbatsiz kirasiz.",
+      'Muzeylarga vaqtli chiptani oldindan oling — navbatsiz kirasiz.',
     ],
     links: [
-      L('Markaz', 'Marais', 'piyoda', 'Piyoda, Sena qirg\'og\'i bo\'ylab', 15, 0),
+      L('Markaz', 'Marais', 'piyoda', "Piyoda, Sena qirg'og'i bo'ylab", 15, 0),
       L('Markaz', 'Eyfel', 'poyezd', 'RER C: Saint-Michel → Champ de Mars', 15, 2.5),
       L('Eyfel', 'Yelisey', 'metro', '6-liniya: Bir-Hakeim → Charles de Gaulle–Étoile', 15, 2.5),
       L('Markaz', 'Yelisey', 'metro', '1-liniya: Louvre-Rivoli → Charles de Gaulle–Étoile', 15, 2.5),
@@ -109,25 +116,25 @@ export const TRANSIT: Record<string, Transit> = {
     fallback: { mode: 'metro', line: 'Metro (Navigo Easy karta)', min: 25, cost: 2.5 },
   },
   rim: {
-    card: "BIT chiptasi 100 daqiqa amal qiladi — metro va avtobusda, chiqqanda tasdiqlang.",
+    card: 'BIT chiptasi 100 daqiqa amal qiladi — metro va avtobusda, chiqqanda tasdiqlang.',
     tips: [
       "Favvoralardan (nasoni) ichimlik suvi olsa bo'ladi — shisha oling.",
-      "Ibodatxonalarga yelka va tizza yopiq kiyimda kiring.",
+      'Ibodatxonalarga yelka va tizza yopiq kiyimda kiring.',
       "Markaz kichik — ko'p joylar orasida piyoda yurish metrodan tezroq.",
     ],
     links: [
       L('Antik Rim', 'Markaz', 'piyoda', 'Piyoda, Venetsiya maydoni orqali', 20, 0),
       L('Markaz', 'Trastevere', 'tramvay', '8-tramvay: Largo Argentina → Trastevere', 10, 1.6),
       L('Markaz', 'Vatikan', 'metro', 'A liniya: Spagna → Ottaviano', 10, 1.6),
-      L('Vatikan', 'Trastevere', 'piyoda', 'Piyoda, Tibr bo\'ylab', 25, 0),
-      L('Markaz', 'Borghese', 'piyoda', "Piyoda, Ispan zinapoyasidan Pincio orqali", 20, 0),
+      L('Vatikan', 'Trastevere', 'piyoda', "Piyoda, Tibr bo'ylab", 25, 0),
+      L('Markaz', 'Borghese', 'piyoda', 'Piyoda, Ispan zinapoyasidan Pincio orqali', 20, 0),
       L('Antik Rim', 'Vatikan', 'metro', 'B liniya → A liniya (Termini orqali)', 30, 1.6),
     ],
     fallback: { mode: 'avtobus', line: 'Avtobus yoki metro (BIT chipta)', min: 25, cost: 1.6 },
   },
   london: {
     card: "Bank kartasi bilan to'g'ridan-to'g'ri to'lang — kunlik limitdan oshmaydi (Oyster ham ishlaydi).",
-    tips: ['Eskalatorda o\'ng tomonda turing.', 'Muzeylarning ko\'pi bepul — ehson qutisi bor.', "Ob-havo tez o'zgaradi — soyabon oling."],
+    tips: ["Eskalatorda o'ng tomonda turing.", "Muzeylarning ko'pi bepul — ehson qutisi bor.", "Ob-havo tez o'zgaradi — soyabon oling."],
     links: [
       L('Westminster', 'West End', 'piyoda', 'Piyoda, Trafalgar maydoni orqali', 20, 0),
       L('Westminster', 'South Bank', 'piyoda', "Piyoda, Vestminster ko'prigi orqali", 10, 0),
@@ -140,8 +147,8 @@ export const TRANSIT: Record<string, Transit> = {
     fallback: { mode: 'metro', line: 'Metro (kontaktsiz karta)', min: 25, cost: 4 },
   },
   xelsinki: {
-    card: "HSL ilovasida AB zonali kunlik chipta oling — tramvay, metro va Suomenlinna paromi kiradi.",
-    tips: ["Qishda kun juda qisqa (~6 soat) — rejani yorug'likka moslang.", "Tramvay — markazdagi eng qulay transport."],
+    card: 'HSL ilovasida AB zonali kunlik chipta oling — tramvay, metro va Suomenlinna paromi kiradi.',
+    tips: ["Qishda kun juda qisqa (~6 soat) — rejani yorug'likka moslang.", 'Tramvay — markazdagi eng qulay transport.'],
     links: [
       L('Markaz', 'Bandargoh', 'piyoda', 'Piyoda', 5, 0),
       L('Bandargoh', 'Orollar', 'parom', 'HSL paromi: Kauppatori → Suomenlinna', 15, 3.5),
@@ -154,11 +161,11 @@ export const TRANSIT: Record<string, Transit> = {
     card: "T-money kartasi — metro va avtobusda; istalgan GS25 yoki CU do'konidan oling.",
     tips: [
       "Naver Map yoki KakaoMap ishlating — Google Maps Koreyada piyoda yo'lni to'liq ko'rsatmaydi.",
-      "Aeroportdan AREX ekspress poyezdi Seul stansiyasigacha ~45 daqiqa.",
+      'Aeroportdan AREX ekspress poyezdi Seul stansiyasigacha ~45 daqiqa.',
       "Metro bekatlarida chiqish raqamlari bor — qaysi chiqishdan chiqishni oldindan ko'ring.",
     ],
     links: [
-      L('Hongdae', 'Jongno', 'metro', "2-liniya → 3-liniya: Hongik Univ. → Gyeongbokgung", 30, 1.1),
+      L('Hongdae', 'Jongno', 'metro', '2-liniya → 3-liniya: Hongik Univ. → Gyeongbokgung', 30, 1.1),
       L('Jongno', 'Myeongdong', 'metro', '3-liniya → 4-liniya (Chungmuro orqali)', 15, 1.1),
       L('Myeongdong', 'Namsan', 'avtobus', "01A/01B Namsan avtobusi yoki kanat yo'li", 15, 1.1),
       L('Myeongdong', 'Gangnam', 'metro', '4-liniya → 2-liniya (Sadang orqali)', 35, 1.2),
@@ -169,14 +176,14 @@ export const TRANSIT: Record<string, Transit> = {
     fallback: { mode: 'metro', line: 'Metro (T-money karta)', min: 30, cost: 1.2 },
   },
   tbilisi: {
-    card: "Metromoney kartasi (yoki bank kartasi) — metro va avtobusda, bir safar ~$0,4.",
+    card: 'Metromoney kartasi (yoki bank kartasi) — metro va avtobusda, bir safar ~$0,4.',
     tips: [
       "Taksini Bolt ilovasi orqali chaqiring — ko'chadagi taksilar narxni oshiradi.",
       "Eski shahar tepalik va tosh ko'chalardan iborat — qulay poyabzal kiying.",
     ],
     links: [
       L('Abanotubani', 'Eski shahar', 'piyoda', 'Piyoda', 10, 0),
-      L('Eski shahar', 'Rustaveli', 'piyoda', "Piyoda, Ozodlik maydoni orqali", 15, 0),
+      L('Eski shahar', 'Rustaveli', 'piyoda', 'Piyoda, Ozodlik maydoni orqali', 15, 0),
       L('Abanotubani', 'Rustaveli', 'piyoda', 'Piyoda', 20, 0),
       L('Rustaveli', 'Vake', 'taksi', 'Bolt taksi yoki avtobus', 10, 3),
       L('Rustaveli', 'Atrof', 'avtobus', 'Metro Didube + Mtsxeta marshrutkasi', 40, 1),
@@ -185,7 +192,7 @@ export const TRANSIT: Record<string, Transit> = {
   },
   boku: {
     card: "BakiKart — metro va avtobusda; bitta kartadan bir necha kishi to'lashi mumkin.",
-    tips: ["Taksini Bolt yoki Uber orqali chaqiring.", "Boku — shamollar shahri: kuz va qishda shamoldan himoya kiyimi oling."],
+    tips: ['Taksini Bolt yoki Uber orqali chaqiring.', 'Boku — shamollar shahri: kuz va qishda shamoldan himoya kiyimi oling.'],
     links: [
       L('Ichari Shahar', 'Bulvar', 'piyoda', 'Piyoda', 5, 0),
       L('Bulvar', "Tog'li bog'", 'funikulyor', "Funikulyor: Bulvar → Tog'li bog'", 5, 1),
@@ -199,7 +206,7 @@ export const TRANSIT: Record<string, Transit> = {
   kualalumpur: {
     card: "Touch 'n Go kartasi — LRT, MRT, monorels va avtobusda.",
     tips: [
-      "GO KL bepul avtobuslari markazdagi asosiy joylarni aylanadi.",
+      'GO KL bepul avtobuslari markazdagi asosiy joylarni aylanadi.',
       "Aeroportdan KLIA Ekspress KL Sentral'gacha ~28 daqiqa.",
       "Tropik yomg'ir deyarli har kuni bo'ladi — soyabon oling.",
     ],
@@ -208,7 +215,7 @@ export const TRANSIT: Record<string, Transit> = {
       L('Bukit Bintang', 'Chinatown', 'metro', 'MRT Kajang liniyasi: Bukit Bintang → Pasar Seni', 10, 0.5),
       L('Chinatown', 'Merdeka', 'piyoda', 'Piyoda', 10, 0),
       L('KLCC', 'Merdeka', 'metro', 'LRT Kelana Jaya: KLCC → Masjid Jamek', 10, 0.5),
-      L('Merdeka', 'Atrof', 'poyezd', "KTM poyezdi: KL Sentral → Batu Caves", 35, 1),
+      L('Merdeka', 'Atrof', 'poyezd', 'KTM poyezdi: KL Sentral → Batu Caves', 35, 1),
     ],
     fallback: { mode: 'taksi', line: 'Grab taksi', min: 15, cost: 4 },
   },
@@ -216,12 +223,12 @@ export const TRANSIT: Record<string, Transit> = {
     card: "BTS uchun Rabbit kartasi; MRT'da bank kartasi bilan to'lash mumkin.",
     tips: [
       "Tuk-tukda narxni o'tirishdan oldin kelishing; 'bugun saroy yopiq' degan firibgarlarga ishonmang.",
-      "Ibodatxonalarga yelka va tizza yopiq kiyimda kiring.",
-      "Daryo kemalari tirbandliksiz va arzon.",
+      'Ibodatxonalarga yelka va tizza yopiq kiyimda kiring.',
+      'Daryo kemalari tirbandliksiz va arzon.',
     ],
     links: [
       L('Rattanakosin', "Daryo bo'yi", 'parom', 'Parom: Tha Tien → Wat Arun', 5, 0.2),
-      L('Rattanakosin', 'Chinatown', 'metro', 'MRT ko\'k liniya: Sanam Chai → Wat Mangkon', 10, 0.6),
+      L('Rattanakosin', 'Chinatown', 'metro', "MRT ko'k liniya: Sanam Chai → Wat Mangkon", 10, 0.6),
       L("Daryo bo'yi", 'Chinatown', 'parom', 'Chao Phraya Express: Ratchawong bandargohi', 15, 0.5),
       L("Daryo bo'yi", 'Siam', 'metro', 'BTS Silom liniyasi: Saphan Taksin → Siam', 15, 1.2),
       L('Chinatown', 'Siam', 'metro', "MRT ko'k liniya: Wat Mangkon → Sam Yan", 20, 0.8),
@@ -235,8 +242,8 @@ export const TRANSIT: Record<string, Transit> = {
     card: "Metro yo'q: mikroavtobuslar asosiy ko'chalar bo'ylab yuradi, qo'l ko'tarib to'xtating.",
     tips: [
       "Taksida narxni o'tirishdan oldin kelishing; mehmonxona transferi ko'pincha qulayroq.",
-      "Viza shartlarini sayohatdan oldin tekshiring.",
-      "Rif oyoq kiyimi oling — marjon va dengiz kirpilari oyoqni jarohatlaydi.",
+      'Viza shartlarini sayohatdan oldin tekshiring.',
+      'Rif oyoq kiyimi oling — marjon va dengiz kirpilari oyoqni jarohatlaydi.',
     ],
     links: [
       L('Eski bozor', 'Naama Bay', 'avtobus', 'Mikroavtobus (marshrutka)', 15, 0.5),
@@ -249,10 +256,10 @@ export const TRANSIT: Record<string, Transit> = {
   makka: {
     card: "Haramayn tezyurar poyezdi Makka va Madinani ~2,5 soatda bog'laydi; shahar ichida Careem yoki Uber.",
     tips: [
-      "Umra vizasi bilan Nusuk ilovasi orqali Ravza va boshqa ruxsatlarni oldindan oling.",
-      "Haramayn poyezdi chiptasini rasmiy saytdan oldindan oling — tez tugaydi.",
-      "Jidda aeroportidan Makkagacha ~1 soat; ehromni samolyotda yoki miqotda kiying.",
-      "Kunduzi juda issiq — tavof va ziyoratlarni tong va kechqurunga rejalang.",
+      'Umra vizasi bilan Nusuk ilovasi orqali Ravza va boshqa ruxsatlarni oldindan oling.',
+      'Haramayn poyezdi chiptasini rasmiy saytdan oldindan oling — tez tugaydi.',
+      'Jidda aeroportidan Makkagacha ~1 soat; ehromni samolyotda yoki miqotda kiying.',
+      'Kunduzi juda issiq — tavof va ziyoratlarni tong va kechqurunga rejalang.',
     ],
     links: [
       L('Masjid al-Haram', 'Makka atrofi', 'taksi', 'Careem/Uber yoki Makka avtobusi', 20, 6),
@@ -263,24 +270,24 @@ export const TRANSIT: Record<string, Transit> = {
     fallback: { mode: 'taksi', line: 'Careem yoki Uber', min: 20, cost: 7 },
   },
   moskva: {
-    card: "Troika kartasi — metro, avtobus va MCK halqa poyezdida.",
+    card: 'Troika kartasi — metro, avtobus va MCK halqa poyezdida.',
     tips: [
       "Xorijiy bank kartalari ishlamasligi mumkin — naqd pul va to'lov usulini oldindan hal qiling.",
-      "Taksini Yandex Go orqali chaqiring.",
+      'Taksini Yandex Go orqali chaqiring.',
       "Qishda −15°C gacha sovuq: issiq kiyim, shapka va qo'lqop oling.",
     ],
     links: [
       L('Qizil maydon', 'Zamoskvorechye', 'piyoda', "Piyoda, Katta Moskvoretskiy ko'prigi orqali", 15, 0),
       L('Qizil maydon', 'Arbat', 'metro', "Ko'k liniya: Ploshchad Revolyutsii → Arbatskaya", 10, 0.8),
       L('Zamoskvorechye', 'Arbat', 'metro', 'Halqa liniya: Oktyabrskaya → Park Kultury, keyin piyoda', 15, 0.8),
-      L('Arbat', 'Moskva-Siti', 'metro', "Filyovskaya liniya: Arbatskaya → Vystavochnaya", 15, 0.8),
+      L('Arbat', 'Moskva-Siti', 'metro', 'Filyovskaya liniya: Arbatskaya → Vystavochnaya', 15, 0.8),
       L('Qizil maydon', 'VDNX', 'metro', "To'q sariq liniya: Kitay-gorod → VDNKh", 20, 0.8),
       L('Qizil maydon', 'Atrof', 'poyezd', 'Elektrichka (Yaroslavl vokzali) yoki metro', 60, 5),
     ],
     fallback: { mode: 'metro', line: 'Metro (Troika karta)', min: 25, cost: 0.8 },
   },
   olmaota: {
-    card: "Onay kartasi — avtobus va metroda; Yandex Go taksilari arzon.",
+    card: 'Onay kartasi — avtobus va metroda; Yandex Go taksilari arzon.',
     tips: ["Shahar tog'ga qarab ko'tariladi: 'tepaga' — janub, tog' tomon.", "Tog'da ob-havo tez o'zgaradi — issiq kiyim oling."],
     links: [
       L('Markaz', "Ko'k-tobe", 'kanat', "Kanat yo'li (Abay prospekti, Respublika saroyi yonidan)", 6, 0),
@@ -291,19 +298,19 @@ export const TRANSIT: Record<string, Transit> = {
     fallback: { mode: 'taksi', line: 'Yandex Go taksi', min: 20, cost: 3 },
   },
   barselona: {
-    card: "T-casual (10 safar) kartasi — metro, avtobus va tramvayda.",
+    card: 'T-casual (10 safar) kartasi — metro, avtobus va tramvayda.',
     tips: [
       "Cho'ntakkesarlar ko'p: La Rambla va metroda telefon va hamyonni old cho'ntakda saqlang.",
-      "Ispanlar kech ovqatlanadi: tushlik ~14:00, kechki ovqat 21:00 dan.",
+      'Ispanlar kech ovqatlanadi: tushlik ~14:00, kechki ovqat 21:00 dan.',
     ],
     links: [
       L('Gotik kvartal', 'Barceloneta', 'piyoda', 'Piyoda, Via Laietana orqali', 15, 0),
-      L('Gotik kvartal', 'Eixample', 'metro', "L3 (yashil): Liceu → Passeig de Gràcia", 5, 1.3),
+      L('Gotik kvartal', 'Eixample', 'metro', 'L3 (yashil): Liceu → Passeig de Gràcia', 5, 1.3),
       L('Eixample', 'Gràcia', 'metro', 'L3: Passeig de Gràcia → Lesseps (Guel parki uchun 24-avtobus)', 15, 1.3),
       L('Gotik kvartal', 'Montjuïc', 'funikulyor', 'L3: Liceu → Paral·lel, keyin Montjuïc funikulyori', 15, 1.3),
       L('Eixample', 'Barceloneta', 'metro', 'L4 (sariq): Passeig de Gràcia → Barceloneta', 10, 1.3),
       L('Montjuïc', 'Atrof', 'poyezd', "R5 poyezdi Plaça Espanya'dan (Monserrat)", 90, 25),
-      L('Eixample', 'Atrof', 'metro', 'L5 (ko\'k): Sagrada Família → Collblanc (Kamp Nou)', 20, 1.3),
+      L('Eixample', 'Atrof', 'metro', "L5 (ko'k): Sagrada Família → Collblanc (Kamp Nou)", 20, 1.3),
     ],
     fallback: { mode: 'metro', line: 'Metro (T-casual karta)', min: 20, cost: 1.3 },
   },

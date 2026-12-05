@@ -17,9 +17,9 @@ export const MIN_PACE = 2;
 export const MAX_PACE = 6;
 
 export const STYLE_INFO: Record<BudgetStyle, { label: string; icon: string; hint: string }> = {
-  1: { label: 'Tejamkor', icon: '🎒', hint: "Bepul joylar va arzon mahalliy taomlar" },
-  2: { label: "O'rtacha", icon: '🧳', hint: "Asosiy pullik joylar va yaxshi restoranlar" },
-  3: { label: 'Hashamatli', icon: '💎', hint: "Eng yaxshi tajribalar va mashhur restoranlar" },
+  1: { label: 'Tejamkor', icon: '🎒', hint: 'Bepul joylar va arzon mahalliy taomlar' },
+  2: { label: "O'rtacha", icon: '🧳', hint: 'Asosiy pullik joylar va yaxshi restoranlar' },
+  3: { label: 'Hashamatli', icon: '💎', hint: 'Eng yaxshi tajribalar va mashhur restoranlar' },
 };
 
 export const KIND_ICON: Record<string, string> = {
@@ -41,10 +41,33 @@ export const MEAL_LABEL: Record<MealType, string> = { tushlik: 'Tushlik', kechki
 // ───────────── Shaharni topish ─────────────
 
 const COUNTRY_WORDS = new Set([
-  'turkiya', 'turkey', 'turkiye', 'турция', 'baa', 'uae', 'birlashgan arab amirliklari', 'оаэ',
-  'fransiya', 'france', 'франция', 'italiya', 'italy', 'italia', 'италия', 'angliya', 'england',
-  'buyuk britaniya', 'uk', 'britaniya', 'англия', 'finlandiya', 'finland', 'suomi', 'финляндия',
-  'fillandiya', 'finlyandiya',
+  'turkiya',
+  'turkey',
+  'turkiye',
+  'турция',
+  'baa',
+  'uae',
+  'birlashgan arab amirliklari',
+  'оаэ',
+  'fransiya',
+  'france',
+  'франция',
+  'italiya',
+  'italy',
+  'italia',
+  'италия',
+  'angliya',
+  'england',
+  'buyuk britaniya',
+  'uk',
+  'britaniya',
+  'англия',
+  'finlandiya',
+  'finland',
+  'suomi',
+  'финляндия',
+  'fillandiya',
+  'finlyandiya',
 ]);
 
 const norm = (s: string) =>
@@ -81,11 +104,14 @@ export type PaceInfo = { pace: number; note: string | null };
 
 const isSight = (a: Activity) => !!a.placeId && a.kind !== 'ovqat';
 
+/** Rejalashtirish uchun sayohatdan faqat shu maydonlar kerak (jomadon, xarajatlar va h.k. ta'sir qilmaydi) */
+export type PlanInput = Pick<Trip, 'activities' | 'startDate' | 'endDate' | 'style'>;
+
 /**
  * Oldingi kunlarda nechta ishga ulgurganiga qarab yangi tempni hisoblaydi.
  * Hammasiga ulgurgan bo'lsa — bittaga ko'proq; ulgurmagan bo'lsa — ulgurgancha.
  */
-export function computePace(trip: Trip, date: string): PaceInfo {
+export function computePace(trip: PlanInput, date: string): PaceInfo {
   const today = todayISO();
   const ref = date < today ? date : today;
   const pastDays = tripDays(trip.startDate, trip.endDate)
@@ -140,22 +166,20 @@ const fmtTime = (min: number) => {
 };
 
 /** Sayohatning reja tuzish mumkin bo'lgan birinchi kuni (bugun yoki boshlanish kuni) */
-export function firstPlannableDay(trip: Trip): string | null {
+export function firstPlannableDay(trip: PlanInput): string | null {
   const today = todayISO();
   if (today > trip.endDate) return null;
   return today < trip.startDate ? trip.startDate : today;
 }
 
 /** Allaqachon rejaga kiritilgan (yoki bajarilgan) joylar */
-function plannedPlaceIds(trip: Trip): Set<string> {
+function plannedPlaceIds(trip: PlanInput): Set<string> {
   const today = todayISO();
-  return new Set(
-    trip.activities.filter((a) => a.placeId && (a.done || a.date >= today)).map((a) => a.placeId as string)
-  );
+  return new Set(trip.activities.filter((a) => a.placeId && (a.done || a.date >= today)).map((a) => a.placeId as string));
 }
 
 /** O'tgan kunlarda ulgurilmagan joylar — keyingi kunga o'tkaziladi */
-export function missedActivities(trip: Trip): Activity[] {
+export function missedActivities(trip: PlanInput): Activity[] {
   const today = todayISO();
   return trip.activities.filter((a) => isSight(a) && !a.done && a.date < today);
 }
@@ -254,7 +278,7 @@ export function nearbyMeals(city: City, meal: MealType, areas: string[], style: 
 }
 
 /** Bitta kun uchun taklif tuzadi */
-export function suggestDay(trip: Trip, city: City, date: string, used?: Used, paceOverride?: PaceInfo): DayPlan {
+export function suggestDay(trip: PlanInput, city: City, date: string, used?: Used, paceOverride?: PaceInfo): DayPlan {
   const style: BudgetStyle = trip.style ?? 2;
   const pace = paceOverride ?? computePace(trip, date);
   const usedPlaces = new Set([...plannedPlaceIds(trip), ...(used?.places ?? [])]);
@@ -263,8 +287,7 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
     ...trip.activities.filter((a) => a.kind === 'ovqat' && a.placeId).map((a) => a.placeId as string),
   ]);
   /** Byudjetga qarab ustuvorlik: tejamkorga qimmat joylar pastroq, hashamatliga tajribalar yuqoriroq */
-  const eff = (p: Place) =>
-    p.priority + (style === 1 && p.cost >= 30 ? 1.5 : 0) - (style === 3 && p.kind === 'tajriba' ? 0.5 : 0);
+  const eff = (p: Place) => p.priority + (style === 1 && p.cost >= 30 ? 1.5 : 0) - (style === 3 && p.kind === 'tajriba' ? 0.5 : 0);
 
   // Shu kunda allaqachon rejalashtirilgan joylar
   const existing = trip.activities.filter((a) => a.date === date && isSight(a));
@@ -292,7 +315,7 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
       !usedPlaces.has(p.id) &&
       isOpen(p, date) &&
       // Tejamkor uslubda juda qimmat, majburiy bo'lmagan joylar taklif qilinmaydi
-      !(style === 1 && p.cost >= 50 && p.priority > 1)
+      !(style === 1 && p.cost >= 50 && p.priority > 1),
   );
   const maxHours = Math.min(11, 2.2 * pace.pace + 1);
   let hours = chosen.reduce((h, p) => h + p.hours, 0) + existing.length * 1.5;
@@ -319,9 +342,7 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
   if (area && freeSlots > 0) {
     const ordered = [...candidates].sort(
       (a, b) =>
-        areaDistance(city, area as string, a.area) - areaDistance(city, area as string, b.area) ||
-        eff(a) - eff(b) ||
-        a.hours - b.hours
+        areaDistance(city, area as string, a.area) - areaDistance(city, area as string, b.area) || eff(a) - eff(b) || a.hours - b.hours,
     );
     // Avval tanlangan va qo'shni hududlar, joy qolsa — bir qadam uzoqroqlari ham
     for (const maxDist of [1, 2]) {
@@ -353,13 +374,17 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
   // 4) Almashtirish uchun variantlar
   const alternatives = candidates
     .filter((p) => !usedPlaces.has(p.id) && sameRegion(city, area, p.area))
-    .sort(
-      (a, b) =>
-        (area ? areaDistance(city, area, a.area) - areaDistance(city, area, b.area) : 0) || eff(a) - eff(b)
-    )
+    .sort((a, b) => (area ? areaDistance(city, area, a.area) - areaDistance(city, area, b.area) : 0) || eff(a) - eff(b))
     .slice(0, 6);
   const mealAlternatives = city.places
-    .filter((p) => p.kind === 'ovqat' && p.id !== lunch?.id && p.id !== dinner?.id && (p.tier ?? 2) <= Math.max(style, 1) && sameRegion(city, area, p.area))
+    .filter(
+      (p) =>
+        p.kind === 'ovqat' &&
+        p.id !== lunch?.id &&
+        p.id !== dinner?.id &&
+        (p.tier ?? 2) <= Math.max(style, 1) &&
+        sameRegion(city, area, p.area),
+    )
     .sort((a, b) => Math.abs((a.tier ?? 2) - style) - Math.abs((b.tier ?? 2) - style))
     .slice(0, 6);
 
@@ -375,7 +400,7 @@ export function suggestDay(trip: Trip, city: City, date: string, used?: Used, pa
 }
 
 /** Butun sayohat uchun (bo'sh kunlarga) reja taklifi */
-export function suggestTrip(trip: Trip, city: City): DayPlan[] {
+export function suggestTrip(trip: PlanInput, city: City): DayPlan[] {
   const first = firstPlannableDay(trip);
   if (!first) return [];
   const used: Used = { places: new Set(), meals: new Set() };
@@ -390,7 +415,7 @@ export function suggestTrip(trip: Trip, city: City): DayPlan[] {
  * Bitta kun uchun taklif, lekin butun sayohat kontekstida: oldingi (hali rejasiz)
  * kunlarga taklif qilinadigan joylar va restoranlar bu kunga takrorlanmaydi.
  */
-export function suggestDayInTrip(trip: Trip, city: City, date: string): DayPlan {
+export function suggestDayInTrip(trip: PlanInput, city: City, date: string): DayPlan {
   const first = firstPlannableDay(trip);
   if (!first || date <= first) return suggestDay(trip, city, date);
   const used: Used = { places: new Set(), meals: new Set() };
@@ -435,7 +460,7 @@ export function toActivity(item: PlanItem, date: string): Activity {
 export function applyPlan(trip: Trip, date: string, items: PlanItem[]): Trip {
   const moved = new Map(items.filter((i) => i.carriedActivityId).map((i) => [i.carriedActivityId as string, i]));
   const activities = trip.activities.map((a) =>
-    moved.has(a.id) ? { ...a, date, time: (moved.get(a.id) as PlanItem).time, done: false } : a
+    moved.has(a.id) ? { ...a, date, time: (moved.get(a.id) as PlanItem).time, done: false } : a,
   );
   const added = items.filter((i) => !i.carriedActivityId).map((i) => toActivity(i, date));
   return { ...trip, activities: [...activities, ...added] };

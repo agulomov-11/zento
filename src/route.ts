@@ -50,7 +50,7 @@ export function legBetween(city: City | null, a: string | null, b: string | null
   if (link) return { mode: link.mode, line: link.line, min: link.min, cost: link.cost, approx: false };
   // Uzoq hududlar (masalan, Makka ↔ Madina) orasida umumiy taksi taklif qilmaymiz
   if (city.regions && regionOf(city, a) !== regionOf(city, b)) {
-    return { mode: 'taksi', line: 'Shaharlararo yo\'l — xaritada tekshiring', min: 0, cost: 0, approx: true };
+    return { mode: 'taksi', line: "Shaharlararo yo'l — xaritada tekshiring", min: 0, cost: 0, approx: true };
   }
   return { ...t.fallback, approx: true };
 }

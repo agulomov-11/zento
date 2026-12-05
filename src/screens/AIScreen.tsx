@@ -1,5 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  ScrollViewInstance,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Trip } from '../types';
 import { colors, noOutline, shadow } from '../theme';
@@ -28,7 +39,7 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
   const today = todayISO();
   const current = useMemo(
     () => trips.filter((t) => t.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate)),
-    [trips, today]
+    [trips, today],
   );
   const [tripId, setTripId] = useState<string | null>(current[0]?.id ?? null);
   const trip = trips.find((t) => t.id === tripId) ?? null;
@@ -39,9 +50,12 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
   const left = aiLeft(settings);
   const limit = aiLimit(settings);
 
-  useEffect(() => {
-    if (!messages.length) setChips(starterChips(trip));
-  }, [tripId]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Sayohat almashganda — suhbat hali boshlanmagan bo'lsa, tayyor savollar ham yangilanadi */
+  const pickTrip = (id: string | null) => {
+    if (id === tripId) return;
+    setTripId(id);
+    if (!messages.length) setChips(starterChips(trips.find((t) => t.id === id) ?? null));
+  };
 
   const send = async (q: string) => {
     const question = q.trim();
@@ -108,15 +122,17 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
 
       {current.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.tripsWrap} contentContainerStyle={st.trips}>
-          {[...current.map((t) => ({ id: t.id as string | null, label: t.destination.split(',')[0] })), { id: null, label: 'Umumiy' }].map((t) => {
-            const active = t.id === tripId;
-            return (
-              <Pressable key={t.id ?? 'none'} onPress={() => setTripId(t.id)} style={[st.tripChip, active && st.tripChipActive]}>
-                {t.id && <Icon name="map-pin" size={13} color={active ? '#fff' : colors.muted} />}
-                <Text style={[st.tripChipText, active && { color: '#fff' }]}>{t.label}</Text>
-              </Pressable>
-            );
-          })}
+          {[...current.map((t) => ({ id: t.id as string | null, label: t.destination.split(',')[0] })), { id: null, label: 'Umumiy' }].map(
+            (t) => {
+              const active = t.id === tripId;
+              return (
+                <Pressable key={t.id ?? 'none'} onPress={() => pickTrip(t.id)} style={[st.tripChip, active && st.tripChipActive]}>
+                  {t.id && <Icon name="map-pin" size={13} color={active ? '#fff' : colors.muted} />}
+                  <Text style={[st.tripChipText, active && { color: '#fff' }]}>{t.label}</Text>
+                </Pressable>
+              );
+            },
+          )}
         </ScrollView>
       )}
 
@@ -157,7 +173,11 @@ export default function AIScreen({ trips, settings, messages, setMessages, onSpe
                   onPress={() => act(m, a)}
                   style={({ pressed }) => [st.action, done && st.actionDone, pressed && { opacity: 0.85 }]}
                 >
-                  <Icon name={done ? 'check' : a.type === 'addPlan' ? 'plus-circle' : a.type === 'openShop' ? 'shopping-bag' : 'map'} size={16} color={done ? colors.aurora : '#fff'} />
+                  <Icon
+                    name={done ? 'check' : a.type === 'addPlan' ? 'plus-circle' : a.type === 'openShop' ? 'shopping-bag' : 'map'}
+                    size={16}
+                    color={done ? colors.aurora : '#fff'}
+                  />
                   <Text style={[st.actionText, done && { color: colors.aurora }]}>{done ? "Rejaga qo'shildi" : a.label}</Text>
                 </Pressable>
               );
@@ -212,17 +232,44 @@ const st = StyleSheet.create({
   lockIcon: { width: 76, height: 76, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   lockTitle: { fontSize: 21, fontWeight: '800', color: colors.text, textAlign: 'center' },
   lockText: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20 },
-  lockBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, paddingHorizontal: 22, marginTop: 8 },
+  lockBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingVertical: 14,
+    paddingHorizontal: 22,
+    marginTop: 8,
+  },
   lockBtnText: { color: '#fff', fontSize: 15, fontWeight: '800' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 10 },
   logo: { width: 44, height: 44, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 22, fontWeight: '800', color: colors.text },
   subtitle: { fontSize: 13, color: colors.muted },
-  counter: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.primaryLight, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  counter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
   counterText: { fontSize: 13, fontWeight: '800', color: colors.primary },
   tripsWrap: { flexGrow: 0 },
   trips: { gap: 8, paddingHorizontal: 20, paddingBottom: 8 },
-  tripChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  tripChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   tripChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tripChipText: { fontSize: 13, fontWeight: '700', color: colors.text },
   list: { padding: 20, paddingTop: 8, gap: 10 },
@@ -236,15 +283,52 @@ const st = StyleSheet.create({
   user: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 6 },
   bot: { alignSelf: 'flex-start', backgroundColor: colors.card, borderBottomLeftRadius: 6, ...shadow },
   msg: { fontSize: 15, color: colors.text, lineHeight: 21 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, marginTop: 10 },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    marginTop: 10,
+  },
   actionDone: { backgroundColor: colors.auroraLight },
   actionText: { color: '#fff', fontWeight: '800', fontSize: 14 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   typingText: { fontSize: 13, color: colors.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 },
-  chip: { borderRadius: 999, borderWidth: 1.5, borderColor: colors.primary, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: colors.card },
+  chip: {
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    backgroundColor: colors.card,
+  },
   chipText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card },
-  input: { flex: 1, maxHeight: 110, minHeight: 44, backgroundColor: '#F7F7FC', borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15, color: colors.text },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  input: {
+    flex: 1,
+    maxHeight: 110,
+    minHeight: 44,
+    backgroundColor: '#F7F7FC',
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    fontSize: 15,
+    color: colors.text,
+  },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
 });

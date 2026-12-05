@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CITIES, POPULAR } from '../destinations/data';
 import { City } from '../destinations/types';
@@ -23,10 +23,16 @@ const ORDERED: City[] = [
 ];
 
 export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }: Props) {
+  return (
+    <Sheet visible={visible} title="Qayerga borasiz?" onClose={onClose}>
+      <SearchBody onPick={onPick} onNewTrip={onNewTrip} />
+    </Sheet>
+  );
+}
+
+/** Qidiruv tarkibi: Sheet har ochilganda yangidan o'rnatiladi, shuning uchun so'rov bo'sh boshlanadi */
+function SearchBody({ onPick, onNewTrip }: Pick<Props, 'onPick' | 'onNewTrip'>) {
   const [q, setQ] = useState('');
-  useEffect(() => {
-    if (visible) setQ('');
-  }, [visible]);
 
   const list = useMemo(() => {
     const k = norm(q);
@@ -36,7 +42,7 @@ export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }:
   const typed = q.trim();
 
   return (
-    <Sheet visible={visible} title="Qayerga borasiz?" onClose={onClose}>
+    <>
       <View style={st.search}>
         <Icon name="search" size={18} color={colors.muted} />
         <TextInput
@@ -82,18 +88,24 @@ export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }:
           </View>
           <View style={{ flex: 1 }}>
             <Text style={st.newTitle}>“{typed}”ga sayohat tuzish</Text>
-            <Text style={st.newSub}>
-              Bu shahar hali bazada yo'q — Zento AI to'liq reja tuzib beradi (tez orada)
-            </Text>
+            <Text style={st.newSub}>Bu shahar hali bazada yo'q — Zento AI to'liq reja tuzib beradi (tez orada)</Text>
           </View>
         </Pressable>
       )}
-    </Sheet>
+    </>
   );
 }
 
 const st = StyleSheet.create({
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg, borderRadius: 999, paddingHorizontal: 16, marginBottom: 10 },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.bg,
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    marginBottom: 10,
+  },
   input: { flex: 1, minWidth: 0, fontSize: 16, color: colors.text, paddingVertical: 12 },
   caption: { fontSize: 13, color: colors.muted, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
@@ -102,7 +114,15 @@ const st = StyleSheet.create({
   country: { fontSize: 13, color: colors.muted, marginTop: 2 },
   badge: { backgroundColor: colors.primaryLight, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 11, fontWeight: '800', color: colors.primary },
-  newTrip: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, backgroundColor: colors.primaryLight, borderRadius: 18, padding: 12 },
+  newTrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 10,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 18,
+    padding: 12,
+  },
   newIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   newTitle: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
   newSub: { fontSize: 12, color: colors.muted, marginTop: 2 },

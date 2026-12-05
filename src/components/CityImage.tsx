@@ -21,7 +21,7 @@ const memo = new Map<string, string | null>();
 /** Bazada yo'q shahar uchun rasmni Vikipediyadan olib, telefonda saqlab qo'yadi */
 function useRemotePhoto(name: string | null): string | null {
   const key = name ? name.trim().split(',')[0].trim() : '';
-  const [uri, setUri] = useState<string | null>(key ? memo.get(key) ?? null : null);
+  const [uri, setUri] = useState<string | null>(key ? (memo.get(key) ?? null) : null);
   useEffect(() => {
     if (!key || memo.has(key)) return;
     let alive = true;
@@ -36,7 +36,7 @@ function useRemotePhoto(name: string | null): string | null {
         }
         const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(key)}`);
         const data = res.ok ? await res.json() : null;
-        const url: string = data?.type === 'standard' ? data?.thumbnail?.source ?? '' : '';
+        const url: string = data?.type === 'standard' ? (data?.thumbnail?.source ?? '') : '';
         memo.set(key, url || null);
         await AsyncStorage.setItem(storeKey, url);
         if (alive) setUri(url || null);
@@ -63,7 +63,12 @@ export default function CityImage({ cityId, destination, style, shade, children 
       {source ? (
         <Image source={source} style={st.img} resizeMode="cover" />
       ) : (
-        <LinearGradient colors={['#141432', '#3B3B9E', '#1FB38E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, st.center]}>
+        <LinearGradient
+          colors={['#141432', '#3B3B9E', '#1FB38E']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFill, st.center]}
+        >
           <Feather name="map-pin" size={26} color="rgba(255,255,255,0.75)" />
         </LinearGradient>
       )}

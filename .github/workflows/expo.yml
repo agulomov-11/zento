@@ -16,6 +16,12 @@ jobs:
           cache: npm
       - run: npm ci
       - name: TypeScript tekshiruvi
-        run: npx tsc --noEmit
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier (formatlash)
+        run: npm run format:check
+      - name: Expo Doctor
+        run: npx --yes expo-doctor
       - name: Web build
         run: npx expo export --platform web

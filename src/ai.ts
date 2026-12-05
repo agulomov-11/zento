@@ -39,10 +39,16 @@ const formatUsd = (usd: number) => formatPrice(usd, currency);
 /** Suhbat boshlash uchun tayyor savollar (sayohatga qarab) */
 export function starterChips(trip: Trip | null): string[] {
   if (!trip) {
-    return ['Qayerga borsam bo\'ladi?', 'Dekabrda qayer issiq?', 'Arzon yo\'nalishlar', 'Jomadonga nima olay?'];
+    return ["Qayerga borsam bo'ladi?", 'Dekabrda qayer issiq?', "Arzon yo'nalishlar", 'Jomadonga nima olay?'];
   }
   const city = trip.destination.split(',')[0];
-  return [`${city}: bugungi reja`, 'Halol ovqat qayerda?', 'Butun sayohat qanchaga tushadi?', 'Chipta va mehmonxona', 'Jomadonga nima olay?'];
+  return [
+    `${city}: bugungi reja`,
+    'Halol ovqat qayerda?',
+    'Butun sayohat qanchaga tushadi?',
+    'Chipta va mehmonxona',
+    'Jomadonga nima olay?',
+  ];
 }
 
 const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
@@ -59,8 +65,7 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
 
   if (has(q, 'chipta', 'mehmonxona', 'bron', 'avia', 'samolyot', 'otel', 'hotel', 'poyezd')) {
     return {
-      text:
-        'Mehmonxona, aviachipta va joylarga oldindan chiptalar uchun «Xaridlar» bo\'limida tayyor havolalar bor — shahar va sanalaringiz allaqachon to\'ldirilgan. Zento o\'zi sotmaydi, eng yaxshi saytlarga yo\'naltiradi.',
+      text: "Mehmonxona, aviachipta va joylarga oldindan chiptalar uchun «Xaridlar» bo'limida tayyor havolalar bor — shahar va sanalaringiz allaqachon to'ldirilgan. Zento o'zi sotmaydi, eng yaxshi saytlarga yo'naltiradi.",
       actions: [{ type: 'openShop', label: 'Xaridlarni ochish' }],
       chips: ['Halol ovqat qayerda?', 'Jomadonga nima olay?'],
     };
@@ -87,7 +92,7 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
     if (trip) {
       return {
         text: `«${trip.destination}» hozircha Zento bazasida yo'q, shuning uchun tayyor reja tuza olmayman. Rejani o'zingiz qo'shishingiz mumkin — Claude ulanganda istalgan shahar uchun reja tuzib beraman.`,
-        chips: ['Qayerga borsam bo\'ladi?'],
+        chips: ["Qayerga borsam bo'ladi?"],
       };
     }
     return askCity('rejani');
@@ -98,8 +103,7 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
   if (has(q, 'qayer', 'yonalish', 'maslahat', 'tavsiya', 'arzon', 'issiq', 'dam ol')) return ideas(q);
 
   return {
-    text:
-      'Men sayohatingizni rejalashtirishda yordam beraman:\n• kunlik reja tuzaman va bir bosishda rejaga qo\'shaman\n• ovqatlanish joylarini topaman\n• xarajatni hisoblayman\n• jomadon ro\'yxatini tayyorlayman\n\nQuyidagi savollardan birini tanlang yoki o\'zingiz yozing.',
+    text: "Men sayohatingizni rejalashtirishda yordam beraman:\n• kunlik reja tuzaman va bir bosishda rejaga qo'shaman\n• ovqatlanish joylarini topaman\n• xarajatni hisoblayman\n• jomadon ro'yxatini tayyorlayman\n\nQuyidagi savollardan birini tanlang yoki o'zingiz yozing.",
     chips: starterChips(trip),
   };
 }
@@ -107,7 +111,7 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
 function askCity(what: string): AIReply {
   return {
     text: `Qaysi shahar uchun ${what} aytay? Avval sayohat qo'shing yoki shahar nomini yozing — masalan, «Istanbulda ovqat».`,
-    chips: ['Istanbulda ovqat', 'Samarqand haqida', 'Qayerga borsam bo\'ladi?'],
+    chips: ['Istanbulda ovqat', 'Samarqand haqida', "Qayerga borsam bo'ladi?"],
   };
 }
 
@@ -129,7 +133,7 @@ function dayPlan(trip: Trip, city: City, tomorrow: boolean): AIReply {
   const lines = plan.items.map((it) => `${it.time}  ${placeIcon(it.place)} ${it.place.name} · ${formatUsd(it.place.cost)}`);
   return {
     text: `${formatDate(date, true)} — ${plan.area ? areaLabel(plan.area) : city.name}:\n\n${lines.join('\n')}\n\nTaxminiy xarajat: ${formatUsd(plan.estCost)} (1 kishi). ${plan.pace.note ?? ''}`.trim(),
-    actions: [{ type: 'addPlan', label: 'Rejaga qo\'shish', tripId: trip.id, date, items: plan.items }],
+    actions: [{ type: 'addPlan', label: "Rejaga qo'shish", tripId: trip.id, date, items: plan.items }],
     chips: tomorrow ? ['Butun sayohat qanchaga tushadi?', 'Chipta va mehmonxona'] : ['Ertangi reja', 'Halol ovqat qayerda?'],
   };
 }
@@ -148,8 +152,9 @@ function food(city: City, style: 1 | 2 | 3): AIReply {
     block('Tushlik', pick('tushlik')),
     block('Kechki ovqat', pick('kechki')),
     block('Shirinlik', pick('shirinlik')),
-    city.country === "O'zbekiston" || ['Turkiya', 'BAA', 'Ozarbayjon', 'Malayziya', 'Misr', 'Saudiya Arabistoni', "Qozog'iston"].includes(city.country)
-      ? 'Bu yerda ko\'pchilik joylar halol.'
+    city.country === "O'zbekiston" ||
+    ['Turkiya', 'BAA', 'Ozarbayjon', 'Malayziya', 'Misr', 'Saudiya Arabistoni', "Qozog'iston"].includes(city.country)
+      ? "Bu yerda ko'pchilik joylar halol."
       : 'Halol joyni aniq bilish uchun menyu yoki eshikdagi «Halal» belgisini tekshiring.',
   ]
     .filter(Boolean)
@@ -171,7 +176,7 @@ function budget(trip: Trip, city: City): AIReply {
       `• Jami (mehmonxona va chiptasiz): ${formatUsd(planned + suggested)}\n` +
       (spent ? `\nHozircha sarflangan: ${spent.toLocaleString('uz-UZ')} ${trip.currency}` : '') +
       '\n\nMehmonxona va chipta narxini «Xaridlar»dagi saytlarda solishtiring.',
-    actions: [{ type: 'openShop', label: 'Narxlarni ko\'rish' }],
+    actions: [{ type: 'openShop', label: "Narxlarni ko'rish" }],
     chips: ['Bugungi reja', 'Halol ovqat qayerda?'],
   };
 }
@@ -197,7 +202,11 @@ function cityIntro(city: City): AIReply {
 function ideas(q: string): AIReply {
   const warm = ['dubai', 'sharm', 'bangkok', 'kualalumpur', 'antalya'];
   const cheap = ['tbilisi', 'boku', 'olmaota', 'samarqand', 'buxoro', 'xiva'];
-  const ids = has(q, 'issiq', 'dengiz', 'qish', 'dekabr', 'yanvar') ? warm : has(q, 'arzon', 'tejam') ? cheap : ['istanbul', 'seul', 'parij', 'makka', 'tbilisi'];
+  const ids = has(q, 'issiq', 'dengiz', 'qish', 'dekabr', 'yanvar')
+    ? warm
+    : has(q, 'arzon', 'tejam')
+      ? cheap
+      : ['istanbul', 'seul', 'parij', 'makka', 'tbilisi'];
   const list = ids.map((id) => CITIES.find((c) => c.id === id)).filter(Boolean) as City[];
   return {
     text: `Sizga yoqishi mumkin:\n\n${list.map((c) => `${c.flag} ${c.name} — ${c.intro.split('.')[0]}.`).join('\n')}\n\nQaysi biri haqida batafsil aytay?`,
@@ -206,13 +215,21 @@ function ideas(q: string): AIReply {
 }
 
 function packing(trip: Trip | null, city: City | null): AIReply {
-  const base = ['Pasport (amal qilish muddati 6 oydan ko\'p)', 'Chipta va bron nusxalari telefonda', 'Powerbank va adapter', 'Qulay yurish poyabzali', 'Dori-darmon aptechkasi'];
+  const base = [
+    "Pasport (amal qilish muddati 6 oydan ko'p)",
+    'Chipta va bron nusxalari telefonda',
+    'Powerbank va adapter',
+    'Qulay yurish poyabzali',
+    'Dori-darmon aptechkasi',
+  ];
   const extra: string[] = [];
   const month = trip ? Number(trip.startDate.slice(5, 7)) : new Date().getMonth() + 1;
   const winter = month <= 2 || month === 12;
   if (city?.id === 'makka') extra.push('Ehrom (erkaklar uchun)', 'Yengil oyoq kiyim', 'Kichik gilamcha va tasbeh');
-  else if (city && ['xelsinki', 'moskva', 'olmaota', 'seul', 'london'].includes(city.id) && winter) extra.push('Issiq kurtka, shapka, qo\'lqop', 'Termo ichki kiyim');
-  else if (city && ['dubai', 'sharm', 'bangkok', 'kualalumpur', 'antalya'].includes(city.id)) extra.push('Quyoshdan himoya kremi', 'Ko\'zoynak va bosh kiyim', 'Suzish kiyimi');
+  else if (city && ['xelsinki', 'moskva', 'olmaota', 'seul', 'london'].includes(city.id) && winter)
+    extra.push("Issiq kurtka, shapka, qo'lqop", 'Termo ichki kiyim');
+  else if (city && ['dubai', 'sharm', 'bangkok', 'kualalumpur', 'antalya'].includes(city.id))
+    extra.push('Quyoshdan himoya kremi', "Ko'zoynak va bosh kiyim", 'Suzish kiyimi');
   else extra.push(winter ? 'Issiq kiyim va zontik' : 'Yengil kiyim va bosh kiyim');
   if (city?.id === 'parij' || city?.id === 'rim' || city?.id === 'barselona') extra.push('Masjid va cherkovlar uchun yelka yopiq kiyim');
   return {
@@ -221,4 +238,9 @@ function packing(trip: Trip | null, city: City | null): AIReply {
   };
 }
 
-export const newMessage = (role: ChatMessage['role'], text: string, actions?: AIAction[]): ChatMessage => ({ id: uid(), role, text, actions });
+export const newMessage = (role: ChatMessage['role'], text: string, actions?: AIAction[]): ChatMessage => ({
+  id: uid(),
+  role,
+  text,
+  actions,
+});

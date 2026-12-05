@@ -82,7 +82,7 @@ export function flightLinks(q: TripQuery, from: string): LinkItem[] {
         subtitle: `${fromName} → ${toName} · narxlarni solishtirish`,
         icon: 'send',
         url: `https://www.skyscanner.net/transport/flights/${from.toLowerCase()}/${to.toLowerCase()}/${yymmdd(q.checkin)}/${yymmdd(q.checkout)}/`,
-      }
+      },
     );
   }
   items.push(
@@ -99,7 +99,7 @@ export function flightLinks(q: TripQuery, from: string): LinkItem[] {
       subtitle: 'Milliy aviakompaniya rasmiy sayti',
       icon: 'globe',
       url: 'https://www.uzairways.com',
-    }
+    },
   );
   return items;
 }
@@ -111,7 +111,7 @@ export function trainLinks(q: TripQuery): LinkItem[] {
       {
         id: 'haramain',
         title: 'Haramayn tezyurar poyezdi',
-        subtitle: "Makka ↔ Madina, ~2,5 soat — chiptani oldindan oling",
+        subtitle: 'Makka ↔ Madina, ~2,5 soat — chiptani oldindan oling',
         icon: 'navigation',
         url: 'https://sar.hhr.sa',
       },
