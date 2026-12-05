@@ -25,7 +25,7 @@
       "favicon": "./assets/favicon.png",
       "name": "Zento: Travel Planner",
       "shortName": "Zento",
-      "themeColor": "#0E7C7B"
+      "themeColor": "#5B5BD6"
     },
     "plugins": [
       [

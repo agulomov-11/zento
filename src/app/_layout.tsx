@@ -4,9 +4,13 @@ import React, { useCallback, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ConfirmHost from '@/components/ConfirmHost';
 import Splash from '@/components/Splash';
+import ErrorScreen from '@/components/ErrorScreen';
 import { AppProviders, useSettings, useTrips } from '@/store';
 import { UIProvider } from '@/store/ui';
 import { colors } from '@/theme';
+
+/** Kutilmagan xatoda — tushunarli ekran va "Qayta urinish" (Expo Router shu nomdagi eksportni ishlatadi) */
+export { ErrorScreen as ErrorBoundary };
 
 export default function RootLayout() {
   return (

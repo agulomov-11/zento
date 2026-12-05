@@ -32,9 +32,8 @@ export type AIReply = { text: string; actions?: AIAction[]; chips?: string[] };
 
 export type AIContext = { trips: Trip[]; trip: Trip | null; currency?: string };
 
-/** Javobdagi narxlar valyutasi (askZento har chaqirilganda o'rnatiladi) */
-let currency: string = DEFAULT_CURRENCY;
-const formatUsd = (usd: number) => formatPrice(usd, currency);
+/** Dollardagi narxni foydalanuvchi valyutasida yozadi (masalan, "~152 000 so'm") */
+type Price = (usd: number) => string;
 
 /** Suhbat boshlash uchun tayyor savollar (sayohatga qarab) */
 export function starterChips(trip: Trip | null): string[] {
@@ -60,7 +59,9 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
   const q = norm(question);
   const named = CITIES.find((c) => c.aliases.some((a) => q.includes(a)) || q.includes(norm(c.name)));
   const trip = ctx.trip;
-  currency = trip?.currency ?? ctx.currency ?? DEFAULT_CURRENCY;
+  // Narxlar: sayohat valyutasida, sayohat bo'lmasa — profil valyutasida
+  const currency = trip?.currency ?? ctx.currency ?? DEFAULT_CURRENCY;
+  const price: Price = (usd) => formatPrice(usd, currency);
   const city = trip ? matchCity(trip.destination) : null;
 
   if (has(q, 'chipta', 'mehmonxona', 'bron', 'avia', 'samolyot', 'otel', 'hotel', 'poyezd')) {
@@ -76,18 +77,18 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
   if (has(q, 'ovqat', 'halol', 'restoran', 'tushlik', 'kechki', 'nonushta', 'kafe', 'shirinlik')) {
     const c = named ?? city;
     if (!c) return askCity('ovqatlanish joylarini');
-    return food(c, trip?.style ?? 2);
+    return food(c, trip?.style ?? 2, price);
   }
 
   if (has(q, 'qancha', 'byudjet', 'narx', 'pul', 'xarajat', 'qimmat')) {
-    if (named && named !== city) return cityCost(named);
-    if (trip && city) return budget(trip, city);
+    if (named && named !== city) return cityCost(named, price);
+    if (trip && city) return budget(trip, city, price);
     return askCity('xarajatni');
   }
 
   if (has(q, 'reja', 'bugun', 'ertaga', 'ertang', 'tuz', 'nima qil')) {
     if (named && named !== city) return cityIntro(named);
-    if (trip && city) return dayPlan(trip, city, has(q, 'ertaga', 'ertang'));
+    if (trip && city) return dayPlan(trip, city, has(q, 'ertaga', 'ertang'), price);
     if (named) return cityIntro(named);
     if (trip) {
       return {
@@ -115,7 +116,7 @@ function askCity(what: string): AIReply {
   };
 }
 
-function dayPlan(trip: Trip, city: City, tomorrow: boolean): AIReply {
+function dayPlan(trip: Trip, city: City, tomorrow: boolean, price: Price): AIReply {
   const days = tripDays(trip.startDate, trip.endDate);
   const today = todayISO();
   let date = today >= trip.startDate && today <= trip.endDate ? today : trip.startDate;
@@ -130,15 +131,15 @@ function dayPlan(trip: Trip, city: City, tomorrow: boolean): AIReply {
       chips: ['Butun sayohat qanchaga tushadi?', 'Halol ovqat qayerda?'],
     };
   }
-  const lines = plan.items.map((it) => `${it.time}  ${placeIcon(it.place)} ${it.place.name} · ${formatUsd(it.place.cost)}`);
+  const lines = plan.items.map((it) => `${it.time}  ${placeIcon(it.place)} ${it.place.name} · ${price(it.place.cost)}`);
   return {
-    text: `${formatDate(date, true)} — ${plan.area ? areaLabel(plan.area) : city.name}:\n\n${lines.join('\n')}\n\nTaxminiy xarajat: ${formatUsd(plan.estCost)} (1 kishi). ${plan.pace.note ?? ''}`.trim(),
+    text: `${formatDate(date, true)} — ${plan.area ? areaLabel(plan.area) : city.name}:\n\n${lines.join('\n')}\n\nTaxminiy xarajat: ${price(plan.estCost)} (1 kishi). ${plan.pace.note ?? ''}`.trim(),
     actions: [{ type: 'addPlan', label: "Rejaga qo'shish", tripId: trip.id, date, items: plan.items }],
     chips: tomorrow ? ['Butun sayohat qanchaga tushadi?', 'Chipta va mehmonxona'] : ['Ertangi reja', 'Halol ovqat qayerda?'],
   };
 }
 
-function food(city: City, style: 1 | 2 | 3): AIReply {
+function food(city: City, style: 1 | 2 | 3, price: Price): AIReply {
   const all = city.places.filter((p) => p.kind === 'ovqat');
   const pick = (meal: Place['meal']) =>
     all
@@ -146,7 +147,7 @@ function food(city: City, style: 1 | 2 | 3): AIReply {
       .sort((a, b) => Math.abs((a.tier ?? 2) - style) - Math.abs((b.tier ?? 2) - style))
       .slice(0, 2);
   const block = (title: string, ps: Place[]) =>
-    ps.length ? `${title}:\n${ps.map((p) => `• ${p.name} (${p.area}) · ${formatUsd(p.cost)}\n  ${p.tip}`).join('\n')}` : '';
+    ps.length ? `${title}:\n${ps.map((p) => `• ${p.name} (${p.area}) · ${price(p.cost)}\n  ${p.tip}`).join('\n')}` : '';
   const text = [
     `${city.flag} ${city.name}da ovqatlanish — byudjetingizga mos:`,
     block('Tushlik', pick('tushlik')),
@@ -162,7 +163,7 @@ function food(city: City, style: 1 | 2 | 3): AIReply {
   return { text, chips: [`${city.name}: bugungi reja`, 'Butun sayohat qanchaga tushadi?'] };
 }
 
-function budget(trip: Trip, city: City): AIReply {
+function budget(trip: Trip, city: City, price: Price): AIReply {
   const plans = suggestTrip(trip, city);
   const planned = trip.activities.reduce((s, a) => s + (a.cost ?? 0), 0);
   const suggested = plans.reduce((s, p) => s + p.estCost, 0);
@@ -171,9 +172,9 @@ function budget(trip: Trip, city: City): AIReply {
   return {
     text:
       `${trip.name} (${days} kun), 1 kishi uchun taxminan:\n\n` +
-      `• Rejadagi joylar va ovqat: ${formatUsd(planned)}\n` +
-      (suggested ? `• Bo'sh kunlarga Zento taklifi: ${formatUsd(suggested)}\n` : '') +
-      `• Jami (mehmonxona va chiptasiz): ${formatUsd(planned + suggested)}\n` +
+      `• Rejadagi joylar va ovqat: ${price(planned)}\n` +
+      (suggested ? `• Bo'sh kunlarga Zento taklifi: ${price(suggested)}\n` : '') +
+      `• Jami (mehmonxona va chiptasiz): ${price(planned + suggested)}\n` +
       (spent ? `\nHozircha sarflangan: ${spent.toLocaleString('uz-UZ')} ${trip.currency}` : '') +
       '\n\nMehmonxona va chipta narxini «Xaridlar»dagi saytlarda solishtiring.',
     actions: [{ type: 'openShop', label: "Narxlarni ko'rish" }],
@@ -181,11 +182,11 @@ function budget(trip: Trip, city: City): AIReply {
   };
 }
 
-function cityCost(city: City): AIReply {
+function cityCost(city: City, price: Price): AIReply {
   const sights = city.places.filter((p) => p.kind !== 'ovqat' && p.priority === 1);
   const sum = sights.reduce((s, p) => s + p.cost, 0);
   return {
-    text: `${city.flag} ${city.name}: asosiy ${sights.length} ta joyga kirish taxminan ${formatUsd(sum)}, kuniga ovqat ${formatUsd(city.country === "O'zbekiston" ? 15 : 35)}. Mehmonxona va chiptasiz hisob.`,
+    text: `${city.flag} ${city.name}: asosiy ${sights.length} ta joyga kirish taxminan ${price(sum)}, kuniga ovqat ${price(city.country === "O'zbekiston" ? 15 : 35)}. Mehmonxona va chiptasiz hisob.`,
     actions: [{ type: 'newTrip', label: `${city.name}ga sayohat tuzish`, destination: city.name }],
   };
 }

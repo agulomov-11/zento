@@ -1,0 +1,194 @@
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import ActivityForm from '../../components/ActivityForm';
+import SuggestionCard from '../../components/SuggestionCard';
+import TripPlanSheet from '../../components/TripPlanSheet';
+import { Card, Empty, Fab, Icon } from '../../components/ui';
+import { confirm } from '../../confirm';
+import { CITIES } from '../../destinations/data';
+import { City } from '../../destinations/types';
+import { kindStyle } from '../../kinds';
+import { applyPlan, firstPlannableDay, placeById } from '../../planner';
+import { colors } from '../../theme';
+import { Activity, Trip } from '../../types';
+import { formatDate } from '../../utils';
+import { common } from './styles';
+
+type Props = {
+  trip: Trip;
+  /** Zento bazasidagi shahar (bo'lmasa — reja faqat qo'lda) */
+  city: City | null;
+  day: string;
+  /** Tanlangan kunning rejalari, vaqt bo'yicha */
+  dayActivities: Activity[];
+  onChange: (t: Trip) => void;
+};
+
+/** "Reja" tabi: butun sayohatga taklif, kunlik Zento taklifi va foydalanuvchi rejalari */
+export default function PlanTab({ trip, city, day, dayActivities, onChange }: Props) {
+  const [form, setForm] = useState<{ open: boolean; item: Activity | null }>({ open: false, item: null });
+  const [planSheet, setPlanSheet] = useState(false);
+  const firstDay = firstPlannableDay(trip);
+  const showSuggestions = !!city && !!firstDay && day >= firstDay;
+
+  const save = (a: Activity) => {
+    const exists = trip.activities.some((x) => x.id === a.id);
+    onChange({ ...trip, activities: exists ? trip.activities.map((x) => (x.id === a.id ? a : x)) : [...trip.activities, a] });
+    setForm({ open: false, item: null });
+  };
+  const toggle = (id: string) => onChange({ ...trip, activities: trip.activities.map((a) => (a.id === id ? { ...a, done: !a.done } : a)) });
+  const remove = (a: Activity) =>
+    confirm("Rejani o'chirish", `“${a.title}” o'chirilsinmi?`, () =>
+      onChange({ ...trip, activities: trip.activities.filter((x) => x.id !== a.id) }),
+    );
+
+  return (
+    <View style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
+        {city && firstDay && (
+          <Pressable onPress={() => setPlanSheet(true)} style={({ pressed }) => [st.planAll, pressed && { opacity: 0.85 }]}>
+            <View style={st.planAllIcon}>
+              <Icon name="calendar" size={22} color="#fff" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={st.planAllTitle}>Butun sayohatga reja tuzish</Text>
+              <Text style={st.planAllSub}>
+                {city.flag} {city.name} · har kunga yaqin joylar va ovqatlanish
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={22} color="#fff" />
+          </Pressable>
+        )}
+        {!city && trip.activities.length === 0 && (
+          <View style={st.noCity}>
+            <Text style={st.noCityText}>
+              🌍 “{trip.destination}” hali Zento bazasida yo'q — rejani “+” orqali o'zingiz tuzasiz. Tayyor reja taklif qilinadigan
+              shaharlar: {CITIES.map((c) => c.name).join(', ')}.
+            </Text>
+          </View>
+        )}
+        <Text style={common.section}>{formatDate(day, true)}</Text>
+        {showSuggestions && city && (
+          <SuggestionCard trip={trip} city={city} date={day} onApply={(items) => onChange(applyPlan(trip, day, items))} />
+        )}
+        {dayActivities.length === 0 && showSuggestions ? null : dayActivities.length === 0 ? (
+          <Empty icon="🗺️" title="Bu kun uchun reja yo'q" hint="“+” tugmasi orqali joy, tadbir yoki ish qo'shing." />
+        ) : (
+          <View style={{ gap: 10 }}>
+            {dayActivities.map((a) => (
+              <ActivityRow
+                key={a.id}
+                activity={a}
+                city={city}
+                onToggle={() => toggle(a.id)}
+                onEdit={() => setForm({ open: true, item: a })}
+                onRemove={() => remove(a)}
+              />
+            ))}
+          </View>
+        )}
+      </ScrollView>
+      <Fab onPress={() => setForm({ open: true, item: null })} />
+
+      <ActivityForm visible={form.open} date={day} initial={form.item} onClose={() => setForm({ open: false, item: null })} onSave={save} />
+      {city && (
+        <TripPlanSheet
+          visible={planSheet}
+          trip={trip}
+          city={city}
+          onClose={() => setPlanSheet(false)}
+          onApply={(plans) => {
+            onChange(plans.reduce((t, p) => applyPlan(t, p.date, p.items), trip));
+            setPlanSheet(false);
+          }}
+        />
+      )}
+    </View>
+  );
+}
+
+/** Bitta reja: belgilash, joy turi ikonkasi, vaqt, nom, manzil va izoh */
+function ActivityRow({
+  activity: a,
+  city,
+  onToggle,
+  onEdit,
+  onRemove,
+}: {
+  activity: Activity;
+  city: City | null;
+  onToggle: () => void;
+  onEdit: () => void;
+  onRemove: () => void;
+}) {
+  const place = city && a.placeId ? placeById(city, a.placeId) : null;
+  const k = place ? kindStyle(place) : null;
+  return (
+    <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+      <Pressable onPress={onToggle} hitSlop={8} style={[common.check, a.done && common.checkOn]}>
+        {a.done && <Icon name="check" size={15} color="#fff" />}
+      </Pressable>
+      <View style={[st.kind, { backgroundColor: k?.bg ?? colors.primaryLight }]}>
+        <Icon name={k?.icon ?? 'map-pin'} size={18} color={k?.color ?? colors.primary} />
+      </View>
+      <Pressable style={{ flex: 1 }} onPress={onEdit}>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          {a.time ? <Text style={st.time}>{a.time}</Text> : null}
+          <Text style={[common.actTitle, a.done && common.doneText]}>{a.title}</Text>
+        </View>
+        {a.place ? (
+          <View style={st.metaRow}>
+            <Icon name="map-pin" size={13} color={colors.muted} />
+            <Text style={common.meta}>{a.place}</Text>
+          </View>
+        ) : null}
+        {a.note ? (
+          <View style={st.metaRow}>
+            <Icon name="info" size={13} color={colors.muted} />
+            <Text style={[common.meta, { flex: 1 }]}>{a.note}</Text>
+          </View>
+        ) : null}
+      </Pressable>
+      <Pressable onPress={onRemove} hitSlop={8}>
+        <Icon name="x" size={18} color={colors.muted} />
+      </Pressable>
+    </Card>
+  );
+}
+
+const st = StyleSheet.create({
+  kind: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  planAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.primary,
+    borderRadius: 22,
+    padding: 14,
+    marginBottom: 14,
+  },
+  planAllIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  planAllTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  planAllSub: { color: '#DCDCFF', fontSize: 13, marginTop: 2 },
+  noCity: { backgroundColor: colors.card, borderRadius: 18, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border },
+  noCityText: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  time: {
+    backgroundColor: colors.primaryLight,
+    color: colors.primaryDark,
+    fontWeight: '700',
+    fontSize: 13,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+    overflow: 'hidden',
+    flexShrink: 0,
+  },
+  metaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 5, marginTop: 5 },
+});

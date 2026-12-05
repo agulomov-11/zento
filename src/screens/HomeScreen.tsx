@@ -7,7 +7,7 @@ import { formatRange, todayISO, tripStatus } from '../utils';
 import { Icon, IconButton, Pill, Sheet } from '../components/ui';
 import CityImage from '../components/CityImage';
 import CitySheet from '../components/CitySheet';
-import { CITIES, POPULAR } from '../destinations/data';
+import { CITIES, POPULAR_CITIES } from '../destinations/data';
 import PopularCarousel from '../components/PopularCarousel';
 import CitySearchSheet from '../components/CitySearchSheet';
 import { City } from '../destinations/types';
@@ -35,7 +35,6 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
   const [city, setCity] = useState<City | null>(null);
   const [bell, setBell] = useState(false);
   const [search, setSearch] = useState(false);
-  const popular = useMemo(() => POPULAR.map((id) => CITIES.find((c) => c.id === id)).filter((c): c is City => !!c), []);
 
   /** Davom etayotgan yoki eng yaqin sayohat */
   const next = useMemo(() => {
@@ -124,7 +123,7 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
           <Icon name="chevron-right" size={16} color={colors.primary} />
         </Pressable>
       </View>
-      <PopularCarousel cities={popular} onOpen={setCity} />
+      <PopularCarousel cities={POPULAR_CITIES} onOpen={setCity} />
 
       {/* Zento AI */}
       <Pressable onPress={onGoAI} style={({ pressed }) => [{ marginTop: 22 }, pressed && { opacity: 0.9 }]}>

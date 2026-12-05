@@ -1,12 +1,12 @@
-import { City } from './types';
-import { CHURCH, f, s } from './helpers';
-import { MORE_CITIES_2 } from './data3';
+import { City } from '../types';
+import { CHURCH, f, s } from '../helpers';
 
 /*
  * Qo'shimcha yo'nalishlar (1-qism): Seul, Tbilisi, Boku, Kuala-Lumpur, Bangkok.
  * Narxlar — taxminiy, AQSh dollarida, 1 kishi uchun.
  */
-const CITIES_1: City[] = [
+/** Osiyo va Kavkaz: Seul, Tbilisi, Boku, Kuala-Lumpur, Bangkok */
+export const ASIA_CAUCASUS_CITIES: City[] = [
   // ───────────────────────── JANUBIY KOREYA ─────────────────────────
   {
     id: 'seul',
@@ -1029,5 +1029,3 @@ const CITIES_1: City[] = [
     ],
   },
 ];
-
-export const MORE_CITIES: City[] = [...CITIES_1, ...MORE_CITIES_2];

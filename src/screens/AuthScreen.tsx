@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, noOutline } from '../theme';
 import { Icon, IconName } from '../components/ui';
 import CityImage from '../components/CityImage';
-import { CITIES, POPULAR } from '../destinations/data';
+import { POPULAR_CITIES } from '../destinations/data';
 import { emailError, nameError, passwordError, RESET_AVAILABLE, signIn, signUp, User } from '../auth';
 import { useAnimValue } from '../hooks/useAnimValue';
 
@@ -33,7 +33,6 @@ type Props = {
 };
 
 const LOGO = require('../../assets/splash-icon.png');
-const HERO_CITIES = POPULAR.map((id) => CITIES.find((c) => c.id === id)).filter((c) => !!c);
 
 export default function AuthScreen({ onSignedIn, onGuest }: Props) {
   const insets = useSafeAreaInsets();
@@ -57,13 +56,13 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
   useEffect(() => {
     const t = setInterval(() => {
       Animated.timing(photoOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => {
-        setCityIdx((i) => (i + 1) % HERO_CITIES.length);
+        setCityIdx((i) => (i + 1) % POPULAR_CITIES.length);
         Animated.timing(photoOpacity, { toValue: 1, duration: 450, useNativeDriver: true }).start();
       });
     }, 5000);
     return () => clearInterval(t);
   }, [photoOpacity]);
-  const city = HERO_CITIES[cityIdx];
+  const city = POPULAR_CITIES[cityIdx];
 
   // Ekran ochilganda forma pastdan chiqadi; rejim almashganda — silliq almashinadi
   const form = useAnimValue(0);

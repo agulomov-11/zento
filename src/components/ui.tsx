@@ -163,7 +163,12 @@ export function Empty({ icon, title, hint }: { icon: string; title: string; hint
 
 export function Fab({ onPress, label = '+' }: { onPress: () => void; label?: string }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [s.fab, pressed && { opacity: 0.85 }]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label === '+' ? "Qo'shish" : label}
+      style={({ pressed }) => [s.fab, pressed && { opacity: 0.85 }]}
+    >
       {label === '+' ? <Feather name="plus" size={28} color="#fff" /> : <Text style={s.fabText}>{label}</Text>}
     </Pressable>
   );

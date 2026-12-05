@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { CITIES, POPULAR } from '../destinations/data';
+import { CITIES, POPULAR, POPULAR_CITIES } from '../destinations/data';
 import { City } from '../destinations/types';
 import { colors, noOutline } from '../theme';
 import CityImage from './CityImage';
@@ -17,10 +17,7 @@ type Props = {
 const norm = (s: string) => s.toLowerCase().replace(/[ʻʼ'`‘’\s-]/g, '');
 
 /** Mashhurlar oldinda, keyin qolganlari alifbo bo'yicha */
-const ORDERED: City[] = [
-  ...POPULAR.map((id) => CITIES.find((c) => c.id === id)).filter((c): c is City => !!c),
-  ...CITIES.filter((c) => !POPULAR.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name)),
-];
+const ORDERED: City[] = [...POPULAR_CITIES, ...CITIES.filter((c) => !POPULAR.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name))];
 
 export default function CitySearchSheet({ visible, onClose, onPick, onNewTrip }: Props) {
   return (

@@ -1,11 +1,11 @@
-import { City } from './types';
-import { CHURCH, f, s } from './helpers';
+import { City } from '../types';
+import { CHURCH, f, s } from '../helpers';
 
 /*
  * Qo'shimcha yo'nalishlar (2-qism): Sharm ash-Shayx, Makka va Madina, Moskva, Olmaota, Barselona.
  * Narxlar — taxminiy, AQSh dollarida, 1 kishi uchun.
  */
-export const MORE_CITIES_2: City[] = [
+export const EXTENDED_CITIES: City[] = [
   // ───────────────────────── MISR ─────────────────────────
   {
     id: 'sharm',
