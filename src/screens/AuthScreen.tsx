@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -50,19 +50,26 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Rasm: mashhur shaharlar navbatma-navbat almashadi
-  const [cityIdx, setCityIdx] = useState(0);
-  const photoOpacity = useAnimValue(1);
+  // Rasm: mashhur shaharlar navbatma-navbat almashadi. Keyingi rasm ostki qatlamda oldindan yuklanadi;
+  // joriy rasm ko'ringanidan 5 soniya o'tib, keyingisi to'liq yuklangan bo'lsagina ustidagi rasm silliq yo'qolib, uni ochadi.
+  const [step, setStep] = useState(0);
+  const [firstShown, setFirstShown] = useState(false);
+  const [nextReady, setNextReady] = useState(-1);
+  const [due, setDue] = useState(false);
+  // Keyingi rasmlar faqat yuklangach joriyga aylanadi — demak ko'rinib turadi; birinchisini kutamiz
+  const photoShown = step > 0 || firstShown;
   useEffect(() => {
-    const t = setInterval(() => {
-      Animated.timing(photoOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => {
-        setCityIdx((i) => (i + 1) % POPULAR_CITIES.length);
-        Animated.timing(photoOpacity, { toValue: 1, duration: 450, useNativeDriver: true }).start();
-      });
-    }, 5000);
-    return () => clearInterval(t);
-  }, [photoOpacity]);
-  const city = POPULAR_CITIES[cityIdx];
+    if (!photoShown) return;
+    const t = setTimeout(() => setDue(true), 5000);
+    return () => clearTimeout(t);
+  }, [step, photoShown]);
+  const advance = useCallback(() => {
+    setDue(false);
+    setStep((s) => s + 1);
+  }, []);
+  const leaving = due && nextReady === step + 1;
+  const cityAt = (s: number) => POPULAR_CITIES[s % POPULAR_CITIES.length];
+  const city = cityAt(step);
 
   // Ekran ochilganda forma pastdan chiqadi; rejim almashganda — silliq almashinadi
   const form = useAnimValue(0);
@@ -134,9 +141,18 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
       >
         {/* Tepa: shahar rasmi */}
         <Animated.View style={[st.heroWrap, { height: heroH, transform: [{ scale: heroScale }] }]}>
-          <Animated.View style={[StyleSheet.absoluteFill, { opacity: photoOpacity }]}>
-            {city && <CityImage cityId={city.id} style={StyleSheet.absoluteFill} />}
-          </Animated.View>
+          {POPULAR_CITIES.length > 1 && cityAt(step + 1) && (
+            <HeroPhoto key={step + 1} cityId={cityAt(step + 1).id} onLoad={() => setNextReady(step + 1)} />
+          )}
+          {city && (
+            <HeroPhoto
+              key={step}
+              cityId={city.id}
+              leaving={leaving}
+              onGone={advance}
+              onLoad={step === 0 ? () => setFirstShown(true) : undefined}
+            />
+          )}
           <LinearGradient
             colors={['rgba(46,46,140,0.92)', 'rgba(67,67,176,0.55)', 'rgba(20,20,50,0.05)']}
             start={{ x: 0, y: 0 }}
@@ -290,6 +306,22 @@ export default function AuthScreen({ onSignedIn, onGuest }: Props) {
         </View>
       )}
     </KeyboardAvoidingView>
+  );
+}
+
+/** Kirish sahifasi tepasidagi bitta shahar rasmi; `leaving` bo'lsa silliq yo'qoladi va `onGone` chaqiriladi */
+function HeroPhoto({ cityId, leaving, onLoad, onGone }: { cityId: string; leaving?: boolean; onLoad?: () => void; onGone?: () => void }) {
+  const opacity = useAnimValue(1);
+  useEffect(() => {
+    if (!leaving) return;
+    const anim = Animated.timing(opacity, { toValue: 0, duration: 600, useNativeDriver: true });
+    anim.start(({ finished }) => finished && onGone?.());
+    return () => anim.stop();
+  }, [leaving, opacity, onGone]);
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity }]}>
+      <CityImage cityId={cityId} style={StyleSheet.absoluteFill} onLoad={onLoad} />
+    </Animated.View>
   );
 }
 
