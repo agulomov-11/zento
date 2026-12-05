@@ -1,66 +1,38 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { CITIES } from '../destinations/data';
 import { TRANSIT } from '../destinations/transit';
-import { cityIntro, cityName, countryName, placeDesc, placeName, placeTip } from '../i18n/data';
+import { getLang, isLang, setLang, tr } from '../i18n';
+import { cityIntro, cityName, countryName, destinationName, placeDesc, placeName, placeTip, tripName } from '../i18n/data';
 import { EN } from '../i18n/en';
-import { getLang, setLang, tr } from '../i18n';
 import { PLACES_EN } from '../i18n/places.en';
-import { PLACES_RU } from '../i18n/places.ru';
-import { RU } from '../i18n/ru';
-import { toCyrillic } from '../i18n/translit';
 import { DEPARTURES } from '../links';
 
 const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
 
 afterEach(() => setLang('uz'));
 
-describe('toCyrillic', () => {
-  it.each([
-    ["Yo'nalish reja tayyor bo'lgach ochiladi", 'Йўналиш режа тайёр бўлгач очилади'],
-    ["Sho'rva va ma'lumot", 'Шўрва ва маълумот'],
-    ["SAYOHAT RO'YXATI", 'САЁҲАТ РЎЙХАТИ'],
-    ["qit'a, G'ijduvon, yo'l", 'қитъа, Ғиждувон, йўл'],
-    ['Ekskursiya va choy', 'Экскурсия ва чой'],
-  ])('%s', (uz: string, cyr: string) => expect(toCyrillic(uz)).toBe(cyr));
-
-  it('brend nomi lotincha qoladi', () => {
-    expect(toCyrillic("Zento'dan yana taklif")).toBe("Zento'дан яна таклиф");
-    expect(toCyrillic('Zento AI')).toBe('Zento АИ');
-  });
-
-  it("o'zgaruvchilar va havolalarni o'zgartirmaydi", () => {
-    expect(toCyrillic('{n} ta joy')).toBe('{n} та жой');
-    expect(toCyrillic('https://example.com sayt')).toBe('https://example.com сайт');
-  });
-});
-
 describe('tr', () => {
   it("o'zbekcha — o'zi, o'zgaruvchilar bilan", () => {
     expect(tr('{n} ta joy', { n: 3 })).toBe('3 ta joy');
   });
 
-  it("rus va ingliz tiliga o'giradi, yo'q kalitda o'zbekchaga qaytadi", () => {
-    setLang('ru');
-    expect(getLang()).toBe('ru');
-    expect(tr('Bepul')).toBe(RU.Bepul);
-    expect(tr('Hech qachon uchramaydigan matn')).toBe('Hech qachon uchramaydigan matn');
+  it("inglizchaga o'giradi, yo'q kalitda o'zbekchaga qaytadi", () => {
     setLang('en');
+    expect(getLang()).toBe('en');
     expect(tr('Bepul')).toBe(EN.Bepul);
+    expect(tr('Hech qachon uchramaydigan matn')).toBe('Hech qachon uchramaydigan matn');
   });
 
-  it('kirillda matn va satr o‘zgaruvchilari transliteratsiya qilinadi', () => {
-    setLang('uzc');
-    expect(tr('{n} ta joy', { n: 2 })).toBe('2 та жой');
+  it("faqat o'zbek va ingliz tillari", () => {
+    expect(isLang('uz')).toBe(true);
+    expect(isLang('en')).toBe(true);
+    expect(isLang('ru')).toBe(false);
   });
 });
 
-describe("lug'atlar to'liq", () => {
-  it("ru va en kalitlari bir xil, o'zgaruvchilar mos", () => {
-    expect(Object.keys(RU).sort()).toEqual(Object.keys(EN).sort());
-    for (const k of Object.keys(RU)) {
-      expect([k, vars(RU[k])]).toEqual([k, vars(k)]);
-      expect([k, vars(EN[k])]).toEqual([k, vars(k)]);
-    }
+describe("lug'at to'liq", () => {
+  it("o'zgaruvchilar mos", () => {
+    for (const k of Object.keys(EN)) expect([k, vars(EN[k])]).toEqual([k, vars(k)]);
   });
 
   it("hududlar, transport va uchish shaharlari o'girilgan", () => {
@@ -73,34 +45,33 @@ describe("lug'atlar to'liq", () => {
       keys.add(t.fallback.line);
     });
     DEPARTURES.forEach((d) => keys.add(d.name));
-    const missing = [...keys].filter((k) => !(k in RU) || !(k in EN));
-    expect(missing).toEqual([]);
+    expect([...keys].filter((k) => !(k in EN))).toEqual([]);
   });
 
-  it('har bir joy va shahar ru/en tarjimasiga ega', () => {
+  it('har bir joy inglizcha tarjimaga ega', () => {
     for (const c of CITIES) {
       for (const p of c.places) {
-        for (const dict of [PLACES_RU, PLACES_EN]) {
-          const t = dict[p.id];
-          expect([p.id, Boolean(t?.[0]), Boolean(t?.[1]) === Boolean(p.desc), Boolean(t?.[2])]).toEqual([p.id, true, true, true]);
-        }
+        const t = PLACES_EN[p.id];
+        expect([p.id, Boolean(t?.[0]), Boolean(t?.[1]) === Boolean(p.desc), Boolean(t?.[2])]).toEqual([p.id, true, true, true]);
       }
     }
   });
 
-  it('joy va shahar matnlari tanlangan tilda', () => {
+  it('joy, shahar va sayohat nomi tanlangan tilda', () => {
     const city = CITIES.find((c) => c.id === 'istanbul')!;
     const place = city.places.find((p) => p.id === 'ist-ayasofya')!;
+    const trip = { name: 'Istanbul sayohati', destination: 'Istanbul' };
+    expect(placeName(place)).toBe('Ayasofya');
+    expect(tripName(trip)).toBe('Istanbul sayohati');
     setLang('en');
     expect(placeName(place)).toBe('Hagia Sophia');
+    expect(placeDesc(place)).toMatch(/Justinian/);
+    expect(placeTip(place)).toMatch(/queue/i);
     expect(cityName(city)).toBe('Istanbul');
     expect(countryName(city)).toBe('Turkey');
-    setLang('ru');
-    expect(placeName(place)).toBe('Айя-София');
-    expect(placeDesc(place)).toMatch(/Юстиниан/);
-    expect(placeTip(place)).toMatch(/очередь/i);
-    expect(cityIntro(city)).toMatch(/континентах/);
-    setLang('uzc');
-    expect(placeName(place)).toBe('Аясофя');
+    expect(cityIntro(city)).toMatch(/two continents/);
+    expect(destinationName('Samarqand')).toBe('Samarkand');
+    expect(tripName(trip)).toBe('Istanbul trip');
+    expect(tripName({ name: "Oilaviy ta'til", destination: 'Istanbul' })).toBe("Oilaviy ta'til");
   });
 });

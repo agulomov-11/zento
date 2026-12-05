@@ -13,7 +13,6 @@ import { DEFAULT_CURRENCY, formatPrice } from './currency';
 import { DayPlan, matchCity, placeIcon, PlanItem, suggestDayInTrip, suggestTrip, areaLabel } from './planner';
 import { formatDate, todayISO, tripDays, uid } from './utils';
 import { tr } from './i18n';
-import { toCyrillic } from './i18n/translit';
 import { areaName, cityIntro as introOf, cityName, countryName, placeName, placeTip } from './i18n/data';
 
 /** Javobdagi tugma bosilganda bajariladigan amal */
@@ -54,20 +53,14 @@ export function starterChips(trip: Trip | null): string[] {
 }
 
 /** Kalit so'zlar: o'zbekcha (lotin va kirill — avtomatik), ruscha va inglizcha */
-const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w) || (/[a-z]/.test(w) && q.includes(toCyrillic(w))));
+const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 const norm = (s: string) => s.toLowerCase().replace(/[ʻʼ'`‘’]/g, '');
 
 /** Savolga javob (hozircha bazadan; keyin — Claude) */
 export async function askZento(question: string, ctx: AIContext): Promise<AIReply> {
   await new Promise((r) => setTimeout(r, 450)); // "yozmoqda…" ko'rinsin
   const q = norm(question);
-  const named = CITIES.find(
-    (c) =>
-      c.aliases.some((a) => q.includes(a)) ||
-      q.includes(norm(c.name)) ||
-      q.includes(norm(cityName(c))) ||
-      q.includes(toCyrillic(norm(c.name))),
-  );
+  const named = CITIES.find((c) => c.aliases.some((a) => q.includes(a)) || q.includes(norm(c.name)) || q.includes(norm(cityName(c))));
   const trip = ctx.trip;
   // Narxlar: sayohat valyutasida, sayohat bo'lmasa — profil valyutasida
   const currency = trip?.currency ?? ctx.currency ?? DEFAULT_CURRENCY;

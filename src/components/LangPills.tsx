@@ -4,7 +4,7 @@ import { Lang, LANGS } from '../i18n';
 
 type Props = { value: Lang; onChange: (l: Lang) => void };
 
-/** Til tanlash: O'z | Ўз | Ру | En (shaffof fon ustida, rasm ustida o'qiladi) */
+/** Til tanlash: O'z | En (shaffof fon ustida, rasm ustida o'qiladi) */
 export default function LangPills({ value, onChange }: Props) {
   return (
     <View style={st.wrap} accessibilityRole="radiogroup">

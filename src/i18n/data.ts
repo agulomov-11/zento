@@ -4,37 +4,33 @@ import { MAP_NAMES } from '../destinations/transit';
 import { matchCity } from '../planner';
 import { getLang, tr } from './index';
 import { PLACES_EN } from './places.en';
-import { PLACES_RU } from './places.ru';
 import { CITIES_TR } from './cities';
 
 /*
  * Bazadagi ma'lumotlarning tarjimasi: joy nomi, izohi, maslahati; shahar nomi, davlati, tavsifi.
  * Hudud, transport va boshqa matnlar — umumiy lug'atda (tr orqali).
- * Kirill — o'zbekchadan avtomatik.
  */
 
 /** [nom (null — o'zgarmaydi), izoh, maslahat] */
 export type PlaceTr = [string | null, string | null, string | null];
 
-const PLACES: Record<'ru' | 'en', Record<string, PlaceTr>> = { ru: PLACES_RU, en: PLACES_EN };
-
 function pick(p: Place, i: 0 | 1 | 2, uz: string): string {
   const lang = getLang();
-  if (lang === 'ru' || lang === 'en') return PLACES[lang][p.id]?.[i] ?? (i === 0 && lang === 'en' ? (p.map ?? MAP_NAMES[p.id] ?? uz) : uz);
-  return tr(uz);
+  if (lang === 'en') return PLACES_EN[p.id]?.[i] ?? (i === 0 ? (p.map ?? MAP_NAMES[p.id] ?? uz) : uz);
+  return uz;
 }
 
 export const placeName = (p: Place) => pick(p, 0, p.name);
 export const placeDesc = (p: Place) => (p.desc ? pick(p, 1, p.desc) : undefined);
 export const placeTip = (p: Place) => pick(p, 2, p.tip);
 
-/** Shahar: { ru: [nom, davlat, tavsif], en: [...] } */
-export type CityTr = { ru: [string, string, string]; en: [string, string, string] };
+/** Shahar inglizcha: [nom, davlat, tavsif] */
+export type CityTr = [string, string, string];
 
 function cityPick(c: Pick<City, 'id'>, i: 0 | 1 | 2, uz: string): string {
   const lang = getLang();
-  if (lang === 'ru' || lang === 'en') return CITIES_TR[c.id]?.[lang][i] ?? uz;
-  return tr(uz);
+  if (lang === 'en') return CITIES_TR[c.id]?.[i] ?? uz;
+  return uz;
 }
 
 export const cityName = (c: Pick<City, 'id' | 'name'>) => cityPick(c, 0, c.name);
