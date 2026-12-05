@@ -43,6 +43,10 @@ export type Trip = {
   createdAt: number;
   /** Byudjet uslubi: 1 — tejamkor, 2 — o'rtacha, 3 — hashamatli */
   style?: 1 | 2 | 3;
+  /** Birinchi kuni shaharga yetib kelish vaqti (HH:MM), ixtiyoriy */
+  arrival?: string;
+  /** Oxirgi kuni ketish (reys) vaqti (HH:MM), ixtiyoriy */
+  departure?: string;
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };

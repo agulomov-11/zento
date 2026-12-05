@@ -29,6 +29,14 @@ export default function TripForm({ visible, initial, preset, defaultCurrency, on
   );
 }
 
+/** "9:5" emas, "09:30" — to'g'ri vaqt; bo'sh — ''; noto'g'ri — null */
+function normTime(v: string): string | null {
+  const t = v.trim().replace('.', ':');
+  if (!t) return '';
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(t);
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : null;
+}
+
 /** Bugundan uch kun keyin — yangi sayohatning standart qaytish sanasi */
 function inThreeDays(): string {
   const t = new Date();
@@ -53,6 +61,8 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     return () => clearTimeout(t);
   }, [destination]);
   const [style, setStyle] = useState<BudgetStyle>(initial?.style ?? 2);
+  const [arrival, setArrival] = useState(initial?.arrival ?? '');
+  const [departure, setDeparture] = useState(initial?.departure ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = () => {
@@ -62,6 +72,10 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     if (!parseDate(startDate) || !parseDate(endDate) || endDate < startDate) e.dates = 'Kalendardan sanalarni tanlang';
     const b = budget.trim() ? parseAmount(budget) : 0;
     if (Number.isNaN(b) || b < 0) e.budget = 'Raqam kiriting';
+    const arr = normTime(arrival);
+    const dep = normTime(departure);
+    if (arr === null) e.arrival = 'Format: 15:30';
+    if (dep === null) e.departure = 'Format: 18:00';
     setErrors(e);
     if (Object.keys(e).length) return;
 
@@ -78,6 +92,8 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
       packing: initial?.packing ?? DEFAULT_PACKING.map((n) => ({ id: uid(), name: n, packed: false })),
       createdAt: initial?.createdAt ?? Date.now(),
       style,
+      arrival: arr || undefined,
+      departure: dep || undefined,
       updatedAt: Date.now(),
     });
   };
@@ -105,6 +121,29 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
         }}
       />
       {errors.dates ? <Text style={st.error}>{errors.dates}</Text> : null}
+      <View style={st.timesRow}>
+        <View style={{ flex: 1 }}>
+          <Field
+            label="Yetib kelish (ixtiyoriy)"
+            value={arrival}
+            onChangeText={setArrival}
+            placeholder="15:00"
+            keyboardType="numbers-and-punctuation"
+            error={errors.arrival}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Field
+            label="Ketish reysi (ixtiyoriy)"
+            value={departure}
+            onChangeText={setDeparture}
+            placeholder="18:00"
+            keyboardType="numbers-and-punctuation"
+            error={errors.departure}
+          />
+        </View>
+      </View>
+      <Text style={st.timesHint}>Birinchi va oxirgi kun reja shu vaqtga moslanadi.</Text>
       <Text style={st.label}>Valyuta</Text>
       <View style={st.chips}>
         {CURRENCIES.map((c) => {
@@ -163,6 +202,8 @@ function CityHint({ destination }: { destination: string }) {
 
 const st = StyleSheet.create({
   error: { color: colors.danger, fontSize: 13, marginTop: -8, marginBottom: 12 },
+  timesRow: { flexDirection: 'row', gap: 10 },
+  timesHint: { color: colors.muted, fontSize: 12, marginTop: -6, marginBottom: 14 },
   chips: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   chip: {
     flex: 1,

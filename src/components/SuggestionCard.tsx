@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City, MealType, Place } from '../destinations/types';
 import { usePrice } from '../currency';
-import { areaLabel, DayPlan, nearbyMeals, PlanItem, scheduleDay, suggestDayInTrip } from '../planner';
+import { areaLabel, DayPlan, freeTimeOf, nearbyMeals, PlanItem, scheduleDay, suggestDayInTrip } from '../planner';
 import { colors, shadow } from '../theme';
 import { Trip } from '../types';
 import { kindStyle } from '../kinds';
@@ -28,10 +28,10 @@ const MAX_MEALS = 4;
 export default function SuggestionCard({ trip, city, date, onApply }: Props) {
   const formatUsd = usePrice();
   // Faqat rejaga ta'sir qiladigan o'zgarishlarda qayta hisoblanadi (jomadon va h.k. emas)
-  const { activities, startDate, endDate, style: tripStyle } = trip;
+  const { activities, startDate, endDate, style: tripStyle, arrival, departure } = trip;
   const plan: DayPlan = useMemo(
-    () => suggestDayInTrip({ activities, startDate, endDate, style: tripStyle }, city, date),
-    [activities, startDate, endDate, tripStyle, city, date],
+    () => suggestDayInTrip({ activities, startDate, endDate, style: tripStyle, arrival, departure }, city, date),
+    [activities, startDate, endDate, tripStyle, arrival, departure, city, date],
   );
   const hasOwnPlan = trip.activities.some((a) => a.date === date && a.kind !== 'ovqat');
   const style = trip.style ?? 2;
@@ -82,12 +82,14 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
     const merged = cur ? [cur, ...list.filter((p) => p.id !== cur.id)] : list;
     return merged.slice(0, MAX_MEALS);
   };
-  const lunchOptions = mealOptions('tushlik', lunchId);
-  const dinnerOptions = mealOptions('kechki', dinnerId);
+  // Kech yetib kelinadigan kunga tushlik, erta ketiladigan kunga kechki ovqat taklif qilinmaydi
+  const lunchOptions = plan.window.start <= 14 * 60 ? mealOptions('tushlik', lunchId) : [];
+  const dinnerOptions = plan.window.end >= 20 * 60 ? mealOptions('kechki', dinnerId) : [];
 
   const lunch = lunchOptions.find((p) => p.id === lunchId) ?? null;
   const dinner = dinnerOptions.find((p) => p.id === dinnerId) ?? null;
-  const schedule = scheduleDay(chosenSights, lunch, dinner);
+  const schedule = scheduleDay(chosenSights, lunch, dinner, plan.window);
+  const free = freeTimeOf(schedule, plan.window);
   const timeOf = new Map(schedule.map((i) => [i.place.id, i.time]));
   const cost = schedule.reduce((sum, i) => sum + i.place.cost, 0);
   const hours = chosenSights.reduce((h, i) => h + i.place.hours, 0);
@@ -143,6 +145,22 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
         )}
       </View>
 
+      {date === startDate && arrival ? (
+        <View style={st.pace}>
+          <Icon name="navigation" size={15} color={colors.primary} />
+          <Text style={st.paceText}>
+            {arrival} da yetib kelasiz — reja joylashib olganingizdan keyin, {fmt(plan.window.start)} dan boshlanadi.
+          </Text>
+        </View>
+      ) : null}
+      {date === endDate && departure ? (
+        <View style={st.pace}>
+          <Icon name="navigation" size={15} color={colors.primary} />
+          <Text style={st.paceText}>
+            Reys {departure} da — {fmt(plan.window.end)} gacha aeroportga yo'lga chiqing.
+          </Text>
+        </View>
+      ) : null}
       {plan.pace.note && (
         <View style={st.pace}>
           <Icon name="trending-up" size={15} color={colors.primary} />
@@ -196,6 +214,18 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
       {/* Ovqatlanish */}
       <MealGroup title="Tushlik" icon="coffee" options={lunchOptions} value={lunchId} onChange={setLunchId} timeOf={timeOf} />
       <MealGroup title="Kechki ovqat" icon="sunset" options={dinnerOptions} value={dinnerId} onChange={setDinnerId} timeOf={timeOf} />
+
+      {free && chosenSights.length > 0 && (
+        <View style={st.free}>
+          <Icon name="sun" size={16} color={colors.aurora} />
+          <Text style={st.freeText}>
+            <Text style={{ fontWeight: '800' }}>
+              Bo'sh vaqt {free.from}–{free.to}.
+            </Text>{' '}
+            Dam oling, bozor yoki do'konlarni aylaning, yoqqan joyga qayta boring.
+          </Text>
+        </View>
+      )}
 
       {/* Yakun */}
       <View style={st.summary}>
@@ -275,7 +305,20 @@ function MealGroup({
   );
 }
 
+/** Daqiqa → "HH:MM" */
+const fmt = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
 const st = StyleSheet.create({
+  free: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'flex-start',
+    backgroundColor: colors.auroraLight,
+    padding: 12,
+    borderRadius: 16,
+    marginTop: 14,
+  },
+  freeText: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 19 },
   card: { backgroundColor: colors.card, borderRadius: 26, padding: 16, marginBottom: 14, ...shadow },
   collapsed: {
     flexDirection: 'row',

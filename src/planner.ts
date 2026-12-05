@@ -105,7 +105,7 @@ export type PaceInfo = { pace: number; note: string | null };
 const isSight = (a: Activity) => !!a.placeId && a.kind !== 'ovqat';
 
 /** Rejalashtirish uchun sayohatdan faqat shu maydonlar kerak (jomadon, xarajatlar va h.k. ta'sir qilmaydi) */
-export type PlanInput = Pick<Trip, 'activities' | 'startDate' | 'endDate' | 'style'>;
+export type PlanInput = Pick<Trip, 'activities' | 'startDate' | 'endDate' | 'style' | 'arrival' | 'departure'>;
 
 /**
  * Oldingi kunlarda nechta ishga ulgurganiga qarab yangi tempni hisoblaydi.
@@ -160,6 +160,36 @@ const areaDistance = (city: City, a: string, b: string) => {
   return i < 0 || j < 0 ? 3 : Math.abs(i - j);
 };
 
+/** "HH:MM" → daqiqa (noto'g'ri bo'lsa null) */
+export const toMinutes = (t?: string): number | null => {
+  const m = t ? /^(\d{1,2}):(\d{2})$/.exec(t.trim()) : null;
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+
+/** Kun boshi va oxiri (daqiqa) */
+export type DayWindow = { start: number; end: number };
+
+const DAY_START = 9 * 60;
+const DAY_END = 22 * 60;
+/** Aeroportdan shaharga, mehmonxonaga joylashish */
+const AFTER_ARRIVAL = 90;
+/** Reysdan oldin aeroportga yetib borish */
+const BEFORE_DEPARTURE = 180;
+
+/**
+ * Shu kuni sayr uchun qancha vaqt bor: birinchi kuni yetib kelgandan keyin,
+ * oxirgi kuni reysdan oldin aeroportga borguncha.
+ */
+export function dayWindow(trip: Pick<PlanInput, 'startDate' | 'endDate' | 'arrival' | 'departure'>, date: string): DayWindow {
+  let start = DAY_START;
+  let end = DAY_END;
+  const arr = toMinutes(trip.arrival);
+  const dep = toMinutes(trip.departure);
+  if (date === trip.startDate && arr !== null) start = Math.max(start, arr + AFTER_ARRIVAL);
+  if (date === trip.endDate && dep !== null) end = Math.min(end, dep - BEFORE_DEPARTURE);
+  return { start, end: Math.max(start, end) };
+}
+
 const fmtTime = (min: number) => {
   const m = Math.min(Math.round(min / 15) * 15, 23 * 60 + 45);
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -199,7 +229,11 @@ export type DayPlan = {
   date: string;
   area: string | null;
   pace: PaceInfo;
+  /** Sayr uchun vaqt oralig'i (yetib kelish / ketish kunida qisqaroq) */
+  window: DayWindow;
   items: PlanItem[];
+  /** Joylar kam bo'lgan kundagi bo'sh vaqt */
+  free: { from: string; to: string } | null;
   /** Almashtirish uchun boshqa variantlar */
   alternatives: Place[];
   mealAlternatives: Place[];
@@ -230,16 +264,24 @@ function chooseMeal(city: City, meal: MealType, style: BudgetStyle, area: string
 /**
  * Tanlangan joylar va ovqatlardan kun jadvalini tuzadi: ertalabkilar oldin, kechqurungilar
  * oxirida, tushlik ~12:00–13:00 da, kechki ovqat 19:00 dan keyin.
+ * `win` berilsa (yetib kelish / ketish kuni), kun shu oraliqda boshlanib tugaydi:
+ * oraliqqa sig'maydigan ovqat qo'yilmaydi.
  */
-export function scheduleDay(sights: PlanItem[], lunch: Place | null, dinner: Place | null): PlanItem[] {
+export function scheduleDay(sights: PlanItem[], lunch: Place | null, dinner: Place | null, win?: DayWindow): PlanItem[] {
+  const start = win?.start ?? DAY_START;
+  const end = win?.end ?? DAY_END;
   const ordered = [...sights].map((it) => ({ ...it })).sort((a, b) => PART_ORDER[a.place.time] - PART_ORDER[b.place.time]);
   const day: PlanItem[] = [];
-  let t = 9 * 60;
-  let lunchDone = false;
+  let t = start;
+  // Tushlik 14:30 gacha boshlanib, kun tugashidan oldin yakunlansa
+  let lunchDone = !lunch;
   const pushLunch = () => {
-    if (lunch && !lunchDone) {
-      day.push({ key: `m-${lunch.id}`, place: lunch, time: fmtTime(Math.max(t, 12 * 60)), meal: 'tushlik' });
-      t = Math.max(t, 12 * 60) + 75;
+    if (!lunchDone && lunch) {
+      const at = Math.max(t, 12 * 60);
+      if (at <= 14 * 60 + 30 && at + 60 <= end) {
+        day.push({ key: `m-${lunch.id}`, place: lunch, time: fmtTime(at), meal: 'tushlik' });
+        t = at + 75;
+      }
     }
     lunchDone = true;
   };
@@ -255,8 +297,44 @@ export function scheduleDay(sights: PlanItem[], lunch: Place | null, dinner: Pla
     t += it.place.hours * 60 + 30;
   }
   pushLunch();
-  if (dinner) day.push({ key: `m-${dinner.id}`, place: dinner, time: fmtTime(Math.max(t, 19 * 60)), meal: 'kechki' });
+  const dinnerAt = Math.max(t, 19 * 60);
+  if (dinner && dinnerAt + 60 <= end) day.push({ key: `m-${dinner.id}`, place: dinner, time: fmtTime(dinnerAt), meal: 'kechki' });
   return day;
+}
+
+/**
+ * Kun jadvalidagi eng katta bo'sh oraliq (2 soatdan uzun bo'lsa): joylar kam bo'lgan kunlarda
+ * "bo'sh vaqt" — dam olish, bozor yoki yoqqan joyga qayta borish uchun.
+ */
+export function freeTimeOf(items: PlanItem[], win?: DayWindow): { from: string; to: string } | null {
+  const sights = items.filter((i) => !i.meal);
+  if (!sights.length) return null;
+  const end = win?.end ?? DAY_END;
+  const busy = items
+    .map((i) => {
+      const s = toMinutes(i.time) ?? 0;
+      return { s, e: s + (i.meal ? 75 : i.place.hours * 60 + 30) };
+    })
+    .sort((a, b) => a.s - b.s);
+  let best: { from: number; to: number } | null = null;
+  let cur = busy[0].e;
+  const start = win?.start ?? DAY_START;
+  const consider = (from: number, to: number) => {
+    if (to - from >= 120 && (!best || to - from > best.to - best.from)) best = { from, to };
+  };
+  // Kun boshida (masalan, faqat kechki joylar bo'lsa)
+  if (!busy.some((b) => b.s <= start + 30)) {
+    const firstSight = Math.min(...sights.map((i) => toMinutes(i.time) ?? 0));
+    consider(start, Math.min(firstSight, busy[0].s));
+  }
+  for (const b of busy.slice(1)) {
+    consider(cur, b.s);
+    cur = Math.max(cur, b.e);
+  }
+  // Kechki ovqatdan keyin emas — oxirgi ishdan kun oxirigacha (21:00 gacha hisoblaymiz)
+  if (!items.some((i) => i.meal === 'kechki')) consider(cur, Math.min(end, 21 * 60));
+  const b = best as { from: number; to: number } | null;
+  return b ? { from: fmtTime(b.from), to: fmtTime(b.to) } : null;
 }
 
 /**
@@ -277,10 +355,26 @@ export function nearbyMeals(city: City, meal: MealType, areas: string[], style: 
     .map((x) => x.p);
 }
 
+/** Joy shu uslubdagi sayohatga mos keladimi (tejamkorda juda qimmat, majburiy bo'lmaganlar chiqmaydi) */
+const fitsStyle = (p: Place, style: BudgetStyle) => !(style === 1 && p.cost >= 50 && p.priority > 1);
+
+export type SuggestOptions = {
+  /** Sayohat bo'yicha oldingi kunlarga taklif qilingan joylar (takrorlanmasin) */
+  used?: Used;
+  pace?: PaceInfo;
+  /**
+   * Shu kunga nechta "o'rin" ajratilgan: joylar sayohatning hamma kunlariga teng bo'linishi uchun.
+   * Berilmasa — temp bo'yicha.
+   */
+  target?: number;
+};
+
 /** Bitta kun uchun taklif tuzadi */
-export function suggestDay(trip: PlanInput, city: City, date: string, used?: Used, paceOverride?: PaceInfo): DayPlan {
+export function suggestDay(trip: PlanInput, city: City, date: string, opts: SuggestOptions = {}): DayPlan {
+  const { used } = opts;
   const style: BudgetStyle = trip.style ?? 2;
-  const pace = paceOverride ?? computePace(trip, date);
+  const pace = opts.pace ?? computePace(trip, date);
+  const win = dayWindow(trip, date);
   const usedPlaces = new Set([...plannedPlaceIds(trip), ...(used?.places ?? [])]);
   const usedMeals = new Set([
     ...(used?.meals ?? []),
@@ -291,7 +385,9 @@ export function suggestDay(trip: PlanInput, city: City, date: string, used?: Use
 
   // Shu kunda allaqachon rejalashtirilgan joylar
   const existing = trip.activities.filter((a) => a.date === date && isSight(a));
-  let freeSlots = pace.pace - existing.length;
+  // Sayr uchun vaqt (ovqatlarsiz), soat
+  const windowHours = (win.end - win.start) / 60 - (win.end - win.start >= 6 * 60 ? 1.5 : 0);
+  let freeSlots = windowHours < 1.5 ? 0 : Math.min(pace.pace, opts.target ?? pace.pace) - existing.length;
 
   const items: PlanItem[] = [];
   const chosen: Place[] = [];
@@ -314,13 +410,21 @@ export function suggestDay(trip: PlanInput, city: City, date: string, used?: Use
       p.kind !== 'ovqat' &&
       !usedPlaces.has(p.id) &&
       isOpen(p, date) &&
-      // Tejamkor uslubda juda qimmat, majburiy bo'lmagan joylar taklif qilinmaydi
-      !(style === 1 && p.cost >= 50 && p.priority > 1),
+      fitsStyle(p, style) &&
+      // Kech yetib kelinadigan kunga ertalabki, erta ketiladigan kunga kechki joylar qo'yilmaydi
+      !(p.time === 'ertalab' && win.start >= 12 * 60) &&
+      !(p.time === 'kechqurun' && win.end <= 18 * 60),
   );
-  const maxHours = Math.min(11, 2.2 * pace.pace + 1);
+  const maxHours = Math.min(11, 2.2 * pace.pace + 1, windowHours);
   let hours = chosen.reduce((h, p) => h + p.hours, 0) + existing.length * 1.5;
 
+  // To'liq kunga uzoq (12+ soatlik) safarlar ham sig'adi — ular butun kunni egallaydi
+  const fullDay = win.start <= DAY_START && win.end >= DAY_END;
+  const fits = (p: Place) => p.hours <= maxHours || (fullDay && chosen.length === 0);
+
   let area: string | null = chosen[0]?.area ?? null;
+  // Hududlar ustuvorlik tartibida; tanlangan hududdan hech narsa sig'masa — keyingisi
+  let areaQueue: string[] = [];
   if (!area && freeSlots > 0 && candidates.length) {
     const score = (a: string) =>
       candidates
@@ -335,20 +439,19 @@ export function suggestDay(trip: PlanInput, city: City, date: string, used?: Use
       const inCur = city.areas.filter((a) => regionOf(city, a) === cur && score(a) > 0);
       pool = inCur.length ? inCur : city.areas.filter((a) => score(a) > 0);
     }
-    area = [...pool].sort((a, b) => score(b) - score(a) || city.areas.indexOf(a) - city.areas.indexOf(b))[0] ?? null;
+    areaQueue = [...pool].filter((a) => score(a) > 0).sort((a, b) => score(b) - score(a) || city.areas.indexOf(a) - city.areas.indexOf(b));
+    area = areaQueue[0] ?? null;
   }
-  if (used && area && city.regions) used.region = regionOf(city, area);
 
-  if (area && freeSlots > 0) {
+  const fill = (center: string) => {
     const ordered = [...candidates].sort(
-      (a, b) =>
-        areaDistance(city, area as string, a.area) - areaDistance(city, area as string, b.area) || eff(a) - eff(b) || a.hours - b.hours,
+      (a, b) => areaDistance(city, center, a.area) - areaDistance(city, center, b.area) || eff(a) - eff(b) || a.hours - b.hours,
     );
     // Avval tanlangan va qo'shni hududlar, joy qolsa — bir qadam uzoqroqlari ham
     for (const maxDist of [1, 2]) {
       for (const p of ordered) {
         if (freeSlots <= 0) break;
-        if (usedPlaces.has(p.id) || areaDistance(city, area, p.area) > maxDist) continue;
+        if (usedPlaces.has(p.id) || areaDistance(city, center, p.area) > maxDist || !fits(p)) continue;
         const cost = slots(p);
         if (cost > freeSlots && chosen.length > 0) continue;
         if (hours + p.hours > maxHours && chosen.length > 0) continue;
@@ -359,16 +462,27 @@ export function suggestDay(trip: PlanInput, city: City, date: string, used?: Use
         hours += p.hours;
       }
     }
+  };
+  if (area && freeSlots > 0) {
+    fill(area);
+    for (const next of areaQueue.slice(1)) {
+      if (chosen.length) break;
+      area = next;
+      fill(area);
+    }
+    if (!chosen.length) area = areaQueue[0] ?? area;
   }
+  if (used && area && city.regions) used.region = regionOf(city, area);
 
   // 3) Vaqt bo'yicha tartiblash va ovqatlarni joylash
   const lunch = items.length ? chooseMeal(city, 'tushlik', style, area, usedMeals) : null;
   const dinner = items.length ? chooseMeal(city, 'kechki', style, area, usedMeals) : null;
-  const day = scheduleDay(items, lunch, dinner);
-  for (const m of [lunch, dinner]) if (m) usedMeals.add(m.id);
+  const day = scheduleDay(items, lunch, dinner, win);
+  const placedMeals = day.filter((i) => i.meal).map((i) => i.place.id);
+  placedMeals.forEach((id) => usedMeals.add(id));
   if (used) {
     chosen.forEach((p) => used.places.add(p.id));
-    [lunch, dinner].forEach((m) => m && used.meals.add(m.id));
+    placedMeals.forEach((id) => used.meals.add(id));
   }
 
   // 4) Almashtirish uchun variantlar
@@ -392,44 +506,74 @@ export function suggestDay(trip: PlanInput, city: City, date: string, used?: Use
     date,
     area,
     pace,
+    window: win,
     items: day,
+    free: freeTimeOf(day, win),
     alternatives,
     mealAlternatives,
     estCost: day.reduce((sum, it) => sum + it.place.cost, 0),
   };
 }
 
-/** Butun sayohat uchun (bo'sh kunlarga) reja taklifi */
-export function suggestTrip(trip: PlanInput, city: City): DayPlan[] {
-  const first = firstPlannableDay(trip);
-  if (!first) return [];
-  const used: Used = { places: new Set(), meals: new Set() };
-  const pace = computePace(trip, first);
-  return tripDays(trip.startDate, trip.endDate)
-    .filter((d) => d >= first && !trip.activities.some((a) => a.date === d && isSight(a)))
-    .map((d) => suggestDay(trip, city, d, used, pace))
-    .filter((p) => p.items.length > 0);
-}
+/** Kunda o'z rejasi (joylar) bormi */
+const hasOwnPlan = (trip: PlanInput, d: string) => trip.activities.some((a) => a.date === d && isSight(a));
 
 /**
- * Bitta kun uchun taklif, lekin butun sayohat kontekstida: oldingi (hali rejasiz)
- * kunlarga taklif qilinadigan joylar va restoranlar bu kunga takrorlanmaydi.
+ * Sayohat bo'yicha takliflar: rejasiz kunlar ketma-ket rejalanadi, joylar takrorlanmaydi va
+ * hamma kunlarga teng bo'linadi (avval birinchi kunlar to'lib, oxirgilari bo'sh qolmasin).
+ * Yetib kelish va ketish kunlariga vaqtiga qarab kamroq joy tushadi.
+ * `include` — o'z rejasi bo'lsa ham shu kunga taklif tuzilsin (qo'shimcha joy qo'shish uchun).
  */
-export function suggestDayInTrip(trip: PlanInput, city: City, date: string): DayPlan {
+function planAhead(trip: PlanInput, city: City, include?: string): DayPlan[] {
   const first = firstPlannableDay(trip);
-  if (!first || date <= first) return suggestDay(trip, city, date);
+  if (!first) return [];
+  const style: BudgetStyle = trip.style ?? 2;
   const used: Used = { places: new Set(), meals: new Set() };
   const pace = computePace(trip, first);
-  for (const d of tripDays(trip.startDate, trip.endDate)) {
-    if (d < first || d >= date) continue;
-    if (trip.activities.some((a) => a.date === d && isSight(a))) {
-      // O'z rejasi bor kunning restoranlari ham takrorlanmasin
+  const days = tripDays(trip.startDate, trip.endDate).filter((d) => d >= first);
+  const isOpenDay = (d: string) => d === include || !hasOwnPlan(trip, d);
+
+  // Kun qanchalik to'liq: oddiy kun — 1, yetib kelish / ketish kuni — qolgan vaqtiga qarab
+  const weight = (d: string) => {
+    const w = dayWindow(trip, d);
+    return Math.max(0, Math.min(1, (w.end - w.start - 90) / (DAY_END - DAY_START - 90)));
+  };
+  // Taqsimlanadigan joylar ("o'rin"larda): hali rejaga kirmaganlar (ulgurilmaganlar ham shu yerda)
+  const planned = plannedPlaceIds(trip);
+  let left = city.places.filter((p) => p.kind !== 'ovqat' && !planned.has(p.id) && fitsStyle(p, style)).reduce((n, p) => n + slots(p), 0);
+  let weightLeft = days.filter(isOpenDay).reduce((n, d) => n + weight(d), 0);
+
+  const plans: DayPlan[] = [];
+  for (const d of days) {
+    if (!isOpenDay(d)) {
+      // O'z rejasi bor kunning restoranlari takrorlanmasin
       trip.activities.filter((a) => a.date === d && a.kind === 'ovqat' && a.placeId).forEach((a) => used.meals.add(a.placeId as string));
       continue;
     }
-    suggestDay(trip, city, d, used, pace);
+    const w = weight(d);
+    let target = weightLeft > 0 ? Math.round((left * w) / weightLeft) : 0;
+    if (w > 0 && left > 0) target = Math.max(1, target);
+    const plan = suggestDay(trip, city, d, { used, pace, target });
+    left -= plan.items.filter((i) => !i.meal).reduce((n, i) => n + slots(i.place), 0);
+    weightLeft -= w;
+    plans.push(plan);
   }
-  return suggestDay(trip, city, date, used);
+  return plans;
+}
+
+/** Butun sayohat uchun (bo'sh kunlarga) reja taklifi */
+export function suggestTrip(trip: PlanInput, city: City): DayPlan[] {
+  return planAhead(trip, city).filter((p) => p.items.length > 0);
+}
+
+/**
+ * Bitta kun uchun taklif, lekin butun sayohat kontekstida: boshqa (hali rejasiz)
+ * kunlarga taklif qilinadigan joylar va restoranlar bu kunga takrorlanmaydi, joylar kunlarga teng bo'linadi.
+ */
+export function suggestDayInTrip(trip: PlanInput, city: City, date: string): DayPlan {
+  const first = firstPlannableDay(trip);
+  if (!first || date < first) return suggestDay(trip, city, date);
+  return planAhead(trip, city, date).find((p) => p.date === date) ?? suggestDay(trip, city, date);
 }
 
 /** Kun hududi uchun o'qishli yozuv: "Eski shahar atrofida", "Shahar tashqarisida" */

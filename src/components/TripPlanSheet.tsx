@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
 import { usePrice } from '../currency';
-import { areaLabel, DayPlan, MEAL_LABEL, STYLE_INFO, suggestTrip } from '../planner';
+import { areaLabel, DayPlan, MEAL_LABEL, PlanItem, STYLE_INFO, suggestTrip } from '../planner';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
@@ -24,6 +24,15 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
       <TripPlanBody trip={trip} city={city} onApply={onApply} />
     </Sheet>
   );
+}
+
+/** Kun elementlari va bo'sh vaqt — vaqt tartibida */
+function withFree(p: DayPlan): (PlanItem | 'free')[] {
+  const list: (PlanItem | 'free')[] = [...p.items];
+  if (!p.free) return list;
+  const at = p.items.findIndex((i) => i.time > (p.free as { from: string }).from);
+  list.splice(at < 0 ? list.length : at, 0, 'free');
+  return list;
 }
 
 /** Sheet ochiq paytdagi tarkib: reja faqat ko'rinayotganda hisoblanadi, tanlov har ochilishda yangilanadi */
@@ -65,7 +74,20 @@ function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'on
               <Text style={st.cost}>{formatUsd(p.estCost)}</Text>
             </View>
             {p.area && <Text style={st.area}>{areaLabel(p.area)}</Text>}
-            {p.items.map((it) => {
+            {withFree(p).map((it) => {
+              if (it === 'free') {
+                return (
+                  <View key="free" style={st.itemRow}>
+                    <Text style={st.time}>{p.free?.from}</Text>
+                    <View style={[st.kind, { backgroundColor: colors.auroraLight }]}>
+                      <Icon name="sun" size={12} color={colors.aurora} />
+                    </View>
+                    <Text style={[st.item, { color: colors.muted }]} numberOfLines={1}>
+                      Bo'sh vaqt — dam olish, bozor, xarid
+                    </Text>
+                  </View>
+                );
+              }
               const k = kindStyle(it.place);
               return (
                 <View key={it.key} style={st.itemRow}>

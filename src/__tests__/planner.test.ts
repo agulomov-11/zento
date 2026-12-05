@@ -3,6 +3,7 @@ import { CITIES } from '../destinations/data';
 import {
   applyPlan,
   computePace,
+  dayWindow,
   DEFAULT_PACE,
   firstPlannableDay,
   matchCity,
@@ -162,6 +163,44 @@ describe('suggestTrip + applyPlan', () => {
     expect(applied.activities).toHaveLength(first.items.length);
     expect(applied.activities.every((a) => a.date === first.date && a.placeId)).toBe(true);
     expect(suggestTrip(applied, istanbul).map((p) => p.date)).not.toContain(first.date);
+  });
+});
+
+describe('kunlarga teng taqsimlash', () => {
+  const samarqand = CITIES.find((c) => c.id === 'samarqand')!;
+
+  it('7 kunlik sayohatda joylar birinchi kunlarga yig\u2018ilib qolmaydi, hech bir kun bo\u2018sh emas', () => {
+    for (const city of [samarqand, istanbul]) {
+      const plans = suggestTrip(trip({ startDate: '2027-03-12', endDate: '2027-03-18' }), city);
+      expect(plans).toHaveLength(7);
+      const counts = plans.map((p) => p.items.filter((i) => !i.meal).length);
+      expect(Math.min(...counts)).toBeGreaterThanOrEqual(1);
+      expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('joylar kam kunda bo\u2018sh vaqt ko\u2018rsatiladi', () => {
+    const plans = suggestTrip(trip({ startDate: '2027-03-12', endDate: '2027-03-18' }), samarqand);
+    expect(plans.some((p) => p.free !== null)).toBe(true);
+  });
+});
+
+describe('yetib kelish va ketish vaqti', () => {
+  const t = trip({ startDate: '2027-03-12', endDate: '2027-03-15', arrival: '15:00', departure: '13:00' });
+
+  it('birinchi kun yetib kelgandan 1,5 soat keyin, oxirgi kun reysdan 3 soat oldin tugaydi', () => {
+    expect(dayWindow(t, '2027-03-12')).toEqual({ start: 16 * 60 + 30, end: 22 * 60 });
+    expect(dayWindow(t, '2027-03-15')).toEqual({ start: 9 * 60, end: 10 * 60 });
+    expect(dayWindow(t, '2027-03-13')).toEqual({ start: 9 * 60, end: 22 * 60 });
+  });
+
+  it('reja shu oraliqdan chiqmaydi, erta ketiladigan kunga joy qo\u2018yilmaydi', () => {
+    const plans = suggestTrip(t, istanbul);
+    const first = plans.find((p) => p.date === '2027-03-12')!;
+    expect(first.items.length).toBeGreaterThan(0);
+    expect(first.items.every((i) => i.time >= '16:30')).toBe(true);
+    expect(first.items.some((i) => i.place.time === 'ertalab')).toBe(false);
+    expect(plans.find((p) => p.date === '2027-03-15')).toBeUndefined();
   });
 });
 
