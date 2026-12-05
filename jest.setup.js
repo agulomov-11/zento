@@ -4,8 +4,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 
 // Ikonka shriftlari testlarda kerak emas: @expo/vector-icons o'rniga oddiy Text.
 // (expo-font testda expo-asset'ni yuklay olmaydi — Metro uni topadi, Jest esa yo'q.)
-jest.mock('@expo/vector-icons', () => {
-  const { Text } = require('react-native');
-  const Icon = ({ name }) => require('react').createElement(Text, null, name);
-  return { Feather: Icon, FontAwesome: Icon };
-});
+// Ilova har bir to'plamni alohida yo'ldan import qiladi (butun kutubxona web paketga tushmasin).
+jest.mock('@expo/vector-icons/Feather', () => require('./jest.icon-mock'));
+jest.mock('@expo/vector-icons/FontAwesome', () => require('./jest.icon-mock'));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => require('./jest.icon-mock'));

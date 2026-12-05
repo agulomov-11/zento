@@ -14,12 +14,14 @@ export default function FadeInPhoto({
   photoKey,
   onLoad,
   tone = 'dark',
+  testID,
 }: {
   source: ImageSourcePropType;
   photoKey: string;
   onLoad?: () => void;
   /** Fon: qorong'i (ustida oq yozuv bo'lsa) yoki och (oddiy kartochkada) */
   tone?: 'dark' | 'light';
+  testID?: string;
 }) {
   const opacity = useAnimValue(loadedPhotos.has(photoKey) ? 1 : 0);
   // Internet uzilsa yoki server band bo'lsa — biroz kutib yana urinib ko'riladi (2 martagacha)
@@ -37,10 +39,10 @@ export default function FadeInPhoto({
     return () => clearTimeout(t);
   }, [failed, attempt]);
   const loaded = () => {
-    if (!loadedPhotos.has(photoKey)) {
-      loadedPhotos.add(photoKey);
-      Animated.timing(opacity, { toValue: 1, duration: 300, useNativeDriver: true }).start();
-    }
+    // Har bir nusxa o'zini ko'rsatadi: bir rasm bir vaqtda ikki joyda bo'lsa (masalan, karuselning
+    // aylanish uchun nusxasi), birinchisi yuklangani ikkinchisini shaffof qoldirmasligi kerak
+    loadedPhotos.add(photoKey);
+    Animated.timing(opacity, { toValue: 1, duration: 300, useNativeDriver: true }).start();
     onLoad?.();
   };
   return (
@@ -48,6 +50,7 @@ export default function FadeInPhoto({
       <View style={[StyleSheet.absoluteFill, tone === 'dark' ? st.loading : st.loadingLight]} />
       <Animated.Image
         key={attempt}
+        testID={testID}
         source={source}
         style={[st.img, { opacity }]}
         resizeMode="cover"

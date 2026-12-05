@@ -12,7 +12,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { colors, noOutline, radius, shadow } from '../theme';
 import { tr, useI18n } from '../i18n';
 

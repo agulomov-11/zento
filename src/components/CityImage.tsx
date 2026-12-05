@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { CITY_PHOTOS, CITY_THUMBS } from '../destinations/photos';
 import { matchCity } from '../planner';
 import FadeInPhoto from './FadeInPhoto';

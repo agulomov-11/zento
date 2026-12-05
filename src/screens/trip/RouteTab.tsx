@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Icon, IconName } from '../../components/ui';
 import { usePrice } from '../../currency';
 import { TRANSIT } from '../../destinations/transit';
