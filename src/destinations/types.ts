@@ -33,6 +33,8 @@ export type Place = {
   ticket?: string;
   /** Xaritada qidirish uchun nom (lotin/mahalliy), agar o'zbekcha nomdan farq qilsa */
   map?: string;
+  /** Joy haqida qisqa izoh (descriptions.ts dan qo'shiladi) */
+  desc?: string;
 };
 
 /** Shahar ichidagi transport turi */

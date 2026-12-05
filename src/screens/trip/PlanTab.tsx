@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ActivityForm from '../../components/ActivityForm';
 import SuggestionCard from '../../components/SuggestionCard';
+import PlaceCard from '../../components/PlaceCard';
 import TripPlanSheet from '../../components/TripPlanSheet';
 import { Card, Empty, Fab, Icon } from '../../components/ui';
 import { confirm } from '../../confirm';
@@ -123,6 +124,21 @@ function ActivityRow({
 }) {
   const place = city && a.placeId ? placeById(city, a.placeId) : null;
   const k = place ? kindStyle(place) : null;
+  // Diqqatga sazovor joy — rasmli kartochka; ovqat va o'z ishlari — oddiy qator
+  if (place && place.kind !== 'ovqat') {
+    return (
+      <PlaceCard
+        place={place}
+        title={a.title}
+        time={a.time || undefined}
+        done={a.done}
+        note={a.note || undefined}
+        onPress={onEdit}
+        onCheck={onToggle}
+        onRemove={onRemove}
+      />
+    );
+  }
   return (
     <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
       <Pressable onPress={onToggle} hitSlop={8} style={[common.check, a.done && common.checkOn]}>

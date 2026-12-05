@@ -5,7 +5,7 @@ import { usePrice } from '../currency';
 import { areaLabel, DayPlan, freeTimeOf, nearbyMeals, PlanItem, scheduleDay, suggestDayInTrip } from '../planner';
 import { colors, shadow } from '../theme';
 import { Trip } from '../types';
-import { kindStyle } from '../kinds';
+import PlaceCard from './PlaceCard';
 import { Button, Icon } from './ui';
 
 type Props = {
@@ -52,7 +52,6 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
   const [selected, setSelected] = useState<Set<string>>(zentoPicks);
   const [lunchId, setLunchId] = useState<string | null>(() => defaultMeal('tushlik'));
   const [dinnerId, setDinnerId] = useState<string | null>(() => defaultMeal('kechki'));
-  const [expanded, setExpanded] = useState<string | null>(null);
 
   // Reja yoki kun o'zgarsa — tanlov Zento taklifiga qaytadi.
   // Effekt o'rniga render paytida moslashtiriladi (React: "Adjusting state when a prop changes").
@@ -62,7 +61,6 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
     setSelected(zentoPicks());
     setLunchId(defaultMeal('tushlik'));
     setDinnerId(defaultMeal('kechki'));
-    setExpanded(null);
   }
   if (seen.date !== date || seen.hasOwnPlan !== hasOwnPlan) {
     setSeen((prev) => ({ ...prev, date, hasOwnPlan }));
@@ -175,41 +173,16 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
           {chosenSights.length}/{options.length} tanlandi
         </Text>
       </View>
-      {options.map((o) => {
-        const on = selected.has(o.key);
-        const k = kindStyle(o.place);
-        const isOpen = expanded === o.key;
-        return (
-          <Pressable
-            key={o.key}
-            onPress={() => toggle(o.key)}
-            onLongPress={() => setExpanded(isOpen ? null : o.key)}
-            style={({ pressed }) => [st.place, on && st.placeOn, pressed && { opacity: 0.9 }]}
-          >
-            <View style={[st.kind, { backgroundColor: k.bg }]}>
-              <Icon name={k.icon} size={20} color={k.color} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[st.placeName, !on && { color: colors.muted }]} numberOfLines={isOpen ? undefined : 2}>
-                {o.place.name}
-              </Text>
-              <View style={st.metaRow}>
-                {on && timeOf.get(o.place.id) ? <Text style={st.time}>{timeOf.get(o.place.id)}</Text> : null}
-                <Text style={st.meta} numberOfLines={1}>
-                  {o.carriedActivityId ? 'Ulgurmagan edingiz · ' : ''}
-                  {o.place.area !== '*' ? `${o.place.area} · ` : ''}
-                  {o.place.hours >= 1 ? `${o.place.hours} soat` : `${Math.round(o.place.hours * 60)} daq`} · {formatUsd(o.place.cost)}
-                </Text>
-              </View>
-              {isOpen && <Text style={st.tip}>{o.place.tip}</Text>}
-            </View>
-            <Pressable onPress={() => setExpanded(isOpen ? null : o.key)} hitSlop={8} style={st.info}>
-              <Icon name={isOpen ? 'chevron-up' : 'info'} size={16} color={colors.muted} />
-            </Pressable>
-            <View style={[st.check, on && st.checkOn]}>{on && <Icon name="check" size={14} color="#fff" />}</View>
-          </Pressable>
-        );
-      })}
+      {options.map((o) => (
+        <PlaceCard
+          key={o.key}
+          place={o.place}
+          time={selected.has(o.key) ? timeOf.get(o.place.id) : undefined}
+          selected={selected.has(o.key)}
+          badge={o.carriedActivityId ? 'Ulgurmagan edingiz' : undefined}
+          onPress={() => toggle(o.key)}
+        />
+      ))}
 
       {/* Ovqatlanish */}
       <MealGroup title="Tushlik" icon="coffee" options={lunchOptions} value={lunchId} onChange={setLunchId} timeOf={timeOf} />
@@ -248,7 +221,7 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
         disabled={schedule.length === 0}
         style={{ marginTop: 12 }}
       />
-      <Text style={st.note}>Narx va ish vaqtlari taxminiy. Batafsil maslahat uchun ⓘ ni bosing.</Text>
+      <Text style={st.note}>Narx va ish vaqtlari taxminiy. Kartochkani bosib tanlang, “Batafsil” — maslahat.</Text>
     </View>
   );
 }
@@ -342,45 +315,7 @@ const st = StyleSheet.create({
   section: { fontSize: 15, fontWeight: '800', color: colors.text },
   mealTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   count: { fontSize: 12, fontWeight: '700', color: colors.muted },
-  place: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 10,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    marginBottom: 8,
-    backgroundColor: '#FBFBFE',
-  },
-  placeOn: { borderColor: colors.primary, backgroundColor: '#fff' },
-  kind: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  placeName: { fontSize: 15, fontWeight: '700', color: colors.text },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 },
-  time: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: colors.primary,
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    overflow: 'hidden',
-    flexShrink: 0,
-  },
   meta: { fontSize: 12, color: colors.muted, flexShrink: 1, lineHeight: 17 },
-  tip: { fontSize: 13, color: colors.text, marginTop: 6, lineHeight: 18 },
-  info: { padding: 4 },
-  check: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   meal: {
     flexDirection: 'row',
     alignItems: 'center',

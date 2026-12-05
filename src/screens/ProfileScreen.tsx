@@ -7,6 +7,7 @@ import { aiLeft, aiLimit, Settings, TIERS } from '../settings';
 import { DEPARTURES, departureName } from '../links';
 import { CURRENCIES, currencyInfo } from '../currency';
 import { PHOTO_CREDITS } from '../destinations/photos';
+import { PLACE_PHOTOS } from '../destinations/placePhotos';
 import { CITIES } from '../destinations/data';
 import { confirm } from '../confirm';
 
@@ -170,6 +171,27 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
             </Text>
           </Pressable>
         ))}
+        <Text style={[st.about, { marginTop: 18 }]}>Joylar rasmlari ham Wikimedia Commons'dan:</Text>
+        {CITIES.map((city) => {
+          const list = city.places.filter((p) => PLACE_PHOTOS[p.id]);
+          if (!list.length) return null;
+          return (
+            <View key={city.id}>
+              <Text style={[st.creditCity, { marginTop: 10, marginBottom: 4 }]}>{city.name}</Text>
+              {list.map((p) => {
+                const ph = PLACE_PHOTOS[p.id];
+                return (
+                  <Pressable key={p.id} onPress={() => Linking.openURL(ph.page)} style={st.creditSmall}>
+                    <Text style={st.creditMeta} numberOfLines={2}>
+                      <Text style={{ color: colors.text, fontWeight: '600' }}>{p.name}</Text> — {ph.author || 'Wikimedia Commons'} ·{' '}
+                      {ph.license}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          );
+        })}
       </Sheet>
 
       <Sheet visible={sheet === 'about'} title="Zento haqida" onClose={() => setSheet(null)}>
@@ -222,6 +244,7 @@ function Row({
 }
 
 const st = StyleSheet.create({
+  creditSmall: { paddingVertical: 5 },
   scroll: { padding: 20, paddingBottom: 40 },
   title: { fontSize: 28, fontWeight: '800', color: colors.text, marginBottom: 16 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: 24, padding: 16, ...shadow },

@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, ImageSourcePropType, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { CITY_PHOTOS } from '../destinations/photos';
-import { useAnimValue } from '../hooks/useAnimValue';
 import { matchCity } from '../planner';
+import FadeInPhoto from './FadeInPhoto';
 
 type Props = {
   /** Bazadagi shahar id'si yoki foydalanuvchi yozgan manzil */
@@ -54,30 +54,6 @@ function useRemotePhoto(name: string | null): string | null {
   return uri;
 }
 
-/** Shu ochilishda to'liq yuklangan rasmlar — qayta ko'rsatilganda xira fon va animatsiyasiz darrov chiqadi */
-const loadedPhotos = new Set<string>();
-
-/**
- * Rasm to'liq yuklanguncha ko'rinmaydi (sekin internetda bo'lak-bo'lak chizilgani ko'rinmasin),
- * o'rnida xira fon turadi; yuklangach silliq paydo bo'ladi.
- */
-function FadeInPhoto({ source, photoKey, onLoad }: { source: ImageSourcePropType; photoKey: string; onLoad?: () => void }) {
-  const opacity = useAnimValue(loadedPhotos.has(photoKey) ? 1 : 0);
-  const loaded = () => {
-    if (!loadedPhotos.has(photoKey)) {
-      loadedPhotos.add(photoKey);
-      Animated.timing(opacity, { toValue: 1, duration: 300, useNativeDriver: true }).start();
-    }
-    onLoad?.();
-  };
-  return (
-    <>
-      <View style={[StyleSheet.absoluteFill, st.loading]} />
-      <Animated.Image source={source} style={[st.img, { opacity }]} resizeMode="cover" onLoad={loaded} />
-    </>
-  );
-}
-
 /** Shahar rasmi: bazadagi rasm → Vikipediya rasmi → Qutb shafag'i foni */
 export default function CityImage({ cityId, destination, style, shade, children, onLoad }: Props) {
   const id = cityId ?? (destination ? matchCity(destination)?.id : undefined);
@@ -115,9 +91,6 @@ export default function CityImage({ cityId, destination, style, shade, children,
 }
 
 const st = StyleSheet.create({
-  img: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   wrap: { overflow: 'hidden', backgroundColor: '#DCDCF0' },
-  /** Yuklanayotgan rasm o'rnidagi xira fon (ustidagi oq yozuvlar o'qiladi) */
-  loading: { backgroundColor: '#3A3A66' },
   center: { alignItems: 'center', justifyContent: 'center' },
 });
