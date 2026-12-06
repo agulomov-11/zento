@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePrice } from '../currency';
 import { City } from '../destinations/types';
-import { airlineName, dayOf, Flight, hhmm, Leg, searchFlights } from '../flights';
+import { airlineName, dayOf, Flight, hhmm, Leg, searchFlights, searchLink } from '../flights';
 import { tr, useI18n } from '../i18n';
 import { colors } from '../theme';
 import { formatDate } from '../utils';
@@ -43,7 +43,19 @@ export default function FlightList({ from, city, depart, ret, selected, onSelect
       </View>
     );
   }
-  if (!state.flights.length) return <Text style={st.muted}>{tr("Bu sanalarga reys topilmadi — vaqtni o'zingiz kiriting.")}</Text>;
+  if (!state.flights.length) {
+    return (
+      <View style={{ gap: 8 }}>
+        <Text style={st.muted}>{tr("Bu sanalarga tayyor narx topilmadi — vaqtni o'zingiz kiriting.")}</Text>
+        {!!city.iata && city.iata !== from && (
+          <Pressable onPress={() => Linking.openURL(searchLink(from, city.iata, depart, ret))} style={st.buy} accessibilityRole="link">
+            <Text style={st.buyText}>{tr("Aviasales'da bu sanalarga reys qidirish")}</Text>
+            <Icon name="external-link" size={14} color={colors.primary} />
+          </Pressable>
+        )}
+      </View>
+    );
+  }
 
   const shown = all ? state.flights : state.flights.slice(0, 3);
   return (

@@ -3,7 +3,7 @@ import { normalize } from '../../supabase/functions/_shared/flights';
 import { CITIES } from '../destinations/data';
 import { City } from '../destinations/types';
 import { backend } from '../backend';
-import { CITY_TZ, Fetcher, sampleFlights, searchFlights } from '../flights';
+import { CITY_TZ, Fetcher, sampleFlights, searchFlights, searchLink } from '../flights';
 
 const city = (id: string) => CITIES.find((c) => c.id === id) as City;
 
@@ -88,8 +88,18 @@ describe('searchFlights', () => {
     expect(url).toContain('destination=DXB');
     expect(url).toContain('tz=Asia%2FDubai');
 
+    // Server ishlayapti, lekin narx yo'q — namuna emas, bo'sh ro'yxat
+    const empty = jest.fn<Fetcher>().mockResolvedValue(new Response(JSON.stringify({ flights: [] }), { status: 200 }));
+    expect(await searchFlights(q, empty, cfg)).toEqual({ flights: [], sample: false });
+
     const bad = jest.fn<Fetcher>().mockRejectedValue(new Error('offline'));
     expect((await searchFlights(q, bad, cfg)).sample).toBe(true);
+  });
+});
+
+describe('searchLink', () => {
+  it('Aviasales qidiruvi — sanalar va hamkor raqami bilan', () => {
+    expect(searchLink('TAS', 'SKD', '2027-01-05', '2027-01-09')).toBe('https://www.aviasales.com/search/TAS0501SKD09011?marker=817778');
   });
 });
 

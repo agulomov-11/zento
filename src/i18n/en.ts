@@ -886,7 +886,8 @@ export const EN: Record<string, string> = {
   Tanlang: 'Choose',
   // Aviabiletlar (FlightList)
   'Reyslar qidirilmoqda…': 'Searching flights…',
-  "Bu sanalarga reys topilmadi — vaqtni o'zingiz kiriting.": 'No flights found for these dates — enter the times yourself.',
+  "Bu sanalarga tayyor narx topilmadi — vaqtni o'zingiz kiriting.": 'No ready prices for these dates — enter the times yourself.',
+  "Aviasales'da bu sanalarga reys qidirish": 'Search flights for these dates on Aviasales',
   'Namuna reyslar: haqiqiy narx va vaqtlar server ulangach chiqadi.':
     'Sample flights: real prices and times appear once the server is connected.',
   'Eng arzon': 'Cheapest',

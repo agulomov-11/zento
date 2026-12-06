@@ -52,6 +52,43 @@ export const AIRLINES: Record<string, string> = {
   XC: 'Corendon',
   OZ: 'Asiana',
   SV: 'Saudia',
+  EY: 'Etihad',
+  EK: 'Emirates',
+  AI: 'Air India',
+  WY: 'Oman Air',
+  XQ: 'SunExpress',
+  VF: 'AJet',
+  G9: 'Air Arabia',
+  J9: 'Jazeera Airways',
+  GF: 'Gulf Air',
+  XY: 'flynas',
+  W6: 'Wizz Air',
+  '5W': 'Wizz Air Abu Dhabi',
+  SU: 'Aeroflot',
+  S7: 'S7 Airlines',
+  DP: 'Pobeda',
+  U6: 'Ural Airlines',
+  IQ: 'Qazaq Air',
+  DV: 'SCAT',
+  ZM: 'Air Manas',
+  LH: 'Lufthansa',
+  AF: 'Air France',
+  KL: 'KLM',
+  BA: 'British Airways',
+  AZ: 'ITA Airways',
+  LO: 'LOT',
+  OS: 'Austrian',
+  AY: 'Finnair',
+  SK: 'SAS',
+  IB: 'Iberia',
+  VY: 'Vueling',
+  KE: 'Korean Air',
+  TG: 'Thai Airways',
+  MH: 'Malaysia Airlines',
+  AK: 'AirAsia',
+  MS: 'EgyptAir',
+  '6E': 'IndiGo',
+  CZ: 'China Southern',
 };
 export const airlineName = (code: string) => AIRLINES[code] ?? code;
 
@@ -77,8 +114,9 @@ export async function searchFlights(
           headers: { Authorization: `Bearer ${cfg.anonKey}`, apikey: cfg.anonKey },
         });
         if (r.ok) {
+          // Server ishlayapti: bo'sh ro'yxat ham haqiqiy javob ("bu sanalarga narx topilmadi")
           const body = (await r.json()) as { flights?: Flight[] };
-          if (body.flights?.length) return { flights: [...body.flights].sort((a, b) => a.price - b.price), sample: false };
+          return { flights: [...(body.flights ?? [])].sort((a, b) => a.price - b.price), sample: false };
         }
       } catch {
         // Internet yoki server javob bermadi — pastda namuna reyslar
@@ -157,7 +195,6 @@ export function sampleFlights({ from, city, depart, ret }: FlightQuery): Flight[
       : null;
     const price = Math.round((base * (transfers ? 0.82 : 1) * (0.85 + rnd() * 0.4)) / 5) * 5 * (ret ? 2 : 1);
     const num = String(100 + Math.floor(rnd() * 800));
-    const ddmm = (iso: string) => iso.slice(8, 10) + iso.slice(5, 7);
     return {
       id: `sample-${airline}${num}-${out.depart}`,
       airline,
@@ -165,10 +202,16 @@ export function sampleFlights({ from, city, depart, ret }: FlightQuery): Flight[
       price,
       out,
       back,
-      link: `https://www.aviasales.com/search/${from}${ddmm(depart)}${to}${ret ? ddmm(ret) : ''}1?marker=${DEFAULT_MARKER}`,
+      link: searchLink(from, to, depart, ret),
     };
   });
   return out.sort((a, b) => a.price - b.price);
+}
+
+/** Aviasales'da shu sanalarga qidiruv (hamkor raqami bilan) */
+export function searchLink(from: string, to: string, depart: string, ret: string): string {
+  const ddmm = (iso: string) => iso.slice(8, 10) + iso.slice(5, 7);
+  return `https://www.aviasales.com/search/${from}${ddmm(depart)}${to}${ret ? ddmm(ret) : ''}1?marker=${DEFAULT_MARKER}`;
 }
 
 /** "2027-05-03T08:40" → "08:40" */
