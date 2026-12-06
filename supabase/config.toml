@@ -1,0 +1,10 @@
+# Supabase CLI sozlamasi (supabase functions deploy shu faylni o'qiydi)
+project_id = "xmyedsidgpdayrvijysn"
+
+# Yangi "publishable" kalitlar JWT emas — funksiyalar kalitni o'zi tekshiradi:
+# flights ochiq (faqat narx so'raydi), delete-account foydalanuvchi tokenini o'zi tekshiradi.
+[functions.flights]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false
