@@ -22,6 +22,15 @@ const trip: Trip = {
   createdAt: 0,
 };
 
+/** Barabanni n qator buradi (ekran o'quvchi kabi: increment/decrement) */
+async function turn(label: RegExp, n: number) {
+  for (let i = 0; i < Math.abs(n); i++) {
+    await fireEvent(screen.getByLabelText(label), 'accessibilityAction', {
+      nativeEvent: { actionName: n > 0 ? 'increment' : 'decrement' },
+    });
+  }
+}
+
 describe('TripPlanSheet', () => {
   it("reys → mehmonxona → joylar → reja; rejaga qo'shganda vaqt va mehmonxona ham saqlanadi", async () => {
     const onApply = jest.fn();
@@ -30,11 +39,11 @@ describe('TripPlanSheet', () => {
     // 1) Reys: bileti bor — vaqtni o'zi tanlaydi (maydon → soat → daqiqa)
     await fireEvent.press(await screen.findByText("Biletim bor yoki reys mos emas — vaqtni o'zim kiritaman"));
     await fireEvent.press(screen.getByLabelText(/^Uchib kelish/));
-    await fireEvent.press(screen.getByLabelText('10:00'));
-    await fireEvent.press(screen.getByLabelText(':00'));
+    await turn(/^Uchib kelish.*: Soat$/, -2); // 12 → 10
+    await fireEvent.press(screen.getByText('Tayyor'));
     await fireEvent.press(screen.getByLabelText(/^Uchib ketish/));
-    await fireEvent.press(screen.getByLabelText('19:00'));
-    await fireEvent.press(screen.getByLabelText(':30'));
+    await turn(/^Uchib ketish.*: Soat$/, 7); // 12 → 19
+    await turn(/^Uchib ketish.*: Daqiqa$/, 6); // 00 → 30
     await fireEvent.press(screen.getByText('Registon'));
     await fireEvent.press(screen.getByText('Keyingi: joylarni tanlash'));
 
