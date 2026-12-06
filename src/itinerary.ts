@@ -171,7 +171,7 @@ export type Itinerary = {
 };
 
 /** Bir kunda ovqatlarsiz sayr uchun qancha daqiqa bor */
-function sightMinutes(win: DayWindow): number {
+export function sightMinutes(win: DayWindow): number {
   let m = win.end - win.start;
   if (win.start <= 13 * 60 && win.end >= 14 * 60) m -= 75; // tushlik
   if (win.end >= 20 * 60) m -= Math.min(90, win.end - 19 * 60); // kechki ovqat
@@ -179,7 +179,7 @@ function sightMinutes(win: DayWindow): number {
 }
 
 /** Joyning kundagi "narxi": o'zi + o'rtacha yo'l */
-const demand = (p: Place) => p.hours * 60 + 25;
+export const demand = (p: Place) => p.hours * 60 + 25;
 
 const BEFORE_FLIGHT = 120; // aeroportda bo'lish kerak (reysdan oldin)
 const AFTER_LANDING = 45; // pasport, yuk

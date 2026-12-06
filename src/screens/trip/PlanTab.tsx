@@ -103,8 +103,8 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
           trip={trip}
           city={city}
           onClose={() => setPlanSheet(false)}
-          onApply={(plans) => {
-            onChange(plans.reduce((t, p) => applyPlan(t, p.date, p.items), trip));
+          onApply={(plans, patch) => {
+            onChange(plans.reduce((t, p) => applyPlan(t, p.date, p.items), { ...trip, ...patch }));
             setPlanSheet(false);
           }}
         />

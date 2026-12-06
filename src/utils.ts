@@ -121,3 +121,11 @@ export const DEFAULT_PACKING = [
   tk('Dori-darmonlar'),
   tk('Naqd pul va karta'),
 ];
+
+/** "9:5" emas, "09:30" — to'g'ri vaqt; bo'sh — ''; noto'g'ri — null */
+export function normTime(v: string): string | null {
+  const t = v.trim().replace('.', ':');
+  if (!t) return '';
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(t);
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : null;
+}

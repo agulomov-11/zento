@@ -830,4 +830,36 @@ export const EN: Record<string, string> = {
   'Reysdan oldin: mehmonxonadan aeroportga ~{min} daqiqa, aeroportda 2 soat oldin bo‘ling.':
     'Before the flight: hotel to airport ~{min} min; be at the airport 2 hours early.',
   "Bo'sh kun: dam olish, xarid yoki yoqqan joyga qayta borish.": 'Free day: rest, shop or revisit a favourite spot.',
+  // Butun reja ustasi (TripPlanSheet)
+  'Reys va mehmonxona': 'Flight & hotel',
+  Joylar: 'Places',
+  'Kelish kuni': 'Arrival day',
+  'Shahar tashqarisi': 'Out of town',
+  'Ketish kuni': 'Departure day',
+  "Bo'sh kun": 'Free day',
+  'Reys vaqti': 'Flight times',
+  "Birinchi kuni reja aeroportdan mehmonxonaga yetib, joylashgandan keyin boshlanadi; oxirgi kuni — reysdan 2 soat oldin aeroportda bo'lasiz.":
+    'On the first day the plan starts once you reach the hotel and check in; on the last day you are at the airport 2 hours before the flight.',
+  'Uchib kelish ({date})': 'Arrival ({date})',
+  'Uchib ketish ({date})': 'Departure ({date})',
+  'Mehmonxona qayerda?': 'Where is your hotel?',
+  'Har kuni yo‘l shu yerdan boshlanadi va shu yerda tugaydi.': 'Every day starts and ends here.',
+  'Bilmayman — Zento tavsiya qiladi': 'Not sure — let Zento suggest',
+  'Keyingi: joylarni tanlash': 'Next: choose places',
+  "Borishni xohlagan joylaringizni belgilang. Zento ularni kunlarga bo'ladi: bir-biriga yaqinlari — bir kunga, shahar tashqarisidagilari — alohida kunga.":
+    'Tick the places you want to visit. Zento splits them into days: nearby places together, out-of-town trips on their own day.',
+  'Tanlandi: ~{need} soat · sayohatda ~{cap} soat bor': 'Selected: ~{need} h · your trip has ~{cap} h',
+  "Hammasi sig'maydi — kamroq muhimlari chetda qoladi.": 'Not everything fits — the less important ones will be left out.',
+  'Reja tuzish': 'Build the plan',
+  'Mehmonxona: {area} — tanlangan joylarga eng qulay hudud (Zento tavsiyasi).':
+    'Hotel: {area} — the most convenient area for your places (Zento suggestion).',
+  'Mehmonxona: {area}.': 'Hotel: {area}.',
+  "Sig'madi ({n})": "Didn't fit ({n})",
+  "Kunlarni ko'paytiring yoki keyinroq kun rejasiga qo'lda qo'shing.": 'Add more days or add them to a day plan by hand later.',
+  "Qo'shgandan keyin har bir kunni alohida o'zgartira olasiz. Narxlar taxminiy, 1 kishi uchun.":
+    'After adding you can change each day separately. Prices are approximate, per person.',
+  "Rejaga qo'shish · {usd}": 'Add to plan · {usd}',
+  'Shahar tashqarisi — alohida kun': 'Out of town — a separate day',
+  Albatta: 'Must-see',
+  '~{h} soat': '~{h} h',
 };

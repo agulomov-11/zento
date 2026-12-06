@@ -1,164 +1,408 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { City } from '../destinations/types';
+import { City, Place } from '../destinations/types';
 import { usePrice } from '../currency';
-import { areaLabel, DayPlan, MEAL_LABEL, PlanItem, STYLE_INFO, suggestTrip } from '../planner';
+import { DayPlan, fitsStyle, MEAL_LABEL, plannedPlaceIds } from '../planner';
+import { buildItinerary, DayKind, demand, hotelAreas, isFar, Itinerary, sightMinutes } from '../itinerary';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
-import { formatDate, tripDays } from '../utils';
-import { Button, Icon, Sheet } from './ui';
-import { tr, useI18n } from '../i18n';
-import { cityIntro, cityName, placeName } from '../i18n/data';
+import { formatDate, normTime, tripDays } from '../utils';
+import { Button, Field, Icon, IconName, ProgressBar, Sheet } from './ui';
+import { tr, tk, useI18n } from '../i18n';
+import { cityName, placeName } from '../i18n/data';
+
+/** Rejani qo'shganda sayohatga yoziladigan ma'lumot: reys vaqtlari va mehmonxona hududi */
+export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea'>;
 
 type Props = {
   visible: boolean;
   trip: Trip;
   city: City;
   onClose: () => void;
-  onApply: (plans: DayPlan[]) => void;
+  onApply: (plans: DayPlan[], patch: TripPatch) => void;
 };
 
-/** Butun sayohat uchun kunma-kun reja taklifi: "bugun shu, ertaga shu" */
+/**
+ * Butun sayohat rejasi — uch qadamda, mantiqiy tartibda:
+ * 1) reys vaqtlari va mehmonxona, 2) borish kerak bo'lgan joylar, 3) Zento ularni kunlarga bo'ladi.
+ */
 export default function TripPlanSheet({ visible, trip, city, onClose, onApply }: Props) {
   useI18n();
   return (
-    <Sheet visible={visible} title={tr('{flag} {name}: butun reja', { flag: city.flag, name: cityName(city) })} onClose={onClose}>
-      <TripPlanBody trip={trip} city={city} onApply={onApply} />
+    <Sheet visible={visible} title={tr('{flag} {name}: butun reja', { flag: city.flag, name: cityName(city) })} onClose={onClose} tall>
+      <Wizard trip={trip} city={city} onApply={onApply} />
     </Sheet>
   );
 }
 
-/** Kun elementlari va bo'sh vaqt — vaqt tartibida */
-function withFree(p: DayPlan): (PlanItem | 'free')[] {
-  const list: (PlanItem | 'free')[] = [...p.items];
-  if (!p.free) return list;
-  const at = p.items.findIndex((i) => i.time > (p.free as { from: string }).from);
-  list.splice(at < 0 ? list.length : at, 0, 'free');
-  return list;
-}
+const STEPS = [tk('Reys va mehmonxona'), tk('Joylar'), tk('Reja')];
 
-/** Sheet ochiq paytdagi tarkib: reja faqat ko'rinayotganda hisoblanadi, tanlov har ochilishda yangilanadi */
-function TripPlanBody({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'onApply'>) {
+const KIND: Record<DayKind, { label: string; icon: IconName; color: string; bg: string }> = {
+  arrival: { label: tk('Kelish kuni'), icon: 'log-in', color: colors.primary, bg: colors.primaryLight },
+  city: { label: tk("Shahar bo'ylab"), icon: 'map', color: colors.primary, bg: colors.primaryLight },
+  far: { label: tk('Shahar tashqarisi'), icon: 'navigation', color: '#B5651D', bg: '#FDF0E1' },
+  departure: { label: tk('Ketish kuni'), icon: 'log-out', color: colors.primary, bg: colors.primaryLight },
+  rest: { label: tk("Bo'sh kun"), icon: 'sun', color: colors.aurora, bg: colors.auroraLight },
+};
+
+/** Sheet ochiq paytdagi tarkib: har ochilishda boshidan */
+function Wizard({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'onApply'>) {
   useI18n();
   const formatUsd = usePrice();
-  const plans = useMemo(() => suggestTrip(trip, city), [trip, city]);
-  // Standart: hamma kunlar belgilangan
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(plans.map((p) => p.date)));
-  const days = tripDays(trip.startDate, trip.endDate);
+  const [step, setStep] = useState(0);
+  const [arrival, setArrival] = useState(trip.arrival ?? '');
+  const [departure, setDeparture] = useState(trip.departure ?? '');
+  const areas = useMemo(() => hotelAreas(city), [city]);
+  // '' — "Bilmayman": Zento tanlangan joylarga qarab tavsiya qiladi
+  const [hotel, setHotel] = useState(trip.hotelArea && areas.includes(trip.hotelArea) ? trip.hotelArea : '');
 
-  const toggle = (d: string) =>
+  const style = trip.style ?? 2;
+  // Rejada bor joylar va uslubga mos kelmaydiganlar ro'yxatda ko'rinmaydi
+  const choices = useMemo(() => {
+    const planned = plannedPlaceIds(trip);
+    return city.places.filter((p) => p.kind !== 'ovqat' && !planned.has(p.id) && fitsStyle(p, style));
+  }, [trip, city, style]);
+  // Standart: "albatta ko'ring" (1-darajali) joylar belgilangan
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(choices.filter((p) => p.priority === 1).map((p) => p.id)));
+
+  const arr = normTime(arrival);
+  const dep = normTime(departure);
+  const timesOk = arr !== null && dep !== null;
+  const input = { ...trip, arrival: arr || undefined, departure: dep || undefined, hotelArea: hotel || undefined };
+
+  // Sayr uchun jami vaqt (ovqatlarsiz) va tanlanganlarga kerak vaqt — "sig'adimi" ko'rsatkichi
+  const capacity = useMemo(
+    () => buildItinerary({ trip: input, city, selected: [] }).days.reduce((n, d) => n + sightMinutes(d.window), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [city, trip.startDate, trip.endDate, arr, dep, hotel],
+  );
+  const need = choices.filter((p) => selected.has(p.id)).reduce((n, p) => n + demand(p), 0);
+
+  const plan: Itinerary | null = useMemo(
+    () => (step === 2 ? buildItinerary({ trip: input, city, selected: [...selected] }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [step],
+  );
+
+  const toggle = (id: string) =>
     setSelected((prev) => {
       const s = new Set(prev);
-      if (!s.delete(d)) s.add(d);
+      if (!s.delete(id)) s.add(id);
       return s;
     });
 
-  const chosen = plans.filter((p) => selected.has(p.date));
-  const total = chosen.reduce((s, p) => s + p.estCost, 0);
-  const style = STYLE_INFO[trip.style ?? 2];
-
   return (
     <>
-      <Text style={st.intro}>
-        {tr('{intro} Joylar har kuni bitta hududda jamlangan, ovqatlanish — “{label}” uslubiga mos.', {
-          intro: cityIntro(city),
-          label: tr(style.label),
-        })}
-      </Text>
-      {plans.length > 0 && plans[0].pace.note && <Text style={st.pace}>📈 {plans[0].pace.note}</Text>}
-      {plans.length === 0 && <Text style={st.empty}>{tr("Bo'sh kunlar qolmadi yoki bazadagi joylarning hammasi rejangizda bor 🎉")}</Text>}
-      {plans.map((p) => {
-        const on = selected.has(p.date);
-        const n = days.indexOf(p.date) + 1;
-        return (
-          <Pressable key={p.date} onPress={() => toggle(p.date)} style={[st.day, !on && { opacity: 0.55 }]}>
-            <View style={st.dayHead}>
-              <View style={[st.check, on && st.checkOn]}>{on && <Icon name="check" size={14} color="#fff" />}</View>
-              <Text style={st.dayTitle}>{tr('{n}-kun · {date}', { n, date: formatDate(p.date, true) })}</Text>
-              <Text style={st.cost}>{formatUsd(p.estCost)}</Text>
-            </View>
-            {p.area && <Text style={st.area}>{areaLabel(p.area)}</Text>}
-            {withFree(p).map((it) => {
-              if (it === 'free') {
-                return (
-                  <View key="free" style={st.itemRow}>
-                    <Text style={st.time}>{p.free?.from}</Text>
-                    <View style={[st.kind, { backgroundColor: colors.auroraLight }]}>
-                      <Icon name="sun" size={12} color={colors.aurora} />
-                    </View>
-                    <Text style={[st.item, { color: colors.muted }]} numberOfLines={1}>
-                      {tr("Bo'sh vaqt — dam olish, bozor, xarid")}
-                    </Text>
-                  </View>
-                );
-              }
-              const k = kindStyle(it.place);
-              return (
-                <View key={it.key} style={st.itemRow}>
-                  <Text style={st.time}>{it.time}</Text>
-                  <View style={[st.kind, { backgroundColor: k.bg }]}>
-                    <Icon name={k.icon} size={12} color={k.color} />
-                  </View>
-                  <Text style={[st.item, it.meal && { color: colors.muted }]} numberOfLines={1}>
-                    {it.meal ? `${MEAL_LABEL[it.meal]}: ` : ''}
-                    {it.meal ? `${tr(MEAL_LABEL[it.meal])}: ${placeName(it.place)}` : placeName(it.place)}
-                  </Text>
-                </View>
-              );
-            })}
-          </Pressable>
-        );
-      })}
-      {plans.length > 0 && (
+      <Steps step={step} onPick={(i) => i < step && setStep(i)} />
+
+      {step === 0 && (
         <>
-          <Text style={st.note}>
+          <Text style={st.h}>✈️ {tr('Reys vaqti')}</Text>
+          <Text style={st.hint}>
             {tr(
-              "Kunni bosib olib tashlashingiz mumkin. Qo'shgandan keyin har bir kunni alohida o'zgartira olasiz. Narxlar taxminiy, 1 kishi uchun.",
+              "Birinchi kuni reja aeroportdan mehmonxonaga yetib, joylashgandan keyin boshlanadi; oxirgi kuni — reysdan 2 soat oldin aeroportda bo'lasiz.",
             )}
           </Text>
-          <Button
-            title={tr("{length} kunni rejaga qo'shish · {usd}", { length: chosen.length, usd: formatUsd(total) })}
-            onPress={() => onApply(chosen)}
-            disabled={chosen.length === 0}
-          />
+          <View style={st.row2}>
+            <View style={{ flex: 1 }}>
+              <Field
+                label={tr('Uchib kelish ({date})', { date: formatDate(trip.startDate) })}
+                value={arrival}
+                onChangeText={setArrival}
+                placeholder="14:30"
+                keyboardType="numbers-and-punctuation"
+                maxLength={5}
+                error={arr === null ? tr('Format: 15:30') : undefined}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Field
+                label={tr('Uchib ketish ({date})', { date: formatDate(trip.endDate) })}
+                value={departure}
+                onChangeText={setDeparture}
+                placeholder="18:00"
+                keyboardType="numbers-and-punctuation"
+                maxLength={5}
+                error={dep === null ? tr('Format: 18:00') : undefined}
+              />
+            </View>
+          </View>
+
+          <Text style={st.h}>🏨 {tr('Mehmonxona qayerda?')}</Text>
+          <Text style={st.hint}>{tr('Har kuni yo‘l shu yerdan boshlanadi va shu yerda tugaydi.')}</Text>
+          <View style={st.chips}>
+            <Chip text={tr('Bilmayman — Zento tavsiya qiladi')} on={!hotel} onPress={() => setHotel('')} />
+            {areas.map((a) => (
+              <Chip key={a} text={tr(a)} on={hotel === a} onPress={() => setHotel(a)} />
+            ))}
+          </View>
+          <Button title={tr('Keyingi: joylarni tanlash')} onPress={() => setStep(1)} disabled={!timesOk} style={{ marginTop: 18 }} />
+        </>
+      )}
+
+      {step === 1 && (
+        <>
+          <Text style={st.hint}>
+            {tr(
+              "Borishni xohlagan joylaringizni belgilang. Zento ularni kunlarga bo'ladi: bir-biriga yaqinlari — bir kunga, shahar tashqarisidagilari — alohida kunga.",
+            )}
+          </Text>
+          <View style={st.capacity}>
+            <Text style={st.capText}>
+              {tr('Tanlandi: ~{need} soat · sayohatda ~{cap} soat bor', {
+                need: Math.round(need / 60),
+                cap: Math.round(capacity / 60),
+              })}
+            </Text>
+            <ProgressBar value={capacity ? Math.min(1, need / capacity) : 0} color={need > capacity ? colors.danger : colors.primary} />
+            {need > capacity && <Text style={st.capWarn}>{tr("Hammasi sig'maydi — kamroq muhimlari chetda qoladi.")}</Text>}
+          </View>
+          <PlaceGroups city={city} places={choices} selected={selected} onToggle={toggle} />
+          <View style={st.row2}>
+            <Button title={tr('Orqaga')} variant="ghost" onPress={() => setStep(0)} style={{ flex: 1 }} />
+            <Button title={tr('Reja tuzish')} onPress={() => setStep(2)} disabled={selected.size === 0} style={{ flex: 2 }} />
+          </View>
+        </>
+      )}
+
+      {step === 2 && plan && (
+        <>
+          <View style={st.hotel}>
+            <Icon name="home" size={18} color={colors.primary} />
+            <Text style={st.hotelText}>
+              {plan.hotelRecommended
+                ? tr('Mehmonxona: {area} — tanlangan joylarga eng qulay hudud (Zento tavsiyasi).', { area: tr(plan.hotelArea) })
+                : tr('Mehmonxona: {area}.', { area: tr(plan.hotelArea) })}
+            </Text>
+          </View>
+          {plan.days.map((d) => (
+            <DayCard key={d.date} day={d} n={tripDays(trip.startDate, trip.endDate).indexOf(d.date) + 1} />
+          ))}
+          {plan.leftover.length > 0 && (
+            <View style={st.leftover}>
+              <Text style={st.leftTitle}>{tr("Sig'madi ({n})", { n: plan.leftover.length })}</Text>
+              <Text style={st.leftText}>
+                {plan.leftover.map((p) => placeName(p)).join(', ')}.{' '}
+                {tr("Kunlarni ko'paytiring yoki keyinroq kun rejasiga qo'lda qo'shing.")}
+              </Text>
+            </View>
+          )}
+          <Text style={st.note}>{tr("Qo'shgandan keyin har bir kunni alohida o'zgartira olasiz. Narxlar taxminiy, 1 kishi uchun.")}</Text>
+          <View style={st.row2}>
+            <Button title={tr('Orqaga')} variant="ghost" onPress={() => setStep(1)} style={{ flex: 1 }} />
+            <Button
+              title={tr("Rejaga qo'shish · {usd}", { usd: formatUsd(plan.days.reduce((n, d) => n + d.estCost, 0)) })}
+              onPress={() =>
+                onApply(
+                  plan.days.filter((d) => d.items.length),
+                  { arrival: input.arrival, departure: input.departure, hotelArea: plan.hotelArea },
+                )
+              }
+              style={{ flex: 2 }}
+            />
+          </View>
         </>
       )}
     </>
   );
 }
 
+function Steps({ step, onPick }: { step: number; onPick: (i: number) => void }) {
+  return (
+    <View style={st.steps}>
+      {STEPS.map((s, i) => (
+        <Pressable key={s} onPress={() => onPick(i)} style={st.step} accessibilityRole="button">
+          <View style={[st.stepDot, i <= step && st.stepDotOn]}>
+            {i < step ? (
+              <Icon name="check" size={12} color="#fff" />
+            ) : (
+              <Text style={[st.stepNum, i <= step && { color: '#fff' }]}>{i + 1}</Text>
+            )}
+          </View>
+          <Text style={[st.stepText, i === step && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>
+            {tr(s)}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function Chip({ text, on, onPress }: { text: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[st.chip, on && st.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+      <Text style={[st.chipText, on && { color: '#fff' }]}>{text}</Text>
+    </Pressable>
+  );
+}
+
+/** Joylar hududlar bo'yicha; shahar tashqarisidagilar — alohida guruh oxirida */
+function PlaceGroups({
+  city,
+  places,
+  selected,
+  onToggle,
+}: {
+  city: City;
+  places: Place[];
+  selected: Set<string>;
+  onToggle: (id: string) => void;
+}) {
+  const groups = useMemo(() => {
+    const inner = city.areas
+      .map((a) => ({ title: tr(a), list: places.filter((p) => p.area === a && !isFar(city, p)) }))
+      .filter((g) => g.list.length);
+    const far = places.filter((p) => isFar(city, p));
+    return far.length ? [...inner, { title: tr('Shahar tashqarisi — alohida kun'), list: far }] : inner;
+  }, [city, places]);
+  return (
+    <>
+      {groups.map((g) => (
+        <View key={g.title} style={st.group}>
+          <Text style={st.groupTitle}>{g.title}</Text>
+          {g.list
+            .sort((a, b) => a.priority - b.priority)
+            .map((p) => {
+              const on = selected.has(p.id);
+              const k = kindStyle(p);
+              return (
+                <Pressable
+                  key={p.id}
+                  onPress={() => onToggle(p.id)}
+                  style={st.place}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                >
+                  <View style={[st.check, on && st.checkOn]}>{on && <Icon name="check" size={14} color="#fff" />}</View>
+                  <View style={[st.kind, { backgroundColor: k.bg }]}>
+                    <Icon name={k.icon} size={14} color={k.color} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={st.placeName} numberOfLines={1}>
+                      {placeName(p)}
+                    </Text>
+                    <Text style={st.placeMeta}>
+                      {p.priority === 1 ? `★ ${tr('Albatta')} · ` : ''}
+                      {tr('~{h} soat', { h: p.hours })}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+        </View>
+      ))}
+    </>
+  );
+}
+
+function DayCard({ day, n }: { day: Itinerary['days'][number]; n: number }) {
+  const formatUsd = usePrice();
+  const k = KIND[day.kind];
+  return (
+    <View style={st.day}>
+      <View style={st.dayHead}>
+        <Text style={st.dayTitle}>{tr('{n}-kun · {date}', { n, date: formatDate(day.date, true) })}</Text>
+        <View style={[st.badge, { backgroundColor: k.bg }]}>
+          <Icon name={k.icon} size={12} color={k.color} />
+          <Text style={[st.badgeText, { color: k.color }]}>{tr(k.label)}</Text>
+        </View>
+      </View>
+      {day.notes.map((t) => (
+        <Text key={t} style={st.dayNote}>
+          {t}
+        </Text>
+      ))}
+      {day.items.map((it) => {
+        const ks = kindStyle(it.place);
+        return (
+          <View key={it.key} style={st.itemRow}>
+            <Text style={st.time}>{it.time}</Text>
+            <View style={[st.kindSm, { backgroundColor: ks.bg }]}>
+              <Icon name={ks.icon} size={12} color={ks.color} />
+            </View>
+            <Text style={[st.item, it.meal && { color: colors.muted }]} numberOfLines={1}>
+              {it.meal ? `${tr(MEAL_LABEL[it.meal])}: ${placeName(it.place)}` : placeName(it.place)}
+            </Text>
+          </View>
+        );
+      })}
+      {day.estCost > 0 && <Text style={st.cost}>{formatUsd(day.estCost)}</Text>}
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
-  intro: { fontSize: 14, color: colors.muted, lineHeight: 20, marginBottom: 10 },
-  pace: {
-    fontSize: 13,
-    color: colors.text,
-    backgroundColor: colors.primaryLight,
-    padding: 10,
-    borderRadius: 14,
-    marginBottom: 10,
-    lineHeight: 18,
-  },
-  empty: { fontSize: 15, color: colors.text, paddingVertical: 20, textAlign: 'center' },
-  day: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 20, padding: 12, marginBottom: 10, backgroundColor: '#fff' },
-  dayHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
-  dayTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
-  cost: { fontSize: 13, fontWeight: '700', color: colors.primary },
-  area: { fontSize: 12, color: colors.muted, marginBottom: 6, marginLeft: 32 },
-  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3, marginLeft: 32 },
-  item: { flex: 1, fontSize: 14, color: colors.text },
-  kind: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  time: { fontSize: 12, fontWeight: '800', color: colors.primary, width: 40 },
-  check: {
+  steps: { flexDirection: 'row', gap: 6, marginBottom: 14 },
+  step: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stepDot: {
     width: 22,
     height: 22,
     borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepDotOn: { backgroundColor: colors.primary },
+  stepNum: { fontSize: 12, fontWeight: '800', color: colors.primary },
+  stepText: { flex: 1, fontSize: 12, color: colors.muted },
+  h: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 6, marginBottom: 4 },
+  hint: { fontSize: 13, color: colors.muted, lineHeight: 19, marginBottom: 10 },
+  row2: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: '#fff',
+  },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  capacity: { backgroundColor: colors.primaryLight, borderRadius: 14, padding: 12, gap: 8, marginBottom: 12 },
+  capText: { fontSize: 13, fontWeight: '700', color: colors.text },
+  capWarn: { fontSize: 12, color: colors.danger },
+  group: { marginBottom: 10 },
+  groupTitle: { fontSize: 13, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', marginBottom: 4 },
+  place: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
+  placeName: { fontSize: 15, color: colors.text, fontWeight: '600' },
+  placeMeta: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  check: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
     borderWidth: 2,
     borderColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkOn: { backgroundColor: colors.primary },
-  checkMark: { color: '#fff', fontWeight: '800', fontSize: 13 },
+  kind: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  hotel: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    backgroundColor: colors.primaryLight,
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 12,
+  },
+  hotelText: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 18 },
+  day: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 20, padding: 12, marginBottom: 10, backgroundColor: '#fff' },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  dayTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { fontSize: 11, fontWeight: '700' },
+  dayNote: { fontSize: 12, color: colors.muted, lineHeight: 17, marginBottom: 4 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3 },
+  item: { flex: 1, fontSize: 14, color: colors.text },
+  kindSm: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  time: { fontSize: 12, fontWeight: '800', color: colors.primary, width: 40 },
+  cost: { fontSize: 12, fontWeight: '700', color: colors.primary, textAlign: 'right', marginTop: 4 },
+  leftover: { backgroundColor: '#FFF6E5', borderRadius: 14, padding: 12, marginBottom: 10 },
+  leftTitle: { fontSize: 13, fontWeight: '800', color: '#8A5A00', marginBottom: 2 },
+  leftText: { fontSize: 13, color: '#8A5A00', lineHeight: 18 },
   note: { fontSize: 12, color: colors.muted, marginVertical: 10, lineHeight: 17 },
 });

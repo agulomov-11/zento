@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Trip } from '../types';
 import { colors } from '../theme';
-import { DEFAULT_PACKING, parseAmount, parseDate, todayISO, toISO, uid } from '../utils';
+import { DEFAULT_PACKING, parseAmount, parseDate, normTime, todayISO, toISO, uid } from '../utils';
 import { CURRENCIES, CurrencyCode, normCurrency } from '../currency';
 import DateRangeCalendar from './DateRangeCalendar';
 import { Button, Field, Sheet } from './ui';
@@ -30,14 +30,6 @@ export default function TripForm({ visible, initial, preset, defaultCurrency, on
       <TripFormBody initial={initial} preset={preset} defaultCurrency={defaultCurrency} onSave={onSave} />
     </Sheet>
   );
-}
-
-/** "9:5" emas, "09:30" — to'g'ri vaqt; bo'sh — ''; noto'g'ri — null */
-function normTime(v: string): string | null {
-  const t = v.trim().replace('.', ':');
-  if (!t) return '';
-  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(t);
-  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : null;
 }
 
 /** Bugundan uch kun keyin — yangi sayohatning standart qaytish sanasi */
