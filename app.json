@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "uz.zento.app"
+      "package": "uz.zento.app",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -40,6 +41,12 @@
       "expo-font",
       "expo-router",
       "expo-web-browser"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3e43482e-ea87-4774-82c3-b897a6ec8d2c"
+      }
+    },
+    "owner": "mcdonald23"
   }
 }
