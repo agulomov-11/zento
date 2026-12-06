@@ -5,6 +5,7 @@ import { colors } from '../theme';
 import { DEFAULT_PACKING, parseAmount, parseDate, normTime, todayISO, toISO, uid } from '../utils';
 import { CURRENCIES, CurrencyCode, normCurrency } from '../currency';
 import DateRangeCalendar from './DateRangeCalendar';
+import FlightTimes from './FlightTimes';
 import { Button, Field, Sheet } from './ui';
 import { matchCity, STYLE_INFO } from '../planner';
 import { CITIES } from '../destinations/data';
@@ -68,10 +69,9 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     if (!parseDate(startDate) || !parseDate(endDate) || endDate < startDate) e.dates = tr('Kalendardan sanalarni tanlang');
     const b = budget.trim() ? parseAmount(budget) : 0;
     if (Number.isNaN(b) || b < 0) e.budget = tr('Raqam kiriting');
+    // Vaqt bosib tanlanadi (har doim to'g'ri), eski yozuvlar ham shu ko'rinishga keltiriladi
     const arr = normTime(arrival);
     const dep = normTime(departure);
-    if (arr === null) e.arrival = tr('Format: 15:30');
-    if (dep === null) e.departure = tr('Format: 18:00');
     setErrors(e);
     if (Object.keys(e).length) return;
 
@@ -117,28 +117,14 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
         }}
       />
       {errors.dates ? <Text style={st.error}>{errors.dates}</Text> : null}
-      <View style={st.timesRow}>
-        <View style={{ flex: 1 }}>
-          <Field
-            label={tr('Yetib kelish (ixtiyoriy)')}
-            value={arrival}
-            onChangeText={setArrival}
-            placeholder="15:00"
-            keyboardType="numbers-and-punctuation"
-            error={errors.arrival}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field
-            label={tr('Ketish reysi (ixtiyoriy)')}
-            value={departure}
-            onChangeText={setDeparture}
-            placeholder="18:00"
-            keyboardType="numbers-and-punctuation"
-            error={errors.departure}
-          />
-        </View>
-      </View>
+      <FlightTimes
+        arrival={arrival}
+        departure={departure}
+        onArrival={setArrival}
+        onDeparture={setDeparture}
+        arrivalLabel={tr('Yetib kelish (ixtiyoriy)')}
+        departureLabel={tr('Ketish reysi (ixtiyoriy)')}
+      />
       <Text style={st.timesHint}>{tr('Birinchi va oxirgi kun reja shu vaqtga moslanadi.')}</Text>
       <Text style={st.label}>{tr('Valyuta')}</Text>
       <View style={st.chips}>
@@ -201,7 +187,6 @@ function CityHint({ destination }: { destination: string }) {
 
 const st = StyleSheet.create({
   error: { color: colors.danger, fontSize: 13, marginTop: -8, marginBottom: 12 },
-  timesRow: { flexDirection: 'row', gap: 10 },
   timesHint: { color: colors.muted, fontSize: 12, marginTop: -6, marginBottom: 14 },
   chips: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   chip: {

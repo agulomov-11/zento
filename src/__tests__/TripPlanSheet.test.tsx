@@ -28,8 +28,13 @@ describe('TripPlanSheet', () => {
     await render(<TripPlanSheet visible trip={trip} city={samarqand} onClose={() => {}} onApply={onApply} />);
 
     // 1) Reys vaqti va mehmonxona
-    await fireEvent.changeText(screen.getByPlaceholderText('14:30'), '10:00');
-    await fireEvent.changeText(screen.getByPlaceholderText('18:00'), '19:00');
+    // Vaqt bosib tanlanadi: maydon → soat → daqiqa
+    await fireEvent.press(screen.getByLabelText(/^Uchib kelish/));
+    await fireEvent.press(screen.getByLabelText('10:00'));
+    await fireEvent.press(screen.getByLabelText(':00'));
+    await fireEvent.press(screen.getByLabelText(/^Uchib ketish/));
+    await fireEvent.press(screen.getByLabelText('19:00'));
+    await fireEvent.press(screen.getByLabelText(':30'));
     await fireEvent.press(screen.getByText('Registon'));
     await fireEvent.press(screen.getByText('Keyingi: joylarni tanlash'));
 
@@ -44,17 +49,19 @@ describe('TripPlanSheet', () => {
 
     expect(onApply).toHaveBeenCalledTimes(1);
     const [plans, patch] = onApply.mock.calls[0] as [{ date: string; items: unknown[] }[], Partial<Trip>];
-    expect(patch).toEqual({ arrival: '10:00', departure: '19:00', hotelArea: 'Registon' });
+    expect(patch).toEqual({ arrival: '10:00', departure: '19:30', hotelArea: 'Registon' });
     expect(plans.length).toBeGreaterThan(0);
     expect(plans.every((p) => p.items.length > 0)).toBe(true);
   });
 
-  it("noto'g'ri vaqtda keyingi qadamga o'tilmaydi", async () => {
+  it("vaqtni bilmasa ham davom etadi: 'Bilmayman' maydonni bo'shatadi", async () => {
     const onApply = jest.fn();
-    await render(<TripPlanSheet visible trip={trip} city={samarqand} onClose={() => {}} onApply={onApply} />);
-    await fireEvent.changeText(screen.getByPlaceholderText('14:30'), '25:99');
-    expect(screen.getByText('Format: 15:30')).toBeTruthy();
+    await render(<TripPlanSheet visible trip={{ ...trip, arrival: '09:00' }} city={samarqand} onClose={() => {}} onApply={onApply} />);
+    expect(screen.getByText('09:00')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(/^Uchib kelish/));
+    await fireEvent.press(screen.getByText('Bilmayman'));
+    expect(screen.queryByText('09:00')).toBeNull();
     await fireEvent.press(screen.getByText('Keyingi: joylarni tanlash'));
-    expect(screen.queryByText('Reja tuzish')).toBeNull();
+    expect(screen.getByText('Reja tuzish')).toBeTruthy();
   });
 });

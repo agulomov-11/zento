@@ -8,7 +8,8 @@ import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
 import { formatDate, normTime, tripDays } from '../utils';
-import { Button, Field, Icon, IconName, ProgressBar, Sheet } from './ui';
+import FlightTimes from './FlightTimes';
+import { Button, Icon, IconName, ProgressBar, Sheet } from './ui';
 import { tr, tk, useI18n } from '../i18n';
 import { cityName, placeName } from '../i18n/data';
 
@@ -113,30 +114,14 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
               "Birinchi kuni reja aeroportdan mehmonxonaga yetib, joylashgandan keyin boshlanadi; oxirgi kuni — reysdan 2 soat oldin aeroportda bo'lasiz.",
             )}
           </Text>
-          <View style={st.row2}>
-            <View style={{ flex: 1 }}>
-              <Field
-                label={tr('Uchib kelish ({date})', { date: formatDate(trip.startDate) })}
-                value={arrival}
-                onChangeText={setArrival}
-                placeholder="14:30"
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                error={arr === null ? tr('Format: 15:30') : undefined}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Field
-                label={tr('Uchib ketish ({date})', { date: formatDate(trip.endDate) })}
-                value={departure}
-                onChangeText={setDeparture}
-                placeholder="18:00"
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                error={dep === null ? tr('Format: 18:00') : undefined}
-              />
-            </View>
-          </View>
+          <FlightTimes
+            arrival={arrival}
+            departure={departure}
+            onArrival={setArrival}
+            onDeparture={setDeparture}
+            arrivalLabel={tr('Uchib kelish ({date})', { date: formatDate(trip.startDate) })}
+            departureLabel={tr('Uchib ketish ({date})', { date: formatDate(trip.endDate) })}
+          />
 
           <Text style={st.h}>🏨 {tr('Mehmonxona qayerda?')}</Text>
           <Text style={st.hint}>{tr('Har kuni yo‘l shu yerdan boshlanadi va shu yerda tugaydi.')}</Text>

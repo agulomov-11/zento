@@ -862,4 +862,10 @@ export const EN: Record<string, string> = {
   'Shahar tashqarisi — alohida kun': 'Out of town — a separate day',
   Albatta: 'Must-see',
   '~{h} soat': '~{h} h',
+  // Reys vaqtini tanlash (FlightTimes)
+  Soat: 'Hour',
+  Daqiqa: 'Minute',
+  Bilmayman: 'Not sure',
+  Tayyor: 'Done',
+  Tanlang: 'Choose',
 };
