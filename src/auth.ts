@@ -1,7 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import type { AuthError, User as SbUser } from '@supabase/supabase-js';
 import { sha256 } from './sha256';
 import { tr } from './i18n';
+import { backend } from './backend';
 import { supabase } from './supabase';
 
 /*
@@ -56,7 +59,8 @@ export type AuthResult = { ok: true; user: User } | { ok: false; error: string; 
 export const remoteAccounts = () => supabase() !== null;
 
 const userOf = (u: SbUser): User => ({
-  name: String(u.user_metadata?.name ?? '').trim() || (u.email ?? '').split('@')[0],
+  // Email bilan — o'zi yozgan ism; Google/Apple — profildagi to'liq ism
+  name: String(u.user_metadata?.name ?? u.user_metadata?.full_name ?? '').trim() || (u.email ?? '').split('@')[0],
   email: u.email ?? '',
 });
 
@@ -106,6 +110,47 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   const { data, error } = await sb.auth.signInWithPassword({ email: norm(email), password });
   if (error) return authError(error);
   return { ok: true, user: userOf(data.user) };
+}
+
+export type OAuthProvider = 'google' | 'apple';
+
+let providersCache: Promise<Record<OAuthProvider, boolean>> | null = null;
+
+/** Supabase'da qaysi tashqi kirish usullari yoqilgan (yoqilmaganlari uchun tugma "tez orada" deydi) */
+export function oauthProviders(fetcher: typeof fetch = fetch, cfg = backend()): Promise<Record<OAuthProvider, boolean>> {
+  const none = { google: false, apple: false };
+  if (!cfg) return Promise.resolve(none);
+  providersCache ??= fetcher(`${cfg.url}/auth/v1/settings`, { headers: { apikey: cfg.anonKey } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j: { external?: Record<string, boolean> } | null) => ({ google: !!j?.external?.google, apple: !!j?.external?.apple }))
+    .catch(() => {
+      providersCache = null; // keyingi safar qayta so'raladi
+      return none;
+    });
+  return providersCache;
+}
+
+/**
+ * Google yoki Apple bilan kirish (yangi foydalanuvchi bo'lsa — o'zi ro'yxatdan o'tadi).
+ * Brauzer oynasi ochiladi; foydalanuvchi yopib qo'ysa — null.
+ */
+export async function signInWithProvider(provider: OAuthProvider): Promise<AuthResult | null> {
+  const sb = supabase();
+  if (!sb) return { ok: false, error: tr("Xatolik yuz berdi. Qaytadan urinib ko'ring.") };
+  const redirectTo = Linking.createURL('auth-callback');
+  const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
+  if (error || !data.url) return error ? authError(error) : { ok: false, error: tr("Xatolik yuz berdi. Qaytadan urinib ko'ring.") };
+  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (res.type !== 'success') return null;
+  const back = new URL(res.url);
+  const code = back.searchParams.get('code');
+  if (!code) {
+    // Foydalanuvchi ruxsat bermadi yoki provayder xato qaytardi
+    return back.searchParams.get('error') === 'access_denied' ? null : { ok: false, error: tr("Kirib bo'lmadi. Qaytadan urinib ko'ring.") };
+  }
+  const done = await sb.auth.exchangeCodeForSession(code);
+  if (done.error) return authError(done.error);
+  return { ok: true, user: userOf(done.data.user) };
 }
 
 /** Serverdagi sessiyani yopadi (qurilma rejimida hech narsa qilmaydi) */

@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as WebBrowser from 'expo-web-browser';
 import React, { useCallback, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ConfirmHost from '@/components/ConfirmHost';
@@ -8,6 +9,9 @@ import ErrorScreen from '@/components/ErrorScreen';
 import { AppProviders, useSettings, useTrips } from '@/store';
 import { UIProvider } from '@/store/ui';
 import { colors } from '@/theme';
+
+// Web: Google/Apple oynasi shu sahifaga qaytsa — natijani asosiy oynaga uzatib, o'zi yopiladi
+WebBrowser.maybeCompleteAuthSession();
 
 /** Kutilmagan xatoda — tushunarli ekran va "Qayta urinish" (Expo Router shu nomdagi eksportni ishlatadi) */
 export { ErrorScreen as ErrorBoundary };

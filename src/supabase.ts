@@ -14,7 +14,14 @@ export function supabase(): SupabaseClient | null {
     const cfg = backend();
     client = cfg
       ? createClient(cfg.url, cfg.anonKey, {
-          auth: { storage: AsyncStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+          auth: {
+            storage: AsyncStorage,
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false,
+            // Google/Apple: brauzerdan qaytgan bir martalik kod shu telefondagi kalit bilan almashtiriladi
+            flowType: 'pkce',
+          },
         })
       : null;
   }

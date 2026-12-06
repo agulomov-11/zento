@@ -22,7 +22,18 @@ import { colors, noOutline } from '../theme';
 import { Icon, IconName } from '../components/ui';
 import CityImage from '../components/CityImage';
 import { POPULAR_CITIES } from '../destinations/data';
-import { emailError, nameError, passwordError, RESET_AVAILABLE, signIn, signUp, User } from '../auth';
+import {
+  emailError,
+  nameError,
+  OAuthProvider,
+  oauthProviders,
+  passwordError,
+  RESET_AVAILABLE,
+  signIn,
+  signInWithProvider,
+  signUp,
+  User,
+} from '../auth';
 import { useAnimValue } from '../hooks/useAnimValue';
 import { Lang, tr, useI18n } from '../i18n';
 import LangPills from '../components/LangPills';
@@ -54,6 +65,16 @@ export default function AuthScreen({ onSignedIn, onGuest, onLang }: Props) {
   const [serverError, setServerError] = useState<{ field?: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // Supabase'da yoqilgan tashqi kirish usullari (Google / Apple)
+  const [providers, setProviders] = useState<Record<OAuthProvider, boolean>>({ google: false, apple: false });
+  const [socialBusy, setSocialBusy] = useState<OAuthProvider | null>(null);
+  useEffect(() => {
+    let alive = true;
+    oauthProviders().then((p) => alive && setProviders(p));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Rasm: mashhur shaharlar navbatma-navbat almashadi. Keyingi rasm ostki qatlamda oldindan yuklanadi;
   // joriy rasm ko'ringanidan 5 soniya o'tib, keyingisi to'liq yuklangan bo'lsagina ustidagi rasm silliq yo'qolib, uni ochadi.
@@ -128,11 +149,32 @@ export default function AuthScreen({ onSignedIn, onGuest, onLang }: Props) {
       setServerError({ field: res.field, text: res.error });
       return;
     }
-    // Muvaffaqiyat: forma yo'qoladi, rasm kattalashib ilovaga o'tiladi
+    finish(res.user, mode === 'register' ? true : remember);
+  };
+
+  // Muvaffaqiyat: forma yo'qoladi, rasm kattalashib ilovaga o'tiladi
+  const finish = (user: User, keep: boolean) =>
     Animated.parallel([
       Animated.timing(form, { toValue: 0, duration: 260, useNativeDriver: true }),
       Animated.timing(heroScale, { toValue: 1.08, duration: 420, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-    ]).start(() => onSignedIn(res.user, mode === 'register' ? true : remember));
+    ]).start(() => onSignedIn(user, keep));
+
+  const social = async (provider: OAuthProvider) => {
+    if (!providers[provider]) {
+      say(provider === 'google' ? tr("Google bilan kirish tez orada qo'shiladi") : tr("Apple bilan kirish tez orada qo'shiladi"));
+      return;
+    }
+    if (socialBusy || busy) return;
+    setServerError(null);
+    setSocialBusy(provider);
+    const res = await signInWithProvider(provider);
+    setSocialBusy(null);
+    if (!res) return; // oynani yopdi — hech narsa demaymiz
+    if (!res.ok) {
+      setServerError({ text: res.error });
+      return;
+    }
+    finish(res.user, true);
   };
 
   const login = mode === 'login';
@@ -303,9 +345,18 @@ export default function AuthScreen({ onSignedIn, onGuest, onLang }: Props) {
               icon="google"
               color="#4285F4"
               label="Google"
-              onPress={() => say(tr("Google bilan kirish tez orada qo'shiladi"))}
+              soon={!providers.google}
+              busy={socialBusy === 'google'}
+              onPress={() => social('google')}
             />
-            <SocialButton icon="apple" color="#111" label="Apple" onPress={() => say(tr("Apple bilan kirish tez orada qo'shiladi"))} />
+            <SocialButton
+              icon="apple"
+              color="#111"
+              label="Apple"
+              soon={!providers.apple}
+              busy={socialBusy === 'apple'}
+              onPress={() => social('apple')}
+            />
           </View>
 
           <View style={st.footer}>
@@ -380,15 +431,36 @@ function AuthField({
   );
 }
 
-function SocialButton({ icon, color, label, onPress }: { icon: 'google' | 'apple'; color: string; label: string; onPress: () => void }) {
+function SocialButton({
+  icon,
+  color,
+  label,
+  soon,
+  busy,
+  onPress,
+}: {
+  icon: 'google' | 'apple';
+  color: string;
+  label: string;
+  soon: boolean;
+  busy: boolean;
+  onPress: () => void;
+}) {
   useI18n();
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [st.social, pressed && { opacity: 0.8 }]}>
-      <FontAwesome name={icon} size={20} color={color} />
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [st.social, pressed && { opacity: 0.8 }]}
+      accessibilityRole="button"
+      accessibilityLabel={tr('{label} bilan kirish', { label })}
+    >
+      {busy ? <ActivityIndicator color={color} /> : <FontAwesome name={icon} size={20} color={color} />}
       <Text style={st.socialText}>{label}</Text>
-      <View style={st.soon}>
-        <Text style={st.soonText}>{tr('Tez orada')}</Text>
-      </View>
+      {soon && (
+        <View style={st.soon}>
+          <Text style={st.soonText}>{tr('Tez orada')}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }

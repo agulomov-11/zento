@@ -169,6 +169,8 @@ export const EN: Record<string, string> = {
   Toifa: 'Category',
   "O'chirish": 'Delete',
   "Hisobni o'chirish": 'Delete account',
+  "Kirib bo'lmadi. Qaytadan urinib ko'ring.": "Couldn't sign in. Please try again.",
+  '{label} bilan kirish': 'Sign in with {label}',
   "Email yoki parol noto'g'ri": 'Wrong email or password',
   'Avval emailingizni tasdiqlang: pochtangizdagi xatdagi havolani bosing.':
     'Please confirm your email first: tap the link in the email we sent you.',
