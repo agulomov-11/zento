@@ -8,13 +8,16 @@ import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
 import { formatDate, normTime, tripDays } from '../utils';
+import FlightList from './FlightList';
 import FlightTimes from './FlightTimes';
+import { dayOf, Flight, hhmm } from '../flights';
+import { useDepartureCode } from '../store/settings';
 import { Button, Icon, IconName, ProgressBar, Sheet } from './ui';
 import { tr, tk, useI18n } from '../i18n';
 import { cityName, placeName } from '../i18n/data';
 
 /** Rejani qo'shganda sayohatga yoziladigan ma'lumot: reys vaqtlari va mehmonxona hududi */
-export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea'>;
+export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea'> & Partial<Pick<Trip, 'startDate'>>;
 
 type Props = {
   visible: boolean;
@@ -63,6 +66,18 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
   useEffect(onStep, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   const [arrival, setArrival] = useState(trip.arrival ?? '');
   const [departure, setDeparture] = useState(trip.departure ?? '');
+  const from = useDepartureCode();
+  // Reys tanlansa vaqtlar o'zi yoziladi; bileti bor yoki reys yo'q bo'lsa — qo'lda
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const [manual, setManual] = useState(!!(trip.arrival || trip.departure) || !city.iata || city.iata === from);
+  const pickFlight = (f: Flight) => {
+    setFlight(f);
+    setArrival(hhmm(f.out.arrive));
+    if (f.back) setDeparture(hhmm(f.back.depart));
+  };
+  // Tunda uchib ertasi kuni qo'nsa — sayohat (shahardagi kunlar) qo'nish kunidan boshlanadi
+  const landed = flight ? dayOf(flight.out.arrive) : trip.startDate;
+  const startDate = landed > trip.startDate && landed <= trip.endDate ? landed : trip.startDate;
   const areas = useMemo(() => hotelAreas(city), [city]);
   // '' — "Bilmayman": Zento tanlangan joylarga qarab tavsiya qiladi
   const [hotel, setHotel] = useState(trip.hotelArea && areas.includes(trip.hotelArea) ? trip.hotelArea : '');
@@ -79,13 +94,13 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
   const arr = normTime(arrival);
   const dep = normTime(departure);
   const timesOk = arr !== null && dep !== null;
-  const input = { ...trip, arrival: arr || undefined, departure: dep || undefined, hotelArea: hotel || undefined };
+  const input = { ...trip, startDate, arrival: arr || undefined, departure: dep || undefined, hotelArea: hotel || undefined };
 
   // Sayr uchun jami vaqt (ovqatlarsiz) va tanlanganlarga kerak vaqt — "sig'adimi" ko'rsatkichi
   const capacity = useMemo(
     () => buildItinerary({ trip: input, city, selected: [] }).days.reduce((n, d) => n + sightMinutes(d.window), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, trip.startDate, trip.endDate, arr, dep, hotel],
+    [city, startDate, trip.endDate, arr, dep, hotel],
   );
   const need = choices.filter((p) => selected.has(p.id)).reduce((n, p) => n + demand(p), 0);
 
@@ -108,20 +123,49 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
 
       {step === 0 && (
         <>
-          <Text style={st.h}>✈️ {tr('Reys vaqti')}</Text>
+          <Text style={st.h}>✈️ {tr('Aviabilet')}</Text>
           <Text style={st.hint}>
             {tr(
-              "Birinchi kuni reja aeroportdan mehmonxonaga yetib, joylashgandan keyin boshlanadi; oxirgi kuni — reysdan 2 soat oldin aeroportda bo'lasiz.",
+              "Reysni tanlang — qo'nish va uchish vaqti rejaga o'zi yoziladi: birinchi kuni reja mehmonxonaga joylashgandan keyin boshlanadi, oxirgi kuni reysdan 2 soat oldin aeroportda bo'lasiz.",
             )}
           </Text>
-          <FlightTimes
-            arrival={arrival}
-            departure={departure}
-            onArrival={setArrival}
-            onDeparture={setDeparture}
-            arrivalLabel={tr('Uchib kelish ({date})', { date: formatDate(trip.startDate) })}
-            departureLabel={tr('Uchib ketish ({date})', { date: formatDate(trip.endDate) })}
-          />
+          {manual ? (
+            <>
+              <FlightTimes
+                arrival={arrival}
+                departure={departure}
+                onArrival={setArrival}
+                onDeparture={setDeparture}
+                arrivalLabel={tr('Uchib kelish ({date})', { date: formatDate(trip.startDate) })}
+                departureLabel={tr('Uchib ketish ({date})', { date: formatDate(trip.endDate) })}
+              />
+              {!!city.iata && city.iata !== from && (
+                <Pressable onPress={() => setManual(false)} hitSlop={6}>
+                  <Text style={st.link}>{tr('Reyslarni ko‘rsatish')}</Text>
+                </Pressable>
+              )}
+            </>
+          ) : (
+            <>
+              <FlightList
+                from={from}
+                city={city}
+                depart={trip.startDate}
+                ret={trip.endDate}
+                selected={flight?.id ?? null}
+                onSelect={pickFlight}
+              />
+              <Pressable
+                onPress={() => {
+                  setFlight(null);
+                  setManual(true);
+                }}
+                hitSlop={6}
+              >
+                <Text style={st.link}>{tr("Biletim bor yoki reys mos emas — vaqtni o'zim kiritaman")}</Text>
+              </Pressable>
+            </>
+          )}
 
           <Text style={st.h}>🏨 {tr('Mehmonxona qayerda?')}</Text>
           <Text style={st.hint}>{tr('Har kuni yo‘l shu yerdan boshlanadi va shu yerda tugaydi.')}</Text>
@@ -171,7 +215,7 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
             </Text>
           </View>
           {plan.days.map((d) => (
-            <DayCard key={d.date} day={d} n={tripDays(trip.startDate, trip.endDate).indexOf(d.date) + 1} />
+            <DayCard key={d.date} day={d} n={tripDays(startDate, trip.endDate).indexOf(d.date) + 1} />
           ))}
           {plan.leftover.length > 0 && (
             <View style={st.leftover}>
@@ -190,7 +234,12 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
               onPress={() =>
                 onApply(
                   plan.days.filter((d) => d.items.length),
-                  { arrival: input.arrival, departure: input.departure, hotelArea: plan.hotelArea },
+                  {
+                    arrival: input.arrival,
+                    departure: input.departure,
+                    hotelArea: plan.hotelArea,
+                    ...(startDate !== trip.startDate ? { startDate } : {}),
+                  },
                 )
               }
               style={{ flex: 2 }}
@@ -399,4 +448,5 @@ const st = StyleSheet.create({
   leftTitle: { fontSize: 13, fontWeight: '800', color: '#8A5A00', marginBottom: 2 },
   leftText: { fontSize: 13, color: '#8A5A00', lineHeight: 18 },
   note: { fontSize: 12, color: colors.muted, marginVertical: 10, lineHeight: 17 },
+  link: { fontSize: 13, fontWeight: '700', color: colors.primary, marginTop: 10 },
 });

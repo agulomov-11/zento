@@ -18,10 +18,12 @@ type Props = {
   onBack: () => void;
   onLogin: () => void;
   onSignOut: () => void;
+  /** Hisob va shu telefondagi sayohatlarni butunlay o'chirish (Google Play talabi) */
+  onDeleteAccount: () => void;
 };
 
 /** Sozlamalar: uchish shahri, valyuta, til, hisob va ilova haqida ma'lumot (litsenziyalar) */
-export default function SettingsScreen({ settings, onChange, onBack, onLogin, onSignOut }: Props) {
+export default function SettingsScreen({ settings, onChange, onBack, onLogin, onSignOut, onDeleteAccount }: Props) {
   const { lang } = useI18n();
   const [sheet, setSheet] = useState<null | 'departure' | 'currency' | 'language' | 'credits' | 'about'>(null);
 
@@ -61,14 +63,28 @@ export default function SettingsScreen({ settings, onChange, onBack, onLogin, on
           <Row
             icon="log-out"
             title={tr('Hisobdan chiqish')}
-            danger
-            last
             onPress={() =>
               confirm(
                 tr('Hisobdan chiqish'),
                 tr("Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo'ladi."),
                 onSignOut,
                 tr('Chiqish'),
+              )
+            }
+          />
+        ) : null}
+        {settings.user ? (
+          <Row
+            icon="trash-2"
+            title={tr("Hisobni o'chirish")}
+            danger
+            last
+            onPress={() =>
+              confirm(
+                tr("Hisobni o'chirish"),
+                tr("Hisobingiz va barcha sayohatlaringiz butunlay o'chiriladi. Buni qaytarib bo'lmaydi."),
+                onDeleteAccount,
+                tr("O'chirish"),
               )
             }
           />

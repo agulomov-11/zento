@@ -74,5 +74,17 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   return { ok: true, user: { name: acc.name, email: acc.email } };
 }
 
+/** Hisobni o'chirish: shu telefondagi hisob yozuvi o'chadi (Supabase ulanganda — serverdagi ham) */
+export async function deleteAccount(email: string): Promise<boolean> {
+  try {
+    const all = await load();
+    delete all[norm(email)];
+    await AsyncStorage.setItem(KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Parolni tiklash xati — Supabase ulanganda ishlaydi */
 export const RESET_AVAILABLE = false;

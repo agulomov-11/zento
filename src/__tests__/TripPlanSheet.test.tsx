@@ -27,8 +27,8 @@ describe('TripPlanSheet', () => {
     const onApply = jest.fn();
     await render(<TripPlanSheet visible trip={trip} city={samarqand} onClose={() => {}} onApply={onApply} />);
 
-    // 1) Reys vaqti va mehmonxona
-    // Vaqt bosib tanlanadi: maydon → soat → daqiqa
+    // 1) Reys: bileti bor — vaqtni o'zi tanlaydi (maydon → soat → daqiqa)
+    await fireEvent.press(await screen.findByText("Biletim bor yoki reys mos emas — vaqtni o'zim kiritaman"));
     await fireEvent.press(screen.getByLabelText(/^Uchib kelish/));
     await fireEvent.press(screen.getByLabelText('10:00'));
     await fireEvent.press(screen.getByLabelText(':00'));
@@ -63,5 +63,21 @@ describe('TripPlanSheet', () => {
     expect(screen.queryByText('09:00')).toBeNull();
     await fireEvent.press(screen.getByText('Keyingi: joylarni tanlash'));
     expect(screen.getByText('Reja tuzish')).toBeTruthy();
+  });
+
+  it("reys tanlansa — qo'nish va uchish vaqti o'zi yoziladi", async () => {
+    const onApply = jest.fn();
+    await render(<TripPlanSheet visible trip={trip} city={samarqand} onClose={() => {}} onApply={onApply} />);
+    // Server ulanmagan: namuna reyslar
+    expect(await screen.findByText(/Namuna reyslar/)).toBeTruthy();
+    const first = screen.getAllByRole('radio')[0];
+    await fireEvent.press(first);
+    expect(screen.getByText("Aviasales'da ko'rish va sotib olish")).toBeTruthy();
+    await fireEvent.press(screen.getByText('Keyingi: joylarni tanlash'));
+    await fireEvent.press(screen.getByText('Reja tuzish'));
+    await fireEvent.press(screen.getByText(/Rejaga qo'shish ·/));
+    const [, patch] = onApply.mock.calls[0] as [unknown, { arrival?: string; departure?: string }];
+    expect(patch.arrival).toMatch(/^\d\d:\d\d$/);
+    expect(patch.departure).toMatch(/^\d\d:\d\d$/);
   });
 });

@@ -103,6 +103,7 @@ src/
 
 ## Bilish kerak
 
+- **Server (Supabase):** jadvallar va funksiyalar `supabase/` papkasida, o'rnatish — [`supabase/README.md`](supabase/README.md). Server ulanmaguncha aviabiletlar "namuna" deb ko'rsatiladi.
 - **Hisoblar hozircha faqat qurilmada.** Parol tuz (salt) bilan SHA-256 orqali xeshlanib AsyncStorage'da saqlanadi. Bu haqiqiy server autentifikatsiyasi emas — keyingi bosqich Supabase Auth.
 - **Valyuta kurslari taxminiy** (`src/currency.ts`), narxlar bazada AQSh dollarida.
 - **Web'ni joylashtirish**: Expo Router bitta sahifali ilova (SPA). Server noma'lum yo'llarni (`/trip/...`, `/profile`) `index.html`ga yo'naltirishi kerak, aks holda sahifani yangilaganda 404 chiqadi.

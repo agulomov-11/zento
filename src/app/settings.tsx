@@ -2,12 +2,14 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import MainFrame from '@/components/MainFrame';
 import SettingsScreen from '@/screens/SettingsScreen';
-import { useChat, useSettings } from '@/store';
+import { deleteAccount } from '@/auth';
+import { useChat, useSettings, useTrips } from '@/store';
 
 export default function SettingsRoute() {
   const router = useRouter();
   const { settings, patch, goToLogin, signOut } = useSettings();
   const { clearChat } = useChat();
+  const { clearTrips } = useTrips();
   return (
     <MainFrame>
       <SettingsScreen
@@ -19,6 +21,12 @@ export default function SettingsRoute() {
           // Stack.Protected kirish ekraniga o'zi qaytaradi
           signOut();
           clearChat();
+        }}
+        onDeleteAccount={async () => {
+          if (settings.user) await deleteAccount(settings.user.email);
+          clearTrips();
+          clearChat();
+          signOut();
         }}
       />
     </MainFrame>

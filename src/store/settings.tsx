@@ -66,3 +66,8 @@ export function useSettings(): SettingsStore {
   if (!store) throw new Error('useSettings SettingsProvider ichida ishlatilishi kerak');
   return store;
 }
+
+/** Uchish aeroporti kodi (sozlamalardan); provayder bo'lmasa (masalan, testda) — Toshkent */
+export function useDepartureCode(): string {
+  return useContext(SettingsContext)?.settings.departure ?? 'TAS';
+}

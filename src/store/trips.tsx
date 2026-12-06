@@ -10,6 +10,8 @@ type TripsStore = {
   /** Yangi sayohatni qo'shadi yoki mavjudini yangilaydi (updatedAt belgilanadi) */
   upsertTrip: (trip: Trip) => void;
   removeTrip: (id: string) => void;
+  /** Hamma sayohatlarni o'chiradi (hisob o'chirilganda) */
+  clearTrips: () => void;
 };
 
 const TripsContext = createContext<TripsStore | null>(null);
@@ -26,6 +28,7 @@ export function TripsProvider({ children }: { children: React.ReactNode }) {
   );
 
   const removeTrip = useCallback((id: string) => setTrips((prev) => prev.filter((t) => t.id !== id)), [setTrips]);
+  const clearTrips = useCallback(() => setTrips([]), [setTrips]);
 
   const value = useMemo<TripsStore>(
     () => ({
@@ -34,8 +37,9 @@ export function TripsProvider({ children }: { children: React.ReactNode }) {
       getTrip: (id) => (id ? (trips.find((t) => t.id === id) ?? null) : null),
       upsertTrip,
       removeTrip,
+      clearTrips,
     }),
-    [trips, loaded, upsertTrip, removeTrip],
+    [trips, loaded, upsertTrip, removeTrip, clearTrips],
   );
 
   return <TripsContext.Provider value={value}>{children}</TripsContext.Provider>;

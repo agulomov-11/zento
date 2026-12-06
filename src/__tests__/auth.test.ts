@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { emailError, isEmail, nameError, passwordError, signIn, signUp } from '../auth';
+import { deleteAccount, emailError, isEmail, nameError, passwordError, signIn, signUp } from '../auth';
 
 describe('validatsiya', () => {
   it('email', () => {
@@ -28,6 +28,14 @@ describe('signUp / signIn', () => {
     expect(up).toEqual({ ok: true, user: { name: 'Ali', email: 'ali@zento.uz' } });
     const inn = await signIn('ALI@zento.uz', 'secret12');
     expect(inn).toEqual({ ok: true, user: { name: 'Ali', email: 'ali@zento.uz' } });
+  });
+
+  it("o'chirilgan hisob bilan kirib bo'lmaydi, boshqa hisoblar qoladi", async () => {
+    await signUp('Ali', 'ali@zento.uz', 'secret12');
+    await signUp('Vali', 'vali@zento.uz', 'secret34');
+    expect(await deleteAccount('ALI@zento.uz')).toBe(true);
+    expect((await signIn('ali@zento.uz', 'secret12')).ok).toBe(false);
+    expect((await signIn('vali@zento.uz', 'secret34')).ok).toBe(true);
   });
 
   it('parol ochiq holda saqlanmaydi', async () => {

@@ -168,6 +168,9 @@ export const EN: Record<string, string> = {
   Sana: 'Date',
   Toifa: 'Category',
   "O'chirish": 'Delete',
+  "Hisobni o'chirish": 'Delete account',
+  "Hisobingiz va barcha sayohatlaringiz butunlay o'chiriladi. Buni qaytarib bo'lmaydi.":
+    'Your account and all your trips will be permanently deleted. This cannot be undone.',
   'Rasm: {author} · {license}': 'Photo: {author} · {license}',
   Yopish: 'Close',
   'Batafsil va maslahat': 'Details and tip',
@@ -868,4 +871,21 @@ export const EN: Record<string, string> = {
   Bilmayman: 'Not sure',
   Tayyor: 'Done',
   Tanlang: 'Choose',
+  // Aviabiletlar (FlightList)
+  'Reyslar qidirilmoqda…': 'Searching flights…',
+  "Bu sanalarga reys topilmadi — vaqtni o'zingiz kiriting.": 'No flights found for these dates — enter the times yourself.',
+  'Namuna reyslar: haqiqiy narx va vaqtlar server ulangach chiqadi.':
+    'Sample flights: real prices and times appear once the server is connected.',
+  'Eng arzon': 'Cheapest',
+  "Aviasales'da ko'rish va sotib olish": 'View and buy on Aviasales',
+  'Yana {n} ta reys': '{n} more flights',
+  'Narx — 1 kishi uchun, borish-qaytish, taxminiy.': 'Price per person, round trip, approximate.',
+  '{h} s {m} d': '{h} h {m} min',
+  "{n} ta o'tish": '{n} stop(s)',
+  "to'g'ri": 'direct',
+  Aviabilet: 'Flights',
+  "Reysni tanlang — qo'nish va uchish vaqti rejaga o'zi yoziladi: birinchi kuni reja mehmonxonaga joylashgandan keyin boshlanadi, oxirgi kuni reysdan 2 soat oldin aeroportda bo'lasiz.":
+    'Pick a flight — landing and take-off times go into the plan: day one starts after hotel check-in, and on the last day you are at the airport 2 hours early.',
+  'Reyslarni ko‘rsatish': 'Show flights',
+  "Biletim bor yoki reys mos emas — vaqtni o'zim kiritaman": "I already have a ticket or none fit — I'll enter the times",
 };
