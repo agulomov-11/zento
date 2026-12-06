@@ -92,7 +92,13 @@ function authError(e: AuthError): AuthResult {
 export async function signUp(name: string, email: string, password: string): Promise<AuthResult> {
   const sb = supabase();
   if (!sb) return localSignUp(name, email, password);
-  const { data, error } = await sb.auth.signUp({ email: norm(email), password, options: { data: { name: name.trim() } } });
+  const site = process.env.EXPO_PUBLIC_SITE_URL;
+  const { data, error } = await sb.auth.signUp({
+    email: norm(email),
+    password,
+    // Xatdagi havola bosilgach — "Email tasdiqlandi, ilovaga qayting" sahifasi
+    options: { data: { name: name.trim() }, ...(site ? { emailRedirectTo: `${site}/confirmed.html` } : {}) },
+  });
   if (error) return authError(error);
   // Email tasdiqlash yoqilgan bo'lsa server mavjud emailga ham xato bermaydi — identities bo'sh keladi
   if (data.user && !data.user.identities?.length) return authError({ code: 'user_already_exists' } as AuthError);
