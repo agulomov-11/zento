@@ -43,6 +43,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     [setSettings],
   );
 
+  // Barqaror havola: sinxronlash effektlari har sozlama o'zgarishida qayta ishga tushmasin
+  const signOut = useCallback(() => patch({ user: null, guest: false }), [patch]);
+
   const value = useMemo<SettingsStore>(
     () => ({
       settings,
@@ -53,9 +56,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       signIn: (user, remember) => patch({ user, remember, guest: false, name: user.name }),
       continueAsGuest: () => patch({ guest: true }),
       goToLogin: () => patch({ guest: false }),
-      signOut: () => patch({ user: null, guest: false }),
+      signOut,
     }),
-    [settings, loaded, patch, spendAI],
+    [settings, loaded, patch, spendAI, signOut],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

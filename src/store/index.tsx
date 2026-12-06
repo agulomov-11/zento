@@ -2,6 +2,7 @@ import React from 'react';
 import { CurrencyContext } from '../currency';
 import { ChatProvider, useChat } from './chat';
 import { SettingsProvider, useSettings } from './settings';
+import { TripSync } from './sync';
 import { TripsProvider, useTrips } from './trips';
 
 export { useChat, useSettings, useTrips };
@@ -17,6 +18,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <SettingsProvider>
       <TripsProvider>
+        <TripSync />
         <ChatProvider>
           <CurrencyFromSettings>{children}</CurrencyFromSettings>
         </ChatProvider>

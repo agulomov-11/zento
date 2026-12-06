@@ -169,6 +169,19 @@ export const EN: Record<string, string> = {
   Toifa: 'Category',
   "O'chirish": 'Delete',
   "Hisobni o'chirish": 'Delete account',
+  "Email yoki parol noto'g'ri": 'Wrong email or password',
+  'Avval emailingizni tasdiqlang: pochtangizdagi xatdagi havolani bosing.':
+    'Please confirm your email first: tap the link in the email we sent you.',
+  'Parol juda oddiy — harf va raqamlarni aralashtiring': 'Password is too simple — mix letters and numbers',
+  "Urinishlar juda ko'p. Birozdan keyin qayta urinib ko'ring.": 'Too many attempts. Please try again in a little while.',
+  "Internet aloqasi yo'q. Ulanishni tekshirib, qayta urinib ko'ring.": 'No internet connection. Check your connection and try again.',
+  "Xatolik yuz berdi. Qaytadan urinib ko'ring.": 'Something went wrong. Please try again.',
+  'Tasdiqlash xati {email} manziliga yuborildi. Xatdagi havolani bosing, so‘ng «Kirish».':
+    'We sent a confirmation email to {email}. Tap the link in it, then sign in.',
+  "Hisobni o'chirib bo'lmadi": "Couldn't delete the account",
+  "Internet aloqasini tekshirib, qayta urinib ko'ring.": 'Check your internet connection and try again.',
+  'Sayohatlaringiz hisobingizda saqlanadi — qayta kirsangiz, ular qaytib keladi.':
+    "Your trips are saved in your account — sign in again and they'll be back.",
   "Hisobingiz va barcha sayohatlaringiz butunlay o'chiriladi. Buni qaytarib bo'lmaydi.":
     'Your account and all your trips will be permanently deleted. This cannot be undone.',
   'Rasm: {author} · {license}': 'Photo: {author} · {license}',

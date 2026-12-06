@@ -3,6 +3,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { colors, shadow } from '../theme';
 import { Icon, IconButton, IconName, Sheet } from '../components/ui';
 import { Settings } from '../settings';
+import { remoteAccounts } from '../auth';
 import { DEPARTURES, departureName } from '../links';
 import { CURRENCIES, currencyInfo } from '../currency';
 import { PHOTO_CREDITS } from '../destinations/photos';
@@ -17,7 +18,7 @@ type Props = {
   onChange: (patch: Partial<Settings>) => void;
   onBack: () => void;
   onLogin: () => void;
-  onSignOut: () => void;
+  onSignOut: () => void | Promise<void>;
   /** Hisob va shu telefondagi sayohatlarni butunlay o'chirish (Google Play talabi) */
   onDeleteAccount: () => void;
 };
@@ -66,7 +67,9 @@ export default function SettingsScreen({ settings, onChange, onBack, onLogin, on
             onPress={() =>
               confirm(
                 tr('Hisobdan chiqish'),
-                tr("Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo'ladi."),
+                remoteAccounts()
+                  ? tr('Sayohatlaringiz hisobingizda saqlanadi — qayta kirsangiz, ular qaytib keladi.')
+                  : tr("Sayohatlaringiz shu telefonda saqlanib qoladi. Qayta kirish uchun email va parol kerak bo'ladi."),
                 onSignOut,
                 tr('Chiqish'),
               )

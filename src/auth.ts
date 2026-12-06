@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { AuthError, User as SbUser } from '@supabase/supabase-js';
 import { sha256 } from './sha256';
 import { tr } from './i18n';
+import { supabase } from './supabase';
 
 /*
- * Hisob (sinov bosqichi): hisoblar shu telefonda saqlanadi, parol ochiq holda emas — tuz + SHA-256.
- * Supabase ulanganda shu fayldagi `signUp` / `signIn` / `resetPassword` Supabase Auth'ga almashtiriladi,
- * ekranlar o'zgarmaydi.
+ * Hisoblar: server (Supabase Auth) ulangan bo'lsa — o'sha yerda; ulanmagan bo'lsa (testlar, kalitsiz build) —
+ * shu telefonda, parol ochiq holda emas (tuz + SHA-256). Ekranlar ikkala holatda bir xil ishlaydi.
  */
 
 export type User = { name: string; email: string };
@@ -51,7 +52,88 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export type AuthResult = { ok: true; user: User } | { ok: false; error: string; field?: 'email' | 'password' | 'name' };
 
+/** Server ulanganmi (hisoblar va sayohatlar serverda) */
+export const remoteAccounts = () => supabase() !== null;
+
+const userOf = (u: SbUser): User => ({
+  name: String(u.user_metadata?.name ?? '').trim() || (u.email ?? '').split('@')[0],
+  email: u.email ?? '',
+});
+
+/** Server xatosini foydalanuvchiga tushunarli matnga aylantiradi */
+function authError(e: AuthError): AuthResult {
+  switch (e.code) {
+    case 'user_already_exists':
+    case 'email_exists':
+      return { ok: false, field: 'email', error: tr('Bu email bilan hisob bor — «Kirish»ni bosing') };
+    case 'invalid_credentials':
+      return { ok: false, field: 'password', error: tr("Email yoki parol noto'g'ri") };
+    case 'email_not_confirmed':
+      return { ok: false, error: tr('Avval emailingizni tasdiqlang: pochtangizdagi xatdagi havolani bosing.') };
+    case 'email_address_invalid':
+      return { ok: false, field: 'email', error: tr("Email noto'g'ri ko'rinadi") };
+    case 'weak_password':
+      return { ok: false, field: 'password', error: tr('Parol juda oddiy — harf va raqamlarni aralashtiring') };
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
+      return { ok: false, error: tr("Urinishlar juda ko'p. Birozdan keyin qayta urinib ko'ring.") };
+  }
+  if (e.name === 'AuthRetryableFetchError' || e.status === 0) {
+    return { ok: false, error: tr("Internet aloqasi yo'q. Ulanishni tekshirib, qayta urinib ko'ring.") };
+  }
+  return { ok: false, error: tr("Xatolik yuz berdi. Qaytadan urinib ko'ring.") };
+}
+
 export async function signUp(name: string, email: string, password: string): Promise<AuthResult> {
+  const sb = supabase();
+  if (!sb) return localSignUp(name, email, password);
+  const { data, error } = await sb.auth.signUp({ email: norm(email), password, options: { data: { name: name.trim() } } });
+  if (error) return authError(error);
+  // Email tasdiqlash yoqilgan bo'lsa server mavjud emailga ham xato bermaydi — identities bo'sh keladi
+  if (data.user && !data.user.identities?.length) return authError({ code: 'user_already_exists' } as AuthError);
+  if (!data.session || !data.user) {
+    return {
+      ok: false,
+      error: tr('Tasdiqlash xati {email} manziliga yuborildi. Xatdagi havolani bosing, so‘ng «Kirish».', { email: norm(email) }),
+    };
+  }
+  return { ok: true, user: userOf(data.user) };
+}
+
+export async function signIn(email: string, password: string): Promise<AuthResult> {
+  const sb = supabase();
+  if (!sb) return localSignIn(email, password);
+  const { data, error } = await sb.auth.signInWithPassword({ email: norm(email), password });
+  if (error) return authError(error);
+  return { ok: true, user: userOf(data.user) };
+}
+
+/** Serverdagi sessiyani yopadi (qurilma rejimida hech narsa qilmaydi) */
+export async function signOutRemote(): Promise<void> {
+  try {
+    await supabase()?.auth.signOut();
+  } catch {
+    // internet yo'q — sessiya baribir shu telefondan o'chiriladi
+  }
+}
+
+/** Hisobni butunlay o'chirish: serverda — delete-account funksiyasi; qurilmada — shu yerdagi yozuv */
+export async function deleteAccount(email: string): Promise<boolean> {
+  const sb = supabase();
+  if (!sb) return localDelete(email);
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return false;
+    const { error } = await sb.functions.invoke('delete-account', { method: 'POST' });
+    if (error) return false;
+    await sb.auth.signOut({ scope: 'local' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function localSignUp(name: string, email: string, password: string): Promise<AuthResult> {
   await wait(600); // tugmadagi yuklanish ko'rinsin
   const all = await load();
   const key = norm(email);
@@ -66,7 +148,7 @@ export async function signUp(name: string, email: string, password: string): Pro
   return { ok: true, user: { name: acc.name, email: acc.email } };
 }
 
-export async function signIn(email: string, password: string): Promise<AuthResult> {
+async function localSignIn(email: string, password: string): Promise<AuthResult> {
   await wait(600);
   const acc = (await load())[norm(email)];
   if (!acc) return { ok: false, field: 'email', error: tr("Bu email bilan hisob topilmadi — ro'yxatdan o'ting") };
@@ -74,8 +156,7 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   return { ok: true, user: { name: acc.name, email: acc.email } };
 }
 
-/** Hisobni o'chirish: shu telefondagi hisob yozuvi o'chadi (Supabase ulanganda — serverdagi ham) */
-export async function deleteAccount(email: string): Promise<boolean> {
+async function localDelete(email: string): Promise<boolean> {
   try {
     const all = await load();
     delete all[norm(email)];

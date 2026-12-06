@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo } from 'react';
 import { loadTrips, saveTrips } from '../storage';
+import { markDeleted } from '../sync';
 import { Trip } from '../types';
 import { usePersisted } from './usePersisted';
 
@@ -10,8 +11,10 @@ type TripsStore = {
   /** Yangi sayohatni qo'shadi yoki mavjudini yangilaydi (updatedAt belgilanadi) */
   upsertTrip: (trip: Trip) => void;
   removeTrip: (id: string) => void;
-  /** Hamma sayohatlarni o'chiradi (hisob o'chirilganda) */
+  /** Hamma sayohatlarni o'chiradi (hisob o'chirilganda yoki hisobdan chiqilganda) */
   clearTrips: () => void;
+  /** Ro'yxatni butunlay almashtiradi (server bilan sinxronlashdan keyin) */
+  replaceTrips: (trips: Trip[]) => void;
 };
 
 const TripsContext = createContext<TripsStore | null>(null);
@@ -27,8 +30,15 @@ export function TripsProvider({ children }: { children: React.ReactNode }) {
     [setTrips],
   );
 
-  const removeTrip = useCallback((id: string) => setTrips((prev) => prev.filter((t) => t.id !== id)), [setTrips]);
+  const removeTrip = useCallback(
+    (id: string) => {
+      markDeleted(id); // boshqa qurilmalar ham bilsin (server ulangan bo'lsa)
+      setTrips((prev) => prev.filter((t) => t.id !== id));
+    },
+    [setTrips],
+  );
   const clearTrips = useCallback(() => setTrips([]), [setTrips]);
+  const replaceTrips = useCallback((next: Trip[]) => setTrips(next), [setTrips]);
 
   const value = useMemo<TripsStore>(
     () => ({
@@ -38,8 +48,9 @@ export function TripsProvider({ children }: { children: React.ReactNode }) {
       upsertTrip,
       removeTrip,
       clearTrips,
+      replaceTrips,
     }),
-    [trips, loaded, upsertTrip, removeTrip, clearTrips],
+    [trips, loaded, upsertTrip, removeTrip, clearTrips, replaceTrips],
   );
 
   return <TripsContext.Provider value={value}>{children}</TripsContext.Provider>;
