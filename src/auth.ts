@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 import type { AuthError, User as SbUser } from '@supabase/supabase-js';
 import { sha256 } from './sha256';
 import { tr } from './i18n';
@@ -137,7 +138,9 @@ export function oauthProviders(fetcher: typeof fetch = fetch, cfg = backend()): 
 export async function signInWithProvider(provider: OAuthProvider): Promise<AuthResult | null> {
   const sb = supabase();
   if (!sb) return { ok: false, error: tr("Xatolik yuz berdi. Qaytadan urinib ko'ring.") };
-  const redirectTo = Linking.createURL('auth-callback');
+  // Web'da sayt papkada turishi mumkin (masalan, /zento) — qaytish manzili o'sha papka ichida bo'lsin
+  const redirectTo =
+    Platform.OS === 'web' ? Linking.createURL(`${process.env.EXPO_BASE_URL ?? ''}/auth-callback`) : Linking.createURL('auth-callback');
   const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data.url) return error ? authError(error) : { ok: false, error: tr("Xatolik yuz berdi. Qaytadan urinib ko'ring.") };
   const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
