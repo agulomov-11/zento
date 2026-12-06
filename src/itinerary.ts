@@ -627,7 +627,17 @@ function routeOrder(city: City, ordered: Place[], win: DayWindow, hotel: LatLng,
       t += travelMin(at, hotel);
       at = hotel;
     }
+    const before = items.length;
     addMeal('kechki', Math.max(t, 19 * 60));
+    // Yo'l yonida restoran topilmasa — mehmonxonaga qaytib, uning yonida
+    if (items.length === before && !far && at !== hotel) {
+      const back = travelMin(at, hotel);
+      const [t0, at0] = [t, at];
+      t += back;
+      at = hotel;
+      if (addMeal('kechki', Math.max(t, 19 * 60))) travel += back;
+      else [t, at] = [t0, at0];
+    }
   }
   return { items, dropped, travel, firstLeg, mealsSkipped };
 }

@@ -97,7 +97,7 @@ export const PLACE_GEO: Record<string, [number, number]> = {
   'hel-uspenski': [60.16833, 24.96],
   'ist-adalar': [40.86667, 29.1],
   'ist-ayasofya': [41.00833, 28.98],
-  'ist-bosfor': [41.11944, 29.07528],
+  'ist-bosfor': [41.0175, 28.9705],
   'ist-camlica': [41.0347, 29.0708],
   'ist-dolmabahce': [41.03944, 29.00167],
   'ist-galata': [41.02562, 28.97417],
