@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import { City, Place } from '../destinations/types';
 import { usePrice } from '../currency';
 import { DayPlan, fitsStyle, MEAL_LABEL, plannedPlaceIds } from '../planner';
@@ -29,9 +29,16 @@ type Props = {
  */
 export default function TripPlanSheet({ visible, trip, city, onClose, onApply }: Props) {
   useI18n();
+  const scroll = useRef<ScrollViewInstance>(null);
   return (
-    <Sheet visible={visible} title={tr('{flag} {name}: butun reja', { flag: city.flag, name: cityName(city) })} onClose={onClose} tall>
-      <Wizard trip={trip} city={city} onApply={onApply} />
+    <Sheet
+      visible={visible}
+      title={tr('{flag} {name}: butun reja', { flag: city.flag, name: cityName(city) })}
+      onClose={onClose}
+      tall
+      scrollRef={scroll}
+    >
+      <Wizard trip={trip} city={city} onApply={onApply} onStep={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
     </Sheet>
   );
 }
@@ -47,10 +54,12 @@ const KIND: Record<DayKind, { label: string; icon: IconName; color: string; bg: 
 };
 
 /** Sheet ochiq paytdagi tarkib: har ochilishda boshidan */
-function Wizard({ trip, city, onApply }: Pick<Props, 'trip' | 'city' | 'onApply'>) {
+function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | 'onApply'> & { onStep: () => void }) {
   useI18n();
   const formatUsd = usePrice();
   const [step, setStep] = useState(0);
+  // Har bir qadam tepadan ko'rinadi
+  useEffect(onStep, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   const [arrival, setArrival] = useState(trip.arrival ?? '');
   const [departure, setDeparture] = useState(trip.departure ?? '');
   const areas = useMemo(() => hotelAreas(city), [city]);

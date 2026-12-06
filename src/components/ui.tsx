@@ -11,6 +11,7 @@ import {
   TextInputProps,
   View,
   ViewStyle,
+  type ScrollViewInstance,
 } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { colors, noOutline, radius, shadow } from '../theme';
@@ -125,6 +126,7 @@ export function Sheet({
   onClose,
   children,
   tall,
+  scrollRef,
 }: {
   visible: boolean;
   title: string;
@@ -132,6 +134,8 @@ export function Sheet({
   children: React.ReactNode;
   /** Balandlik qat'iy (ichidagi ro'yxat o'zgarsa ham oyna sakramaydi — masalan, qidiruvda) */
   tall?: boolean;
+  /** Ichidagi aylantirish (masalan, keyingi qadamga o'tganda tepaga qaytish uchun) */
+  scrollRef?: React.Ref<ScrollViewInstance>;
 }) {
   useI18n();
   return (
@@ -143,7 +147,7 @@ export function Sheet({
             <Text style={s.sheetTitle}>{title}</Text>
             <IconButton name="x" onPress={onClose} size={36} bg={colors.bg} label={tr('Yopish')} />
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
+          <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
             {children}
           </ScrollView>
         </View>
