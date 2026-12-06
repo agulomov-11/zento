@@ -52,6 +52,9 @@ export function inZone(ms: number, tz: string): string {
   return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
 }
 
+/** Travelpayouts hamkor raqami (ochiq: har bir havolada ko'rinadi) — sotuvdan ulush shu raqamga yoziladi */
+export const DEFAULT_MARKER = '817778';
+
 export function normalize(t: RawTicket, destTz: string, originTz: string, marker: string): Flight | null {
   if (!t.departure_at || !t.price) return null;
   const outMin = t.duration_to ?? t.duration ?? 0;

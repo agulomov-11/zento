@@ -6,6 +6,7 @@
 import { backend, BackendConfig } from './backend';
 import { AIRPORTS } from './destinations/geo';
 import { City } from './destinations/types';
+import { DEFAULT_MARKER } from '../supabase/functions/_shared/flights';
 import type { Flight, Leg } from '../supabase/functions/_shared/flights';
 
 export type { Flight, Leg };
@@ -164,7 +165,7 @@ export function sampleFlights({ from, city, depart, ret }: FlightQuery): Flight[
       price,
       out,
       back,
-      link: `https://www.aviasales.com/search/${from}${ddmm(depart)}${to}${ret ? ddmm(ret) : ''}1`,
+      link: `https://www.aviasales.com/search/${from}${ddmm(depart)}${to}${ret ? ddmm(ret) : ''}1?marker=${DEFAULT_MARKER}`,
     };
   });
   return out.sort((a, b) => a.price - b.price);

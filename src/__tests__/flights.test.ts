@@ -57,6 +57,8 @@ describe('namuna reyslar', () => {
       expect(f.out.depart.slice(0, 10)).toBe('2027-05-03');
       expect(f.back?.depart.slice(0, 10)).toBe('2027-05-07');
       expect(f.out.arrive > f.out.depart).toBe(true);
+      // Hamkor raqami bilan: sotuvdan ulush
+      expect(f.link).toBe('https://www.aviasales.com/search/TAS0305IST07051?marker=817778');
     }
   });
 

@@ -7,10 +7,10 @@
  *
  * Sirlar (Supabase → Edge Functions → Secrets):
  *   TRAVELPAYOUTS_TOKEN  — majburiy
- *   TRAVELPAYOUTS_MARKER — ixtiyoriy (hamkorlik ID: sotuvdan ulush uchun havolaga qo'shiladi)
+ *   TRAVELPAYOUTS_MARKER — ixtiyoriy (hamkorlik ID; berilmasa — DEFAULT_MARKER)
  */
 import { cors, json } from '../_shared/cors.ts';
-import { Flight, normalize, RawTicket } from '../_shared/flights.ts';
+import { DEFAULT_MARKER, Flight, normalize, RawTicket } from '../_shared/flights.ts';
 
 const IATA = /^[A-Z]{3}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
 
   const token = Deno.env.get('TRAVELPAYOUTS_TOKEN');
   if (!token) return json({ error: 'not_configured' }, 503);
-  const marker = Deno.env.get('TRAVELPAYOUTS_MARKER') ?? '';
+  const marker = Deno.env.get('TRAVELPAYOUTS_MARKER') || DEFAULT_MARKER;
 
   const q = new URL(req.url).searchParams;
   const origin = (q.get('origin') ?? '').toUpperCase();

@@ -15,7 +15,7 @@ Ilova serversiz ham ishlaydi (hisoblar qurilmada, reyslar — "namuna"). Server 
    `_shared/` papkasi ikkalasiga ham kerak.
 4. **Edge Functions → Secrets** (maxfiy kalitlar faqat shu yerda turadi):
    - `TRAVELPAYOUTS_TOKEN` — Travelpayouts kabinetidagi API token;
-   - `TRAVELPAYOUTS_MARKER` — hamkor raqami (ixtiyoriy, sotuvdan ulush uchun).
+   - `TRAVELPAYOUTS_MARKER` — hamkor raqami (ixtiyoriy: berilmasa kodning o'zidagi `817778` ishlatiladi).
 
    `SUPABASE_URL` va `SUPABASE_SERVICE_ROLE_KEY` Supabase tomonidan o'zi beriladi.
 
