@@ -140,11 +140,11 @@ export function computePace(trip: PlanInput, date: string): PaceInfo {
 /** Joy bir kunda nechta "o'rin" egallaydi (uzoq safarlar ko'proq) */
 const slots = (p: Place) => (p.hours >= 5 ? 3 : p.hours >= 3.5 ? 2 : 1);
 
-const PART_ORDER: Record<string, number> = { ertalab: 0, kunduz: 1, istalgan: 1, kechqurun: 2 };
+export const PART_ORDER: Record<string, number> = { ertalab: 0, kunduz: 1, istalgan: 1, kechqurun: 2 };
 
 const weekday = (date: string) => parseDate(date)?.getDay() ?? -1;
 
-const isOpen = (p: Place, date: string) => !p.closed?.includes(weekday(date));
+export const isOpen = (p: Place, date: string) => !p.closed?.includes(weekday(date));
 
 /** Hudud qaysi uzoq guruhga tegishli (guruhlar bo'lmasa — 0) */
 export const regionOf = (city: City, area: string) => {
@@ -173,8 +173,8 @@ export const toMinutes = (t?: string): number | null => {
 /** Kun boshi va oxiri (daqiqa) */
 export type DayWindow = { start: number; end: number };
 
-const DAY_START = 9 * 60;
-const DAY_END = 22 * 60;
+export const DAY_START = 9 * 60;
+export const DAY_END = 22 * 60;
 /** Aeroportdan shaharga, mehmonxonaga joylashish */
 export const AFTER_ARRIVAL = 90;
 /** Reysdan oldin aeroportga yetib borish */
@@ -194,7 +194,7 @@ export function dayWindow(trip: Pick<PlanInput, 'startDate' | 'endDate' | 'arriv
   return { start, end: Math.max(start, end) };
 }
 
-const fmtTime = (min: number) => {
+export const fmtTime = (min: number) => {
   const m = Math.min(Math.round(min / 15) * 15, 23 * 60 + 45);
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
@@ -207,7 +207,7 @@ export function firstPlannableDay(trip: PlanInput): string | null {
 }
 
 /** Allaqachon rejaga kiritilgan (yoki bajarilgan) joylar */
-function plannedPlaceIds(trip: PlanInput): Set<string> {
+export function plannedPlaceIds(trip: PlanInput): Set<string> {
   const today = todayISO();
   return new Set(trip.activities.filter((a) => a.placeId && (a.done || a.date >= today)).map((a) => a.placeId as string));
 }
@@ -373,7 +373,7 @@ export function nearbyMeals(city: City, meal: MealType, areas: string[], style: 
 }
 
 /** Joy shu uslubdagi sayohatga mos keladimi (tejamkorda juda qimmat, majburiy bo'lmaganlar chiqmaydi) */
-const fitsStyle = (p: Place, style: BudgetStyle) => !(style === 1 && p.cost >= 50 && p.priority > 1);
+export const fitsStyle = (p: Place, style: BudgetStyle) => !(style === 1 && p.cost >= 50 && p.priority > 1);
 
 export type SuggestOptions = {
   /** Sayohat bo'yicha oldingi kunlarga taklif qilingan joylar (takrorlanmasin) */
@@ -533,7 +533,7 @@ export function suggestDay(trip: PlanInput, city: City, date: string, opts: Sugg
 }
 
 /** Kunda o'z rejasi (joylar) bormi */
-const hasOwnPlan = (trip: PlanInput, d: string) => trip.activities.some((a) => a.date === d && isSight(a));
+export const hasOwnPlan = (trip: PlanInput, d: string) => trip.activities.some((a) => a.date === d && isSight(a));
 
 /**
  * Sayohat bo'yicha takliflar: rejasiz kunlar ketma-ket rejalanadi, joylar takrorlanmaydi va

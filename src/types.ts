@@ -47,6 +47,8 @@ export type Trip = {
   arrival?: string;
   /** Oxirgi kuni ketish (reys) vaqti (HH:MM), ixtiyoriy */
   departure?: string;
+  /** Mehmonxona qaysi hududda (shahar bazasidagi hudud nomi), ixtiyoriy */
+  hotelArea?: string;
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };

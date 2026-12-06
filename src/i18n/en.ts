@@ -821,4 +821,13 @@ export const EN: Record<string, string> = {
   "R5 poyezdi Plaça Espanya'dan (Monserrat)": 'R5 train from Plaça Espanya (Montserrat)',
   "L5 (ko'k): Sagrada Família → Collblanc (Kamp Nou)": 'L5 (blue): Sagrada Família → Collblanc (Camp Nou)',
   'Metro (T-casual karta)': 'Metro (T-casual card)',
+  // Rejalovchi (itinerary)
+  'Aeroportdan mehmonxonaga ~{min} daqiqa, joylashib olgach — mehmonxona yaqinidagi joylar.':
+    'Airport to hotel ~{min} min; after check-in — places near the hotel.',
+  "Shahar tashqarisi — kun bo'yi. Taksi yoki ekskursiya bilan, bir tomonga ~{min} daqiqa.":
+    'Outside the city — a full day. By taxi or tour, ~{min} min each way.',
+  "Tushlik — o'sha yerdagi mahalliy kafeda.": 'Lunch — at a local café out there.',
+  'Reysdan oldin: mehmonxonadan aeroportga ~{min} daqiqa, aeroportda 2 soat oldin bo‘ling.':
+    'Before the flight: hotel to airport ~{min} min; be at the airport 2 hours early.',
+  "Bo'sh kun: dam olish, xarid yoki yoqqan joyga qayta borish.": 'Free day: rest, shop or revisit a favourite spot.',
 };
