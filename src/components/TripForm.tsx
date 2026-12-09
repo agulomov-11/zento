@@ -96,6 +96,11 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
       rooms: initial?.rooms !== undefined ? Math.min(initial.rooms, travelers) : undefined,
       arrival: arr || undefined,
       departure: dep || undefined,
+      // Sanalar yoki manzil o'zgarsa — eski bronlar (boshqa sanalarga) endi "bron qilindi" emas; hujjatlar qoladi
+      checked:
+        initial && (initial.startDate !== startDate || initial.endDate !== endDate || initial.destination !== destination.trim())
+          ? initial.checked?.filter((k) => !k.startsWith('book:'))
+          : initial?.checked,
       updatedAt: Date.now(),
     });
   };

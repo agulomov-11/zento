@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Place } from '../destinations/types';
+import { PLACE_IMAGES } from '../destinations/placeImages';
 import { PLACE_PHOTOS } from '../destinations/placePhotos';
 import { usePrice } from '../currency';
 import { kindStyle } from '../kinds';
@@ -59,7 +60,15 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
       accessibilityState={selected !== undefined ? { checked: selected } : undefined}
     >
       <View style={photo ? st.photo : st.plainTop}>
-        {photo ? <FadeInPhoto source={{ uri: photo.url }} photoKey={photo.url} tone="light" onFail={() => setBroken(true)} /> : null}
+        {photo ? (
+          // Ilova ichidagi rasm (internetsiz ham), bo'lmasa — Wikimedia'dan
+          <FadeInPhoto
+            source={PLACE_IMAGES[place.id] ?? { uri: photo.url }}
+            photoKey={photo.url}
+            tone="light"
+            onFail={() => setBroken(true)}
+          />
+        ) : null}
         {dim && photo && <View style={[StyleSheet.absoluteFill, st.dim]} />}
         <View style={photo ? st.topRow : st.topRowPlain}>
           <View style={st.chips}>

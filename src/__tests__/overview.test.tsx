@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Linking } from 'react-native';
+import TripForm from '../components/TripForm';
 import { CITIES } from '../destinations/data';
 import { City } from '../destinations/types';
 import { searchLink } from '../flights';
@@ -101,5 +102,19 @@ describe('Umumiy sahifa', () => {
     expect(screen.getByText('1 / 2 bron qilindi')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByLabelText('Bron qilindi: Aviabilet')));
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ checked: ['doc:passport'] }));
+  });
+});
+
+describe('safar tahriri', () => {
+  it('sanalar o‘zgarsa — bron belgilari olinadi, hujjatlar qoladi; o‘zgarmasa — hammasi qoladi', async () => {
+    const onSave = jest.fn();
+    const trip = { ...base, checked: ['book:flight', 'doc:passport'] };
+    await render(<TripForm visible initial={trip} defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
+    await fireEvent.press(screen.getByText('Saqlash'));
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ checked: ['book:flight', 'doc:passport'] }));
+
+    await fireEvent.changeText(screen.getByPlaceholderText('Masalan: Istanbul'), 'Antalya');
+    await fireEvent.press(screen.getByText('Saqlash'));
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ destination: 'Antalya', checked: ['doc:passport'] }));
   });
 });
