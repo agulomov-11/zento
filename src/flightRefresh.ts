@@ -3,7 +3,9 @@ import { FlightQuery, FlightResult, searchFlights } from './flights';
 import { Trip } from './types';
 import { todayISO } from './utils';
 
-export type FlightPatch = Partial<Pick<Trip, 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt' | 'flightFrom'>>;
+export type FlightPatch = Partial<
+  Pick<Trip, 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt' | 'flightFrom' | 'flightLink'>
+>;
 
 /** Ilova ochilganda: oxirgi tekshiruvdan shuncha vaqt o'tgan bo'lsa */
 export const CHECK_ON_START = 6 * 3600_000;
@@ -43,11 +45,12 @@ export async function checkFlight(
   const sameOrigin = !trip.flightFrom || trip.flightFrom === from;
   if (trip.flightSource === 'picked' && trip.flightId && sameOrigin) {
     const same = r.flights.find((f) => f.id === trip.flightId);
-    if (same) return { ...checked, flightPrice: same.price };
+    if (same) return { ...checked, flightPrice: same.price, flightLink: same.link };
     // Reys topilmadi, lekin sanalar o'sha — narx qoladi (kesh to'liq bo'lmasligi mumkin)
     if (trip.flightId.includes(trip.startDate)) return checked;
   }
   const cheapest = r.flights[0];
-  if (!cheapest) return trip.flightSource === 'auto' ? { ...checked, flightPrice: undefined, flightSource: undefined } : checked;
-  return { ...checked, flightPrice: cheapest.price, flightSource: 'auto', flightId: undefined };
+  if (!cheapest)
+    return trip.flightSource === 'auto' ? { ...checked, flightPrice: undefined, flightSource: undefined, flightLink: undefined } : checked;
+  return { ...checked, flightPrice: cheapest.price, flightSource: 'auto', flightId: undefined, flightLink: cheapest.link };
 }

@@ -31,7 +31,7 @@ import {
 
 /** Rejani qo'shganda sayohatga yoziladigan ma'lumot: reys vaqtlari va mehmonxona hududi */
 export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea' | 'stops'> &
-  Partial<Pick<Trip, 'startDate' | 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt' | 'flightFrom'>>;
+  Partial<Pick<Trip, 'startDate' | 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt' | 'flightFrom' | 'flightLink'>>;
 
 type Props = {
   visible: boolean;
@@ -346,8 +346,15 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
 
 function pickedFlight(f: Flight, from: string): TripPatch {
   return f.id.startsWith('sample-')
-    ? { flightPrice: f.price, flightSource: 'auto', flightId: undefined, flightCheckedAt: undefined, flightFrom: undefined }
-    : { flightPrice: f.price, flightSource: 'picked', flightId: f.id, flightCheckedAt: Date.now(), flightFrom: from };
+    ? {
+        flightPrice: f.price,
+        flightSource: 'auto',
+        flightId: undefined,
+        flightCheckedAt: undefined,
+        flightFrom: undefined,
+        flightLink: undefined,
+      }
+    : { flightPrice: f.price, flightSource: 'picked', flightId: f.id, flightCheckedAt: Date.now(), flightFrom: from, flightLink: f.link };
 }
 
 function Steps({ step, onPick }: { step: number; onPick: (i: number) => void }) {

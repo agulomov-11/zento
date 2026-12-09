@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { CurrencyContext, normCurrency } from '../currency';
 import { matchCity } from '../planner';
 import { colors } from '../theme';
 import { Trip } from '../types';
 import { todayISO, tripDays } from '../utils';
 import BudgetTab from './trip/BudgetTab';
+import OverviewTab from './trip/OverviewTab';
 import DayChips from './trip/DayChips';
 import PackingTab from './trip/PackingTab';
 import { useTripPrayers } from '../hooks/useTripPrayers';
@@ -18,9 +19,10 @@ import RouteTab from './trip/RouteTab';
 import TripHero from './trip/TripHero';
 import { tk, tr, useI18n } from '../i18n';
 
-type Tab = 'plan' | 'route' | 'budget' | 'packing';
+type Tab = 'overview' | 'plan' | 'route' | 'budget' | 'packing';
 
 const TABS: [Tab, string][] = [
+  ['overview', tk('Umumiy')],
   ['plan', tk('Reja')],
   ['route', tk("Yo'nalish")],
   ['budget', tk('Byudjet')],
@@ -36,13 +38,15 @@ type Props = {
 };
 
 /**
- * Sayohat sahifasi: sarlavha, to'rt tab (Reja, Yo'nalish, Byudjet, Jomadon).
+ * Sayohat sahifasi: sarlavha, besh tab (Umumiy, Reja, Yo'nalish, Byudjet, Jomadon).
  * Tanlangan kun "Reja" va "Yo'nalish" tablari uchun umumiy.
  * Narxlar sayohat valyutasida ko'rsatiladi.
  */
 export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onChange }: Props) {
   useI18n();
-  const [tab, setTab] = useState<Tab>('plan');
+  // Safar davomida — kunlik reja, oldin — umumiy sahifa (xulosa, bronlar, hujjatlar)
+  const narrow = useWindowDimensions().width < 380;
+  const [tab, setTab] = useState<Tab>(() => (todayISO() >= trip.startDate && todayISO() <= trip.endDate ? 'plan' : 'overview'));
   const days = useMemo(() => tripDays(trip.startDate, trip.endDate), [trip.startDate, trip.endDate]);
   const [selectedDay, setSelectedDay] = useState(() => {
     const today = todayISO();
@@ -71,16 +75,24 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
       <View style={{ flex: 1 }}>
         <TripHero trip={trip} dayCount={days.length} onBack={onBack} onEdit={onEdit} onDelete={onDelete} />
 
+        {/* Tor ekranda (besh tab sig'ishi uchun) — kichikroq yozuv */}
         <View style={st.tabs}>
           {TABS.map(([k, label]) => (
-            <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && st.tabActive]}>
-              <Text style={[st.tabText, tab === k && st.tabTextActive]} numberOfLines={1}>
+            <Pressable
+              key={k}
+              onPress={() => setTab(k)}
+              style={[st.tab, narrow && st.tabNarrow, tab === k && st.tabActive]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === k }}
+            >
+              <Text style={[st.tabText, narrow && st.tabTextNarrow, tab === k && st.tabTextActive]} numberOfLines={1}>
                 {tr(label)}
               </Text>
             </Pressable>
           ))}
         </View>
 
+        {tab === 'overview' && <OverviewTab trip={trip} city={city} days={days} onChange={onChange} onOpen={setTab} />}
         {tab === 'plan' && <DayChips days={days} selected={day} activities={trip.activities} onSelect={setSelectedDay} />}
 
         {tab === 'plan' && (
@@ -115,9 +127,19 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 }
 
 const st = StyleSheet.create({
-  tabs: { flexDirection: 'row', backgroundColor: colors.card, marginHorizontal: 12, marginTop: 8, padding: 4, borderRadius: 999, gap: 4 },
-  tab: { flex: 1, paddingVertical: 8, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
+  tabs: { flexDirection: 'row', backgroundColor: colors.card, marginHorizontal: 12, marginTop: 8, padding: 4, borderRadius: 999, gap: 2 },
+  tab: {
+    flexGrow: 1,
+    flexShrink: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 999,
+  },
+  tabNarrow: { paddingHorizontal: 4 },
   tabActive: { backgroundColor: colors.primary },
-  tabText: { fontSize: 14, color: colors.muted, fontWeight: '700' },
+  tabText: { fontSize: 13, color: colors.muted, fontWeight: '700' },
+  tabTextNarrow: { fontSize: 12 },
   tabTextActive: { color: '#fff' },
 });

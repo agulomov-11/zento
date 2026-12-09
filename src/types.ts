@@ -94,10 +94,14 @@ export type Trip = {
   flightSource?: 'manual' | 'picked' | 'auto';
   /** Tanlangan reys id (picked) */
   flightId?: string;
+  /** Reysni sotib olish havolasi (tanlangan yoki eng arzon reys) */
+  flightLink?: string;
   /** Narx oxirgi marta qachon tekshirilgan (ms) */
   flightCheckedAt?: number;
   /** Qaysi aeroportdan uchish uchun tekshirilgan (sozlamada o'zgarsa — qayta tekshiriladi) */
   flightFrom?: string;
+  /** Belgilangan hujjatlar va bronlar ("doc:passport", "book:flight", "book:hotel-0") */
+  checked?: string[];
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };

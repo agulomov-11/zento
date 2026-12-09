@@ -160,7 +160,14 @@ describe('aviabilet narxini yangilash', () => {
 
   it('reys tanlanmagan — eng arzon reys narxi', async () => {
     const p = await checkFlight(trip, istanbul, 'TAS', search(flights()), 99);
-    expect(p).toEqual({ flightCheckedAt: 99, flightFrom: 'TAS', flightPrice: 300, flightSource: 'auto', flightId: undefined });
+    expect(p).toEqual({
+      flightCheckedAt: 99,
+      flightFrom: 'TAS',
+      flightPrice: 300,
+      flightSource: 'auto',
+      flightId: undefined,
+      flightLink: flights()[0].link,
+    });
   });
 
   it('tanlangan reys — o‘sha reysning yangi narxi; sanalar o‘zgargan bo‘lsa — eng arzoni', async () => {
@@ -170,6 +177,7 @@ describe('aviabilet narxini yangilash', () => {
       flightCheckedAt: 5,
       flightFrom: 'TAS',
       flightPrice: 350,
+      flightLink: list[1].link,
     });
     // Reys keshda yo'q, sanalar o'sha — narx qoladi
     expect(await checkFlight(picked, istanbul, 'TAS', search([list[0]]), 5)).toEqual({ flightCheckedAt: 5, flightFrom: 'TAS' });

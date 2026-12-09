@@ -220,9 +220,10 @@ export function estimateFlightUsd(from: string, city: City): number {
 }
 
 /** Aviasales'da shu sanalarga qidiruv (hamkor raqami bilan) */
-export function searchLink(from: string, to: string, depart: string, ret: string): string {
+export function searchLink(from: string, to: string, depart: string, ret: string, adults = 1): string {
   const ddmm = (iso: string) => iso.slice(8, 10) + iso.slice(5, 7);
-  return `https://www.aviasales.com/search/${from}${ddmm(depart)}${to}${ret ? ddmm(ret) : ''}1?marker=${DEFAULT_MARKER}`;
+  const n = Math.max(1, Math.min(9, Math.round(adults)));
+  return `https://www.aviasales.com/search/${from}${ddmm(depart)}${to}${ret ? ddmm(ret) : ''}${n}?marker=${DEFAULT_MARKER}`;
 }
 
 /** "2027-05-03T08:40" → "08:40" */
