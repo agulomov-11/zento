@@ -9,7 +9,18 @@ import { cityAirport } from './destinations/geo';
 import { RITES } from './destinations/rites';
 import { City } from './destinations/types';
 import { tr } from './i18n';
-import { areaPos, buildItinerary, hotelAreas, Itinerary, ItineraryDay, ItineraryInput, LatLng, Stay, travelMin } from './itinerary';
+import {
+  areaPos,
+  buildItinerary,
+  hotelAreas,
+  Itinerary,
+  ItineraryDay,
+  ItineraryInput,
+  LatLng,
+  prayerSlots,
+  Stay,
+  travelMin,
+} from './itinerary';
 import { PlanItem, toMinutes } from './planner';
 import { Stop } from './types';
 import { MADINA, MAKKA, stopRanges, UMRA_COVERED } from './umra';
@@ -22,7 +33,12 @@ export const TRAIN_DEPART = 15 * 60;
 export const TRAIN_MIN = 140;
 
 const UMRA_REST = 60; // joylashib, biroz dam olib
-const UMRA_LEN = 240; // tavof 2 s + sa'y 1,5 s + soch 0,5 s
+/** Umra amallari ketma-ket: tavof 2 s, sa'y 1,5 s, soch 0,5 s */
+const UMRA_RITES: [string, number][] = [
+  ['umra-tavof', 120],
+  ['umra-say', 90],
+  ['umra-soch', 30],
+];
 const EHROM_LEN = 60;
 const VIDO_LEN = 75; // tavof + mehmonxonaga qaytish
 
@@ -63,6 +79,7 @@ export function buildTripItinerary(input: ItineraryInput & { trip: ItineraryInpu
   };
   const add = (date: string, id: string, min: number) =>
     extra(date).items.push({ key: `r-${id}-${date}`, place: RITES[id], time: hm(min) });
+  const exact = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
   const stays: Stay[] = [];
   const parts: Itinerary[] = [];
@@ -95,10 +112,21 @@ export function buildTripItinerary(input: ItineraryInput & { trip: ItineraryInpu
         at = 6 * 60;
         extra(r.start).notes.push(tr('Kech keldingiz: dam oling, Umra ertaga bomdoddan keyin.'));
       }
-      add(date, 'umra-tavof', at);
-      add(date, 'umra-say', at + 120);
-      add(date, 'umra-soch', at + 210);
-      clip[date] = { ...clip[date], start: Math.max(clip[date]?.start ?? 0, at + UMRA_LEN) };
+      // Namoz vaqti kirsa: Umradan oldin bo'lsa — avval namoz (Haramda jamoat bilan), amal paytida — to'xtab o'qiladi
+      const times = input.prayers?.[date];
+      const prays = times ? prayerSlots(times, date).filter((q) => q.at >= (date === r.start ? ready : 0)) : [];
+      for (const [id, len0] of UMRA_RITES) {
+        let len = len0;
+        for (const q of prays.filter((x) => x.at < at + len)) {
+          prays.splice(prays.indexOf(q), 1);
+          if (q.at <= at) at = Math.max(at, q.at + q.dur);
+          else len += q.dur;
+          extra(date).items.push({ key: `n-${q.id}-${date}`, place: RITES[q.id], time: exact(q.at), prayer: true });
+        }
+        add(date, id, at);
+        at += len;
+      }
+      clip[date] = { ...clip[date], start: Math.max(clip[date]?.start ?? 0, at) };
       if (first) extra(r.start).notes.push(tr("Ehrom — uchishdan oldin, miqotga yetmasdan (samolyotda e'lon qilinadi)."));
     }
 
@@ -153,7 +181,13 @@ export function buildTripItinerary(input: ItineraryInput & { trip: ItineraryInpu
           ? {
               ...prev,
               kind: 'transfer',
-              window: { start: prev.window.start, end: d.window.end },
+              window: {
+                start: prev.window.start,
+                end: d.window.end,
+                ...(prev.window.prayers || d.window.prayers
+                  ? { prayers: [...(prev.window.prayers ?? []), ...(d.window.prayers ?? [])] }
+                  : {}),
+              },
               items: [...prev.items, ...d.items],
               notes: [...prev.notes, ...d.notes],
               travelMin: prev.travelMin + d.travelMin,

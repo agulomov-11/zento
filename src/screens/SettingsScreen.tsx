@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { colors, shadow } from '../theme';
 import { Icon, IconButton, IconName, Sheet } from '../components/ui';
 import { Settings } from '../settings';
@@ -49,11 +49,12 @@ export default function SettingsScreen({ settings, onChange, onBack, onLogin, on
           value={tr(currencyInfo(settings.currency).label)}
           onPress={() => setSheet('currency')}
         />
+        <Row icon="globe" title={tr('Til')} value={LANGS.find((l) => l.code === lang)?.name ?? ''} onPress={() => setSheet('language')} />
         <Row
-          icon="globe"
-          title={tr('Til')}
-          value={LANGS.find((l) => l.code === lang)?.name ?? ''}
-          onPress={() => setSheet('language')}
+          icon="moon"
+          title={tr('Namoz vaqtlari')}
+          hint={tr('Kun rejasi namozlar atrofida tuziladi, juma kuni — Juma. Umra safarida doim yoqiq.')}
+          toggle={{ value: settings.prayers, onChange: (prayers) => onChange({ prayers }) }}
           last
         />
       </View>
@@ -221,6 +222,8 @@ function Row({
   onPress,
   last,
   danger,
+  hint,
+  toggle,
 }: {
   icon: IconName;
   title: string;
@@ -228,15 +231,33 @@ function Row({
   onPress?: () => void;
   last?: boolean;
   danger?: boolean;
+  /** Sarlavha ostidagi qisqa izoh */
+  hint?: string;
+  /** Yoqish/o'chirish tugmasi (qator bosilganda ham almashadi) */
+  toggle?: { value: boolean; onChange: (v: boolean) => void };
 }) {
+  const press = toggle ? () => toggle.onChange(!toggle.value) : onPress;
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [st.row, !last && st.rowBorder, pressed && { opacity: 0.7 }]}>
+    <Pressable onPress={press} disabled={!press} style={({ pressed }) => [st.row, !last && st.rowBorder, pressed && { opacity: 0.7 }]}>
       <View style={[st.rowIcon, danger && { backgroundColor: '#FDECEC' }]}>
         <Icon name={icon} size={18} color={danger ? colors.danger : colors.primary} />
       </View>
-      <Text style={[st.rowTitle, danger && { color: colors.danger }]}>{title}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={[st.rowTitle, danger && { color: colors.danger }]}>{title}</Text>
+        {hint && <Text style={st.rowHint}>{hint}</Text>}
+      </View>
       {value && <Text style={st.rowValue}>{value}</Text>}
-      {onPress && <Icon name="chevron-right" size={18} color={colors.muted} />}
+      {toggle ? (
+        <Switch
+          value={toggle.value}
+          onValueChange={toggle.onChange}
+          trackColor={{ true: colors.primary, false: colors.border }}
+          thumbColor="#fff"
+          accessibilityLabel={title}
+        />
+      ) : (
+        onPress && <Icon name="chevron-right" size={18} color={colors.muted} />
+      )}
     </Pressable>
   );
 }
@@ -257,7 +278,8 @@ const st = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowTitle: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+  rowTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
+  rowHint: { fontSize: 12, color: colors.muted, lineHeight: 17, marginTop: 2 },
   rowValue: { fontSize: 14, color: colors.muted },
   option: {
     flexDirection: 'row',

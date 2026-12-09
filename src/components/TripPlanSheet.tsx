@@ -5,6 +5,7 @@ import { usePrice } from '../currency';
 import { DayPlan, fitsStyle, MEAL_LABEL, plannedPlaceIds } from '../planner';
 import { DayKind, demand, hotelAreas, isFar, Itinerary, sightMinutes } from '../itinerary';
 import { buildTripItinerary } from '../umraPlan';
+import { tripPrayerTimes } from '../prayer';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
@@ -35,6 +36,8 @@ type Props = {
   visible: boolean;
   trip: Trip;
   city: City;
+  /** Reja namoz vaqtlari atrofida tuzilsinmi */
+  prayers?: boolean;
   onClose: () => void;
   onApply: (plans: DayPlan[], patch: TripPatch) => void;
 };
@@ -43,7 +46,7 @@ type Props = {
  * Butun sayohat rejasi — uch qadamda, mantiqiy tartibda:
  * 1) reys vaqtlari va mehmonxona, 2) borish kerak bo'lgan joylar, 3) Zento ularni kunlarga bo'ladi.
  */
-export default function TripPlanSheet({ visible, trip, city, onClose, onApply }: Props) {
+export default function TripPlanSheet({ visible, trip, city, prayers, onClose, onApply }: Props) {
   useI18n();
   const scroll = useRef<ScrollViewInstance>(null);
   return (
@@ -54,7 +57,13 @@ export default function TripPlanSheet({ visible, trip, city, onClose, onApply }:
       tall
       scrollRef={scroll}
     >
-      <Wizard trip={trip} city={city} onApply={onApply} onStep={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
+      <Wizard
+        trip={trip}
+        city={city}
+        prayers={prayers}
+        onApply={onApply}
+        onStep={() => scroll.current?.scrollTo({ y: 0, animated: false })}
+      />
     </Sheet>
   );
 }
@@ -72,7 +81,7 @@ const KIND: Record<DayKind, { label: string; icon: IconName; color: string; bg: 
 };
 
 /** Sheet ochiq paytdagi tarkib: har ochilishda boshidan */
-function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | 'onApply'> & { onStep: () => void }) {
+function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | 'city' | 'prayers' | 'onApply'> & { onStep: () => void }) {
   useI18n();
   const formatUsd = usePrice();
   const [step, setStep] = useState(0);
@@ -119,17 +128,23 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
   const dep = normTime(departure);
   const timesOk = arr !== null && dep !== null;
   const input = { ...trip, startDate, arrival: arr || undefined, departure: dep || undefined, hotelArea: hotel || undefined, stops };
+  // Namoz vaqtlari — Umrada har kuni turgan shahar uchun (Madina kechalari o'zgarsa — qayta)
+  const times = useMemo(
+    () => (prayers ? tripPrayerTimes(input, city).days : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [prayers, city, startDate, trip.endDate, trip.prayers, start, madina],
+  );
 
   // Sayr uchun jami vaqt (ovqatlarsiz) va tanlanganlarga kerak vaqt — "sig'adimi" ko'rsatkichi
   const capacity = useMemo(
-    () => buildTripItinerary({ trip: input, city, selected: [] }).days.reduce((n, d) => n + sightMinutes(d.window), 0),
+    () => buildTripItinerary({ trip: input, city, selected: [], prayers: times }).days.reduce((n, d) => n + sightMinutes(d.window), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, startDate, trip.endDate, arr, dep, hotel, start, madina],
+    [city, startDate, trip.endDate, arr, dep, hotel, start, madina, times],
   );
   const need = choices.filter((p) => selected.has(p.id)).reduce((n, p) => n + demand(p), 0);
 
   const plan: Itinerary | null = useMemo(
-    () => (step === 2 ? buildTripItinerary({ trip: input, city, selected: [...selected] }) : null),
+    () => (step === 2 ? buildTripItinerary({ trip: input, city, selected: [...selected], prayers: times }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [step],
   );
@@ -467,7 +482,7 @@ function DayCard({ day, n }: { day: Itinerary['days'][number]; n: number }) {
             <View style={[st.kindSm, { backgroundColor: ks.bg }]}>
               <Icon name={ks.icon} size={12} color={ks.color} />
             </View>
-            <Text style={[st.item, it.meal && { color: colors.muted }]} numberOfLines={1}>
+            <Text style={[st.item, (it.meal || it.prayer) && { color: colors.muted }]} numberOfLines={1}>
               {it.meal ? `${tr(MEAL_LABEL[it.meal])}: ${placeName(it.place)}` : placeName(it.place)}
             </Text>
           </View>

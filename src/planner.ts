@@ -171,8 +171,16 @@ export const toMinutes = (t?: string): number | null => {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
 
+/** Kun ichidagi namoz: qaysi (RITES id), qachon boshlanadi va qancha vaqt oladi (daqiqa) */
+export type PrayerSlot = { id: string; at: number; dur: number };
+
 /** Kun boshi va oxiri (daqiqa) */
-export type DayWindow = { start: number; end: number };
+export type DayWindow = {
+  start: number;
+  end: number;
+  /** Shu kuni rejaga kiradigan namozlar (sozlamada yoqilgan bo'lsa) */
+  prayers?: PrayerSlot[];
+};
 
 export const DAY_START = 9 * 60;
 export const DAY_END = 22 * 60;
@@ -228,6 +236,8 @@ export type PlanItem = {
   meal?: MealType;
   /** Ulgurilmagan ish boshqa kundan o'tkazilsa — o'sha ishning id'si */
   carriedActivityId?: string;
+  /** Namoz (sayr joyi emas) */
+  prayer?: true;
 };
 
 export type DayPlan = {
@@ -318,7 +328,7 @@ export type BusySlot = { time: string; min: number; meal?: MealType };
  */
 export function freeTimeOf(items: PlanItem[], win?: DayWindow): { from: string; to: string } | null {
   return freeTimeOfSlots(
-    items.map((i) => ({ time: i.time, min: i.meal ? 75 : i.place.hours * 60 + 30, meal: i.meal })),
+    items.filter((i) => !i.prayer).map((i) => ({ time: i.time, min: i.meal ? 75 : i.place.hours * 60 + 30, meal: i.meal })),
     win,
   );
 }

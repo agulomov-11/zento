@@ -26,6 +26,8 @@ export type Settings = {
   guest: boolean;
   /** Ilova tili */
   lang: Lang;
+  /** Kun rejasi namoz vaqtlari atrofida tuzilsinmi (Umra safarida — doim) */
+  prayers: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   remember: true,
   guest: false,
   lang: 'uz',
+  prayers: false,
 };
 
 const KEY = 'zento.settings.v1';

@@ -9,6 +9,7 @@ import BudgetTab from './trip/BudgetTab';
 import DayChips from './trip/DayChips';
 import PackingTab from './trip/PackingTab';
 import { useTripPrayers } from '../hooks/useTripPrayers';
+import { usePrayersSetting } from '../store/settings';
 import { isUmraCity } from '../umra';
 import PlanTab from './trip/PlanTab';
 import RouteTab from './trip/RouteTab';
@@ -48,8 +49,9 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
   // Sanalar tahrirlanib, tanlangan kun sayohatdan chiqib qolsa — birinchi kun
   const day = days.includes(selectedDay) ? selectedDay : (days[0] ?? trip.startDate);
   const city = useMemo(() => matchCity(trip.destination), [trip.destination]);
-  // Namoz vaqtlari: Umra safarida doim (boshqa safarlarda — sozlamadan, keyingi bosqich)
-  useTripPrayers(trip, city, isUmraCity(city), onChange);
+  // Namoz vaqtlari: Umra safarida doim, boshqa safarlarda — sozlamada yoqilgan bo'lsa
+  const prayersOn = usePrayersSetting() || isUmraCity(city);
+  const prayers = useTripPrayers(trip, city, prayersOn, onChange);
   const dayActivities = trip.activities.filter((a) => a.date === day).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
 
   return (
@@ -69,7 +71,9 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 
         {tab === 'plan' && <DayChips days={days} selected={day} activities={trip.activities} onSelect={setSelectedDay} />}
 
-        {tab === 'plan' && <PlanTab trip={trip} city={city} day={day} dayActivities={dayActivities} onChange={onChange} />}
+        {tab === 'plan' && (
+          <PlanTab trip={trip} city={city} day={day} dayActivities={dayActivities} prayers={prayers} onChange={onChange} />
+        )}
         {tab === 'route' && (
           <RouteTab
             trip={trip}

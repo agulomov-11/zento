@@ -22,16 +22,19 @@ export type { PrayerTimes, TripPrayers };
 export const PRAYER_NAMES = ['Bomdod', 'Quyosh', 'Peshin', 'Asr', 'Shom', 'Xufton'] as const;
 
 /** Hisoblash usuli: Aladhan raqami va burchaklari (xufton daqiqada bo'lsa — shomdan keyin) */
-type Method = { id: number; fajr: number; isha: number | { min: number } };
+type Method = { id: number; fajr: number; isha: number | { min: number }; name?: string };
 const METHODS: Record<string, Method> = {
-  mwl: { id: 3, fajr: 18, isha: 17 },
-  ummalqura: { id: 4, fajr: 18.5, isha: { min: 90 } },
-  egypt: { id: 5, fajr: 19.5, isha: 17.5 },
-  diyanet: { id: 13, fajr: 18, isha: 17 },
-  russia: { id: 14, fajr: 16, isha: 15 },
-  dubai: { id: 16, fajr: 18.2, isha: 18.2 },
-  jakim: { id: 17, fajr: 20, isha: 18 },
+  mwl: { id: 3, fajr: 18, isha: 17, name: 'Musulmon olami ligasi' },
+  ummalqura: { id: 4, fajr: 18.5, isha: { min: 90 }, name: 'Umm al-Quro' },
+  egypt: { id: 5, fajr: 19.5, isha: 17.5, name: 'Misr' },
+  diyanet: { id: 13, fajr: 18, isha: 17, name: 'Diyanet' },
+  russia: { id: 14, fajr: 16, isha: 15, name: 'Rossiya muftiyati' },
+  dubai: { id: 16, fajr: 18.2, isha: 18.2, name: 'Dubay' },
+  jakim: { id: 17, fajr: 20, isha: 18, name: 'JAKIM' },
 };
+
+/** Shu shahar uchun hisoblash usuli nomi (izoh uchun) */
+export const prayerMethodName = (city: City) => METHODS[CITY_METHOD[city.id] ?? 'mwl'].name ?? '';
 const CITY_METHOD: Record<string, keyof typeof METHODS> = {
   makka: 'ummalqura',
   istanbul: 'diyanet',

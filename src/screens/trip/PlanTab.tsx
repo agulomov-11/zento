@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ActivityForm from '../../components/ActivityForm';
 import SuggestionCard from '../../components/SuggestionCard';
 import PlaceCard from '../../components/PlaceCard';
+import PrayerStrip from '../../components/PrayerStrip';
 import TripPlanSheet from '../../components/TripPlanSheet';
 import UmraGuide from '../../components/UmraGuide';
 import { Card, Empty, Fab, Icon } from '../../components/ui';
@@ -12,7 +13,7 @@ import { City } from '../../destinations/types';
 import { kindStyle } from '../../kinds';
 import { applyPlan, firstPlannableDay, placeById } from '../../planner';
 import { colors } from '../../theme';
-import { Activity, Trip } from '../../types';
+import { Activity, Trip, TripPrayers } from '../../types';
 import { formatDate } from '../../utils';
 import { isUmraCity, umraStart } from '../../umra';
 import { common } from './styles';
@@ -26,11 +27,13 @@ type Props = {
   day: string;
   /** Tanlangan kunning rejalari, vaqt bo'yicha */
   dayActivities: Activity[];
+  /** Namoz vaqtlari (sozlamada yoqilgan yoki Umra safari bo'lsa) */
+  prayers?: TripPrayers | null;
   onChange: (t: Trip) => void;
 };
 
 /** "Reja" tabi: butun sayohatga taklif, kunlik Zento taklifi va foydalanuvchi rejalari */
-export default function PlanTab({ trip, city, day, dayActivities, onChange }: Props) {
+export default function PlanTab({ trip, city, day, dayActivities, prayers, onChange }: Props) {
   useI18n();
   const [form, setForm] = useState<{ open: boolean; item: Activity | null }>({ open: false, item: null });
   const [planSheet, setPlanSheet] = useState(false);
@@ -77,6 +80,7 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
           </View>
         )}
         <Text style={common.section}>{formatDate(day, true)}</Text>
+        {city && prayers && <PrayerStrip prayers={prayers} city={city} day={day} />}
         {showSuggestions && city && (
           <SuggestionCard trip={trip} city={city} date={day} onApply={(items) => onChange(applyPlan(trip, day, items))} />
         )}
@@ -105,6 +109,7 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
           visible={planSheet}
           trip={trip}
           city={city}
+          prayers={!!prayers}
           onClose={() => setPlanSheet(false)}
           onApply={(plans, patch) => {
             onChange(plans.reduce((t, p) => applyPlan(t, p.date, p.items), { ...trip, ...patch }));

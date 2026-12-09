@@ -70,6 +70,11 @@ export function useSettings(): SettingsStore {
   return store;
 }
 
+/** "Namoz vaqtlari" sozlamasi yoqilganmi (provayder bo'lmasa — yo'q) */
+export function usePrayersSetting(): boolean {
+  return useContext(SettingsContext)?.settings.prayers ?? false;
+}
+
 /** Uchish aeroporti kodi (sozlamalardan); provayder bo'lmasa (masalan, testda) — Toshkent */
 export function useDepartureCode(): string {
   return useContext(SettingsContext)?.settings.departure ?? 'TAS';

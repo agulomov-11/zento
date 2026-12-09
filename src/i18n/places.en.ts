@@ -1589,4 +1589,14 @@ export const PLACES_EN: Record<string, PlaceTr> = {
     null,
     'About 2 h 20 min. Book on sar.hhr.sa in advance and pick a time that suits you.',
   ],
+  'namoz-bomdod': ['Fajr prayer', null, 'At a nearby mosque or right where you are (the qibla is in your phone compass).'],
+  'namoz-peshin': ['Dhuhr prayer', null, 'At a nearby mosque or right where you are (the qibla is in your phone compass).'],
+  'namoz-asr': ['Asr prayer', null, 'At a nearby mosque or right where you are (the qibla is in your phone compass).'],
+  'namoz-shom': ['Maghrib prayer', null, 'At a nearby mosque or right where you are (the qibla is in your phone compass).'],
+  'namoz-xufton': ['Isha prayer', null, 'At a nearby mosque or right where you are (the qibla is in your phone compass).'],
+  'namoz-juma': [
+    'Friday (Jumuʿah) prayer',
+    null,
+    'In congregation at a mosque: arrive 15–20 minutes before the sermon; Jumuʿah replaces Dhuhr.',
+  ],
 };

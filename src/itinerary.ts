@@ -15,6 +15,7 @@
  *     kechki joylar oxirida). Tushlik va kechki ovqat — o'sha paytda turgan joyga eng yaqin restoran.
  */
 import { cityAirport, PLACE_GEO } from './destinations/geo';
+import { PRAYER_IDS, RITES } from './destinations/rites';
 import { BudgetStyle, City, MealType, Place } from './destinations/types';
 import {
   computePace,
@@ -32,10 +33,12 @@ import {
   PlanInput,
   PlanItem,
   plannedPlaceIds,
+  PrayerSlot,
   regionOf,
   toMinutes,
 } from './planner';
 import { tr } from './i18n';
+import { PrayerTimes } from './types';
 import { tripDays } from './utils';
 
 export type LatLng = [number, number];
@@ -175,13 +178,43 @@ export type Itinerary = {
   stays?: Stay[];
 };
 
-/** Bir kunda ovqatlarsiz sayr uchun qancha daqiqa bor */
+/** Bir kunda ovqat va namozlarsiz sayr uchun qancha daqiqa bor */
 export function sightMinutes(win: DayWindow): number {
   let m = win.end - win.start;
   if (win.start <= 13 * 60 && win.end >= 14 * 60) m -= 75; // tushlik
   if (win.end >= 20 * 60) m -= Math.min(90, win.end - 19 * 60); // kechki ovqat
+  for (const q of win.prayers ?? []) if (q.at >= win.start && q.at < win.end) m -= q.dur;
   return Math.max(0, m);
 }
+
+/** Namozga ketadigan vaqt (masjidga borib, tahorat bilan), daqiqa */
+const PRAYER_MIN = 30;
+/** Juma: xutbadan oldin borib, jamoat bilan — Peshin vaqtidan 20 daqiqa oldin, ~1 soat */
+const JUMA_EARLY = 20;
+const JUMA_MIN = 60;
+
+/**
+ * Kunning namoz vaqtlari → rejaga kiradigan namozlar (Quyosh — namoz emas).
+ * Juma kuni Peshin o'rniga Juma. Yarim tundan keyingi Xufton (shimolda, yozda) — rejaga kirmaydi.
+ */
+export function prayerSlots(times: PrayerTimes, date: string): PrayerSlot[] {
+  const friday = new Date(`${date}T12:00:00Z`).getUTCDay() === 5;
+  const fajr = toMinutes(times[0]) ?? 0;
+  const out: PrayerSlot[] = [];
+  PRAYER_IDS.forEach((id, i) => {
+    const at = toMinutes(times[i]);
+    if (!id || at === null || (i > 0 && at < fajr)) return;
+    if (friday && id === 'namoz-peshin') out.push({ id: 'namoz-juma', at: at - JUMA_EARLY, dur: JUMA_MIN });
+    else out.push({ id, at, dur: PRAYER_MIN });
+  });
+  return out;
+}
+
+/** Namoz vaqti — daqiqasigacha aniq (sayr joylari kabi 15 daqiqaga yaxlitlanmaydi) */
+const clock = (min: number) => {
+  const m = Math.max(0, Math.min(Math.round(min), 23 * 60 + 59));
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
 
 /** Joyning kundagi "narxi": o'zi + o'rtacha yo'l */
 export const demand = (p: Place) => p.hours * 60 + 25;
@@ -204,6 +237,8 @@ export type ItineraryInput = {
   leave?: Gate;
   /** Ayrim kunlarda sayr oralig'ini qisqartirish (daqiqa): masalan, Umra kechasi yoki Vido' tavofi uchun */
   clip?: Record<string, { start?: number; end?: number }>;
+  /** Namoz vaqtlari (sana → vaqtlar): berilsa, kun rejasi ular atrofida tuziladi */
+  prayers?: Record<string, PrayerTimes>;
 };
 
 /** Poyezdga: vokzalda 45 daqiqa oldin; poyezddan tushgach — 15 daqiqa */
@@ -211,7 +246,7 @@ const BEFORE_TRAIN = 45;
 const AFTER_TRAIN = 15;
 
 /** Tanlangan joylardan butun sayohat rejasini tuzadi (faqat o'z rejasi yo'q kunlarga) */
-export function buildItinerary({ trip, city, selected, arrive, leave, clip }: ItineraryInput): Itinerary {
+export function buildItinerary({ trip, city, selected, arrive, leave, clip, prayers }: ItineraryInput): Itinerary {
   const style: BudgetStyle = trip.style ?? 2;
   const planned = plannedPlaceIds(trip);
   const chosen = selected
@@ -232,15 +267,22 @@ export function buildItinerary({ trip, city, selected, arrive, leave, clip }: It
 
   // Har kunning vaqt oralig'i: birinchi kuni aeroport → mehmonxona, oxirgi kuni mehmonxona → aeroport
   const windowOf = (d: string): DayWindow => {
-    let start = DAY_START;
-    let end = DAY_END;
+    // Shaharda (mehmonxonada) bo'linadigan vaqt: kelib joylashgandan — ketish uchun chiqqungacha
+    let from = 0;
+    let to = 24 * 60;
     const arr = toMinutes(trip.arrival);
     const dep = toMinutes(trip.departure);
-    if (d === trip.startDate && arr !== null) start = Math.max(start, arr + afterLanding + airportMin + CHECK_IN);
-    if (d === trip.endDate && dep !== null) end = Math.min(end, dep - beforeLeaving - leaveMin);
-    if (clip?.[d]?.start !== undefined) start = Math.max(start, clip[d].start as number);
-    if (clip?.[d]?.end !== undefined) end = Math.min(end, clip[d].end as number);
-    return { start, end: Math.max(start, end) };
+    if (d === trip.startDate && arr !== null) from = arr + afterLanding + airportMin + CHECK_IN;
+    if (d === trip.endDate && dep !== null) to = dep - beforeLeaving - leaveMin;
+    if (clip?.[d]?.start !== undefined) from = Math.max(from, clip[d].start as number);
+    if (clip?.[d]?.end !== undefined) to = Math.min(to, clip[d].end as number);
+    // Sayr — kunduzi (09:00–22:00)
+    const start = Math.max(DAY_START, from);
+    const end = Math.max(start, Math.min(DAY_END, to));
+    const times = prayers?.[d];
+    if (!times) return { start, end };
+    // Namozlar — shaharda bo'lingan butun vaqt ichida (Bomdod ham, 22:00 dan keyingi Xufton ham)
+    return { start, end, prayers: prayerSlots(times, d).filter((q) => q.at >= from && q.at + q.dur <= to) };
   };
   const slots = days.map((date) => {
     const win = windowOf(date);
@@ -418,7 +460,7 @@ export function buildItinerary({ trip, city, selected, arrive, leave, clip }: It
   const out: ItineraryDay[] = slots.map((s) => {
     const r = routeDay(city, s.places, s.win, hotel, style, usedMeals);
     r.dropped.forEach((p) => leftover.push(p));
-    const sights = r.items.filter((i) => !i.meal).map((i) => i.place);
+    const sights = r.items.filter((i) => !i.meal && !i.prayer).map((i) => i.place);
     const notes: string[] = [];
     if (s.kind === 'arrival') {
       notes.push(
@@ -566,7 +608,7 @@ export function orderStops(city: City, places: Place[], hotel: LatLng): Place[] 
  * o'sha paytda turgan joyga eng yaqin restoranda.
  */
 export function routeDay(city: City, places: Place[], win: DayWindow, hotel: LatLng, style: BudgetStyle, usedMeals: Set<string>): Route {
-  if (!places.length) return { items: [], dropped: [], travel: 0, firstLeg: 0, mealsSkipped: false };
+  if (!places.length) return routeOrder(city, [], win, hotel, style, usedMeals);
   const base = orderStops(city, places, hotel);
   let best = routeOrder(city, base, win, hotel, style, new Set(usedMeals));
   // Biror joy kech qolib tushib qolsa — uni oldinroqqa qo'yib ko'ramiz (masalan, plyajdan oldin sharshara)
@@ -595,6 +637,48 @@ function routeOrder(city: City, ordered: Place[], win: DayWindow, hotel: LatLng,
   let firstLeg = 0;
   let lunchDone = false;
   let mealsSkipped = false;
+  const hasSights = () => items.some((i) => !i.meal && !i.prayer);
+
+  // Namozlar: borguncha vaqti kirsa — yo'lga chiqishdan oldin (turgan joy yaqinida); joyda yoki ovqatda
+  // turganda kirsa — o'sha yerda o'qiladi va u shuncha uzayadi
+  const prays = [...(win.prayers ?? [])].sort((a, b) => a.at - b.at);
+  const pray = (q: PrayerSlot, when: number) => {
+    prays.splice(prays.indexOf(q), 1);
+    items.push({ key: `n-${q.id}`, place: RITES[q.id], time: clock(when), prayer: true });
+  };
+  // Kun boshlanguncha (Bomdod) — vaqtida
+  while (prays.length && prays[0].at < t) {
+    const q = prays[0];
+    pray(q, q.at);
+    t = Math.max(t, q.at + q.dur);
+  }
+  /**
+   * start'gacha vaqti kiradigan namozlar o'qiladi; keyin borish uchun go daqiqa — yangi boshlanish.
+   * Juma — masjidda: len davomida (joy yoki ovqat paytida) kirsa ham avval Juma, keyin u.
+   */
+  const prayBefore = (start: number, go: number, len: number): number => {
+    const due = (q: PrayerSlot) => q.at < (q.id === 'namoz-juma' ? start + len : start);
+    while (prays.length && due(prays[0])) {
+      const q = prays[0];
+      const when = Math.max(q.at, t);
+      pray(q, when);
+      t = when + q.dur;
+      start = Math.max(start, up15(t + go));
+    }
+    return start;
+  };
+  /** start'dan len davomida turganda vaqti kiradigan namozlar va (ular bilan) tugash vaqti */
+  const during = (start: number, len: number) => {
+    let end = start + len;
+    const list: PrayerSlot[] = [];
+    for (const q of prays) {
+      if (q.at < start || q.at >= end) continue;
+      list.push(q);
+      end += q.dur;
+    }
+    return { end, list };
+  };
+
   const addMeal = (meal: MealType, when: number, next?: LatLng): boolean => {
     // Shahar ichida yaqinda topilmasa — biroz kengroq qidiriladi (tashqarida emas: u yerda mahalliy kafe)
     const m =
@@ -607,19 +691,23 @@ function routeOrder(city: City, ordered: Place[], win: DayWindow, hotel: LatLng,
       return false;
     }
     const go = travelMin(at, posOf(city, m));
-    const start = up15(Math.max(when, t + go));
+    const len = meal === 'tushlik' ? 60 : 75;
+    const start = prayBefore(up15(Math.max(when, t + go)), go, len);
     if (start + 60 > win.end) return false;
+    const d = during(start, len);
     items.push({ key: `m-${m.id}`, place: m, time: fmtTime(start), meal });
+    // Ovqat paytida kirsa — ovqatdan keyin
+    d.list.forEach((q) => pray(q, Math.max(q.at, start + len)));
     usedMeals.add(m.id);
     travel += go;
-    t = start + (meal === 'tushlik' ? 60 : 75);
+    t = d.end;
     at = posOf(city, m);
     return true;
   };
 
   for (const p of ordered) {
     const go = travelMin(at, posOf(city, p));
-    if (!items.length) firstLeg = go;
+    if (!hasSights()) firstLeg = go;
     let start = t + go;
     // Kechki joy 17:00 dan (uzoq bo'lsa — kun oxiriga sig'adigan qilib ertaroq)
     const evening = (s: number) => (p.time === 'kechqurun' ? Math.max(s, Math.min(17 * 60, win.end - p.hours * 60)) : s);
@@ -639,19 +727,21 @@ function routeOrder(city: City, ordered: Place[], win: DayWindow, hotel: LatLng,
         start = evening(t + travelMin(at, next));
       }
     }
-    start = up15(start);
+    start = prayBefore(up15(start), travelMin(at, posOf(city, p)), p.hours * 60);
+    const d = during(start, p.hours * 60);
     // Reysga yoki kun oxiriga sig'masa, yoki kunduzgi joy yopilish vaqtiga qolsa — tashlab ketiladi
-    if (start + p.hours * 60 > win.end + 15 || start > LATEST_START[p.time]) {
+    if (d.end > win.end + 15 || start > LATEST_START[p.time]) {
       dropped.push(p);
       continue;
     }
     items.push({ key: `p-${p.id}`, place: p, time: fmtTime(start) });
+    d.list.forEach((q) => pray(q, q.at));
     travel += go;
-    t = start + p.hours * 60;
+    t = d.end;
     at = posOf(city, p);
   }
-  if (!lunchDone && win.start <= 13 * 60 && t <= 14 * 60 + 30 && items.length) addMeal('tushlik', Math.max(t, 12 * 60));
-  if (items.some((i) => !i.meal) && win.end >= 20 * 60) {
+  if (!lunchDone && win.start <= 13 * 60 && t <= 14 * 60 + 30 && hasSights()) addMeal('tushlik', Math.max(t, 12 * 60));
+  if (hasSights() && win.end >= 20 * 60) {
     // Kechki ovqat: shahar tashqarisidan qaytgach — mehmonxona yaqinida
     if (far) {
       travel += travelMin(at, hotel);
@@ -670,5 +760,12 @@ function routeOrder(city: City, ordered: Place[], win: DayWindow, hotel: LatLng,
       else [t, at] = [t0, at0];
     }
   }
+  // Qolgan namozlar (sayrdan keyin, kechqurun) — vaqtida yoki bo'shagach
+  for (const q of [...prays]) {
+    const when = Math.max(q.at, t);
+    pray(q, when);
+    t = when + q.dur;
+  }
+  items.sort((a, b) => a.time.localeCompare(b.time));
   return { items, dropped, travel, firstLeg, mealsSkipped };
 }
