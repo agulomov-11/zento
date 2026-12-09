@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { currencyInfo, fromUsd, toUsd } from '../currency';
 import { Activity } from '../types';
-import { formatDate, uid } from '../utils';
+import { formatDate, parseAmount, uid } from '../utils';
 import { Button, Field, Sheet } from './ui';
 import { tr, useI18n } from '../i18n';
 
@@ -9,11 +10,13 @@ type Props = {
   visible: boolean;
   date: string;
   initial?: Activity | null;
+  /** Sayohat valyutasi — narx shu valyutada kiritiladi (bazada dollarda saqlanadi) */
+  currency?: string;
   onClose: () => void;
   onSave: (a: Activity) => void;
 };
 
-export default function ActivityForm({ visible, date, initial, onClose, onSave }: Props) {
+export default function ActivityForm({ visible, date, initial, currency = "so'm", onClose, onSave }: Props) {
   useI18n();
   return (
     <Sheet
@@ -21,7 +24,7 @@ export default function ActivityForm({ visible, date, initial, onClose, onSave }
       title={`${initial ? tr('Tahrirlash') : tr("Reja qo'shish")} · ${formatDate(initial?.date ?? date)}`}
       onClose={onClose}
     >
-      <ActivityFormBody date={date} initial={initial} onSave={onSave} />
+      <ActivityFormBody date={date} initial={initial} currency={currency} onSave={onSave} />
     </Sheet>
   );
 }
@@ -30,8 +33,10 @@ export default function ActivityForm({ visible, date, initial, onClose, onSave }
  * Forma maydonlari. Sheet (Modal) yopilganda ichidagisi o'chiriladi, shuning uchun
  * har ochilishda holat `initial`dan yangidan olinadi — qayta tiklash effekti kerak emas.
  */
-function ActivityFormBody({ date, initial, onSave }: Pick<Props, 'date' | 'initial' | 'onSave'>) {
+function ActivityFormBody({ date, initial, currency = "so'm", onSave }: Pick<Props, 'date' | 'initial' | 'currency' | 'onSave'>) {
   useI18n();
+  const costShown = initial?.cost ? String(fromUsd(initial.cost, currency)) : '';
+  const [cost, setCost] = useState(costShown);
   const [time, setTime] = useState(initial?.time ?? '');
   const [title, setTitle] = useState(initial?.title ?? '');
   const [place, setPlace] = useState(initial?.place ?? '');
@@ -43,6 +48,9 @@ function ActivityFormBody({ date, initial, onSave }: Pick<Props, 'date' | 'initi
     if (!title.trim()) e.title = tr('Nomini kiriting');
     const t = time.trim();
     if (t && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(t)) e.time = tr('Format: 09:30');
+    const c = cost.trim();
+    const amount = c ? parseAmount(c) : 0;
+    if (c && !(amount >= 0)) e.cost = tr("Summani to'g'ri kiriting");
     setErrors(e);
     if (Object.keys(e).length) return;
     const normTime = t ? t.padStart(5, '0') : '';
@@ -56,6 +64,8 @@ function ActivityFormBody({ date, initial, onSave }: Pick<Props, 'date' | 'initi
       place: place.trim(),
       note: note.trim(),
       done: initial?.done ?? false,
+      // Narx o'zgartirilmagan bo'lsa — bazadagi aniq qiymat (yaxlitlanmasdan) qoladi
+      cost: c === costShown ? initial?.cost : amount > 0 ? toUsd(amount, currency) : undefined,
     });
   };
 
@@ -76,6 +86,14 @@ function ActivityFormBody({ date, initial, onSave }: Pick<Props, 'date' | 'initi
         </View>
       </View>
       <Field label={tr('Joy / manzil')} value={place} onChangeText={setPlace} placeholder={tr("Registon ko'chasi")} />
+      <Field
+        label={tr('Narxi ({currency}), bir kishi uchun', { currency: currencyInfo(currency).code })}
+        value={cost}
+        onChangeText={setCost}
+        placeholder="0"
+        keyboardType="numeric"
+        error={errors.cost}
+      />
       <Field label={tr('Izoh')} value={note} onChangeText={setNote} placeholder={tr('Chipta oldindan olinsin...')} multiline />
       <Button title={tr('Saqlash')} onPress={submit} />
     </>

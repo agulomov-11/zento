@@ -49,6 +49,9 @@ export function formatPrice(usd: number, c: string): string {
   return info.code === 'RUB' ? `~${group(v)} ₽` : tr("~{group} so'm", { group: group(v) });
 }
 
+/** Dollardagi summani tanlangan valyutaga (butun songa yaxlitlab; toUsd bilan qaytsa — o'zi chiqadi) */
+export const fromUsd = (usd: number, c: string) => Math.round(usd * currencyInfo(c).perUsd);
+
 /** Tanlangan valyutadagi summani dollarga (byudjetni solishtirish uchun) */
 export const toUsd = (amount: number, c: string) => amount / currencyInfo(c).perUsd;
 

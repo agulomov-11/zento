@@ -993,4 +993,16 @@ export const EN: Record<string, string> = {
   'Hujjatlar, ehrom va Umra tartibi': 'Documents, ihram and the Umrah steps',
   'Butun rejani qayta tuzish': 'Rebuild the whole plan',
   'Vaqtlar haqida': 'About these times',
+  "Xarajatlar (qo'lda)": 'Expenses (entered)',
+  'Bajarilgan rejalar': 'Completed plans',
+  'Rejada qolgan': 'Still planned',
+  "Reja bo'yicha jami": 'Total for the plan',
+  'Reja byudjetdan {money} oshadi': 'The plan exceeds the budget by {money}',
+  "Rejadagi narxlar — bir kishi uchun taxminiy. Ishni ✓ belgilasangiz, narxi sarflanganga qo'shiladi.":
+    'Plan prices are approximate, per person. Tick an item ✓ and its price is added to spent.',
+  "“+” tugmasi orqali xarajat qo'shing yoki rejadagi ishni ✓ belgilang.": 'Add an expense with “+” or tick ✓ an item in the plan.',
+  Rejadan: 'From the plan',
+  'Belgini olib tashlash': 'Untick',
+  "Summani to'g'ri kiriting": 'Enter a valid amount',
+  'Narxi ({currency}), bir kishi uchun': 'Price ({currency}), per person',
 };

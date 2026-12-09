@@ -4,10 +4,14 @@ import ExpenseForm from '../../components/ExpenseForm';
 import { Card, Empty, Fab, Icon, ProgressBar } from '../../components/ui';
 import { confirm } from '../../confirm';
 import { colors } from '../../theme';
-import { Expense, Trip } from '../../types';
+import { activityCategory, activityCost, budgetSummary } from '../../budget';
+import { CITIES } from '../../destinations/data';
+import { placeById } from '../../planner';
+import { Activity, Expense, Trip } from '../../types';
 import { CATEGORIES, categoryInfo, formatDate, formatMoney, todayISO } from '../../utils';
 import { common } from './styles';
 import { tr, useI18n } from '../../i18n';
+import { activityTitle } from '../../i18n/data';
 
 type Props = {
   trip: Trip;
@@ -15,19 +19,38 @@ type Props = {
   onChange: (t: Trip) => void;
 };
 
-/** "Byudjet" tabi: sarflangan summa, toifalar bo'yicha taqsimot va xarajatlar ro'yxati */
+/** Rejadagi joy (sarlavhani joriy tilda ko'rsatish uchun) */
+const findPlace = (id: string | undefined) => {
+  if (!id) return null;
+  for (const c of CITIES) {
+    const p = placeById(c, id);
+    if (p) return p;
+  }
+  return null;
+};
+
+type Row = { kind: 'expense'; e: Expense; date: string } | { kind: 'activity'; a: Activity; date: string };
+
+/**
+ * "Byudjet" tabi: sarflangan summa (qo'lda yozilgan xarajatlar + rejada bajarildi deb
+ * belgilangan ishlar), reja bo'yicha jami, toifalar va xarajatlar ro'yxati
+ */
 export default function BudgetTab({ trip, dayCount, onChange }: Props) {
   useI18n();
   const [form, setForm] = useState<{ open: boolean; item: Expense | null }>({ open: false, item: null });
 
-  const spent = trip.expenses.reduce((s, e) => s + e.amount, 0);
-  const byCategory = CATEGORIES.map((c) => ({
-    ...c,
-    total: trip.expenses.filter((e) => e.category === c.key).reduce((s, e) => s + e.amount, 0),
-  }))
+  const sum = budgetSummary(trip);
+  const spent = sum.spent;
+  const money = (n: number) => formatMoney(n, trip.currency);
+  const byCategory = CATEGORIES.map((c) => ({ ...c, total: sum.byCategory[c.key] }))
     .filter((c) => c.total > 0)
     .sort((a, b) => b.total - a.total);
-  const expensesSorted = [...trip.expenses].sort((a, b) => b.date.localeCompare(a.date));
+  const rows: Row[] = [
+    ...trip.expenses.map((e): Row => ({ kind: 'expense', e, date: e.date })),
+    ...sum.doneItems.map((a): Row => ({ kind: 'activity', a, date: a.date })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  const overPlan = trip.budget > 0 && sum.projected > trip.budget;
+  const undo = (a: Activity) => onChange({ ...trip, activities: trip.activities.map((x) => (x.id === a.id ? { ...x, done: false } : x)) });
   // Yangi xarajat sanasi: sayohat davomida — bugun, aks holda birinchi kun
   const today = todayISO();
   const defaultDate = today >= trip.startDate && today <= trip.endDate ? today : trip.startDate;
@@ -47,28 +70,44 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110, gap: 12 }}>
         <Card>
           <Text style={common.muted}>{tr('Sarflangan')}</Text>
-          <Text style={st.big}>{formatMoney(spent, trip.currency)}</Text>
+          <Text style={st.big}>{money(spent)}</Text>
           {trip.budget > 0 ? (
             <>
               <View style={{ marginTop: 10 }}>
                 <ProgressBar value={spent / trip.budget} color={spent > trip.budget ? colors.danger : colors.primary} />
               </View>
               <View style={[common.rowBetween, { marginTop: 8 }]}>
-                <Text style={common.muted}>{tr('Byudjet: {money}', { money: formatMoney(trip.budget, trip.currency) })}</Text>
+                <Text style={common.muted}>{tr('Byudjet: {money}', { money: money(trip.budget) })}</Text>
                 <Text style={{ color: spent > trip.budget ? colors.danger : colors.success, fontWeight: '700' }}>
                   {spent > trip.budget
-                    ? tr('Oshib ketdi: {money}', { money: formatMoney(spent - trip.budget) })
-                    : tr('Qoldi: {money}', { money: formatMoney(trip.budget - spent) })}
+                    ? tr('Oshib ketdi: {money}', { money: money(spent - trip.budget) })
+                    : tr('Qoldi: {money}', { money: money(trip.budget - spent) })}
                 </Text>
               </View>
               {dayCount > 0 && (
                 <Text style={[common.muted, { marginTop: 6 }]}>
-                  {tr("Kunlik o'rtacha limit: {money}", { money: formatMoney(Math.round(trip.budget / dayCount), trip.currency) })}
+                  {tr("Kunlik o'rtacha limit: {money}", { money: money(Math.round(trip.budget / dayCount)) })}
                 </Text>
               )}
             </>
           ) : (
             <Text style={[common.muted, { marginTop: 6 }]}>{tr("Byudjet belgilanmagan. ✏️ tugmasi orqali qo'shishingiz mumkin.")}</Text>
+          )}
+          {sum.done + sum.pending > 0 && (
+            <View style={st.split}>
+              <Line label={tr("Xarajatlar (qo'lda)")} value={money(sum.expenses)} />
+              <Line label={tr('Bajarilgan rejalar')} value={money(sum.done)} />
+              <Line label={tr('Rejada qolgan')} value={money(sum.pending)} muted />
+              <View style={st.splitTotal}>
+                <Line label={tr("Reja bo'yicha jami")} value={money(sum.projected)} bold danger={overPlan} />
+              </View>
+              {overPlan && (
+                <Text style={st.warn}>{tr('Reja byudjetdan {money} oshadi', { money: money(sum.projected - trip.budget) })}</Text>
+              )}
+              <Text style={[common.meta, { marginTop: 6 }]}>
+                {tr("Rejadagi narxlar — bir kishi uchun taxminiy. Ishni ✓ belgilasangiz, narxi sarflanganga qo'shiladi.")}
+              </Text>
+            </View>
           )}
         </Card>
 
@@ -81,7 +120,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
                   <Text style={st.catLabel}>
                     {c.icon} {tr(c.label)}
                   </Text>
-                  <Text style={st.catLabel}>{formatMoney(c.total)}</Text>
+                  <Text style={st.catLabel}>{money(c.total)}</Text>
                 </View>
                 <View style={{ marginTop: 4 }}>
                   <ProgressBar value={c.total / spent} color={colors.accent} />
@@ -92,10 +131,34 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
         )}
 
         <Text style={common.section}>{tr('Xarajatlar')}</Text>
-        {expensesSorted.length === 0 ? (
-          <Empty icon="💸" title={tr("Hali xarajat yo'q")} hint={tr("“+” tugmasi orqali xarajat qo'shing.")} />
+        {rows.length === 0 ? (
+          <Empty
+            icon="💸"
+            title={tr("Hali xarajat yo'q")}
+            hint={tr("“+” tugmasi orqali xarajat qo'shing yoki rejadagi ishni ✓ belgilang.")}
+          />
         ) : (
-          expensesSorted.map((e) => {
+          rows.map((r) => {
+            if (r.kind === 'activity') {
+              const a = r.a;
+              const c = categoryInfo(activityCategory(a));
+              return (
+                <Card key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Text style={{ fontSize: 26 }}>{c.icon}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={common.actTitle}>{activityTitle(a, findPlace(a.placeId))}</Text>
+                    <Text style={common.meta}>
+                      ✓ {tr('Rejadan')} · {formatDate(a.date)}
+                    </Text>
+                  </View>
+                  <Text style={st.amount}>{money(activityCost(a, trip.currency))}</Text>
+                  <Pressable onPress={() => undo(a)} hitSlop={8} accessibilityLabel={tr('Belgini olib tashlash')}>
+                    <Icon name="rotate-ccw" size={17} color={colors.muted} />
+                  </Pressable>
+                </Card>
+              );
+            }
+            const e = r.e;
             const c = categoryInfo(e.category);
             return (
               <Pressable key={e.id} onPress={() => setForm({ open: true, item: e })}>
@@ -107,7 +170,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
                       {tr(c.label)} · {formatDate(e.date)}
                     </Text>
                   </View>
-                  <Text style={st.amount}>{formatMoney(e.amount)}</Text>
+                  <Text style={st.amount}>{money(e.amount)}</Text>
                   <Pressable onPress={() => remove(e)} hitSlop={8}>
                     <Icon name="x" size={18} color={colors.muted} />
                   </Pressable>
@@ -131,7 +194,21 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
   );
 }
 
+function Line({ label, value, muted, bold, danger }: { label: string; value: string; muted?: boolean; bold?: boolean; danger?: boolean }) {
+  const style = [st.lineText, muted && { color: colors.muted }, bold && { fontWeight: '800' as const }, danger && { color: colors.danger }];
+  return (
+    <View style={common.rowBetween}>
+      <Text style={style}>{label}</Text>
+      <Text style={style}>{value}</Text>
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
+  split: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, gap: 5 },
+  splitTotal: { marginTop: 3, paddingTop: 6, borderTopWidth: 1, borderTopColor: colors.border },
+  lineText: { fontSize: 14, color: colors.text },
+  warn: { color: colors.danger, fontSize: 13, fontWeight: '700', marginTop: 4 },
   big: { fontSize: 28, fontWeight: '800', color: colors.text, marginTop: 2 },
   catLabel: { fontSize: 14, color: colors.text },
   amount: { fontSize: 15, fontWeight: '700', color: colors.text },

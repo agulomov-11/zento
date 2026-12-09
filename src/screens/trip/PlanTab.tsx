@@ -15,7 +15,8 @@ import { kindStyle } from '../../kinds';
 import { applyPlan, firstPlannableDay, placeById } from '../../planner';
 import { colors } from '../../theme';
 import { Activity, Trip, TripPrayers } from '../../types';
-import { formatDate } from '../../utils';
+import { formatDate, formatMoney } from '../../utils';
+import { activityCost } from '../../budget';
 import { isUmraCity, umraStart } from '../../umra';
 import { common } from './styles';
 import { tr, useI18n } from '../../i18n';
@@ -122,6 +123,7 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
                 key={a.id}
                 activity={a}
                 city={city}
+                currency={trip.currency}
                 onToggle={() => toggle(a.id)}
                 onEdit={() => setForm({ open: true, item: a })}
                 onRemove={() => remove(a)}
@@ -132,7 +134,14 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
       </ScrollView>
       <Fab onPress={() => setForm({ open: true, item: null })} />
 
-      <ActivityForm visible={form.open} date={day} initial={form.item} onClose={() => setForm({ open: false, item: null })} onSave={save} />
+      <ActivityForm
+        visible={form.open}
+        date={day}
+        initial={form.item}
+        currency={trip.currency}
+        onClose={() => setForm({ open: false, item: null })}
+        onSave={save}
+      />
       {city && (
         <TripPlanSheet
           visible={planSheet}
@@ -156,12 +165,14 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
 function ActivityRow({
   activity: a,
   city,
+  currency,
   onToggle,
   onEdit,
   onRemove,
 }: {
   activity: Activity;
   city: City | null;
+  currency: string;
   onToggle: () => void;
   onEdit: () => void;
   onRemove: () => void;
@@ -207,6 +218,12 @@ function ActivityRow({
           <View style={st.metaRow}>
             <Icon name="info" size={13} color={colors.muted} />
             <Text style={[common.meta, { flex: 1 }]}>{note}</Text>
+          </View>
+        ) : null}
+        {a.cost ? (
+          <View style={st.metaRow}>
+            <Icon name="credit-card" size={13} color={colors.muted} />
+            <Text style={common.meta}>{formatMoney(activityCost(a, currency), currency)}</Text>
           </View>
         ) : null}
       </Pressable>
