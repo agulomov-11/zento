@@ -70,4 +70,19 @@ describe('PlanTab', () => {
     const next = onChange.mock.calls[0][0] as Trip;
     expect(next.activities[0]).toMatchObject({ time: '16:15', date: '2027-01-15' });
   });
+
+  it('ovqat joyi tanlanganda ro‘yxat tartibi o‘zgarmaydi (tanlangani boshiga sakramaydi)', async () => {
+    await renderTab('2027-01-15');
+    const meals = ['Sultanahmet Köftecisi', "Eminönü'da baliq-non", 'Şehzade Erzurum Cağ Kebabı', 'Çiya Sofrası'];
+    const order = () => {
+      const json = JSON.stringify(screen.toJSON());
+      return meals.map((m) => json.indexOf(JSON.stringify(m))).filter((i) => i >= 0);
+    };
+    const before = order();
+    expect(before.length).toBeGreaterThan(2);
+    await fireEvent.press(screen.getAllByText('Çiya Sofrası')[0]);
+    const after = order();
+    expect(after).toEqual([...after].sort((a, b) => a - b));
+    expect(after.length).toBe(before.length);
+  });
 });

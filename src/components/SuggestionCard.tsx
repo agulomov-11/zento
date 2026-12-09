@@ -79,9 +79,12 @@ export default function SuggestionCard({ trip, city, date, onApply }: Props) {
 
   const mealOptions = (m: MealType, current: string | null): Place[] => {
     const list = nearbyMeals(city, m, areas, style, eatenBefore);
-    const cur = current ? city.places.find((p) => p.id === current) : undefined;
-    const merged = cur ? [cur, ...list.filter((p) => p.id !== cur.id)] : list;
-    return merged.slice(0, MAX_MEALS);
+    const top = list.slice(0, MAX_MEALS);
+    // Tanlangan joy o'z o'rnida qoladi (boshiga ko'chmaydi — ro'yxat sakramasin).
+    // Faqat ro'yxatdan tushib qolgan bo'lsa (masalan, boshqa joylar tanlansa) — oxirgi o'ringa qo'yiladi.
+    if (!current || top.some((p) => p.id === current)) return top;
+    const cur = city.places.find((p) => p.id === current);
+    return cur ? [...top.slice(0, MAX_MEALS - 1), cur] : top;
   };
   // Kech yetib kelinadigan kunga tushlik, erta ketiladigan kunga kechki ovqat taklif qilinmaydi
   const lunchOptions = plan.window.start <= 14 * 60 ? mealOptions('tushlik', lunchId) : [];
