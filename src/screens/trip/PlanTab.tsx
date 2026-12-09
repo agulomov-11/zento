@@ -197,7 +197,14 @@ function ActivityRow({
   }
   return (
     <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-      <Pressable onPress={onToggle} hitSlop={8} style={[common.check, a.done && common.checkOn]}>
+      <Pressable
+        onPress={onToggle}
+        hitSlop={8}
+        style={[common.check, a.done && common.checkOn]}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: a.done }}
+        accessibilityLabel={tr('Bajarildi')}
+      >
         {a.done && <Icon name="check" size={15} color="#fff" />}
       </Pressable>
       <View style={[st.kind, { backgroundColor: k?.bg ?? colors.primaryLight }]}>

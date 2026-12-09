@@ -1005,4 +1005,5 @@ export const EN: Record<string, string> = {
   'Belgini olib tashlash': 'Untick',
   "Summani to'g'ri kiriting": 'Enter a valid amount',
   'Narxi ({currency}), bir kishi uchun': 'Price ({currency}), per person',
+  Bajarildi: 'Done',
 };

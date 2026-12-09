@@ -73,7 +73,14 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
             </View>
           </View>
           {selected !== undefined || done !== undefined ? (
-            <Pressable onPress={onCheck ?? onPress} hitSlop={10} style={[st.check, (selected || done) && st.checkOn]}>
+            <Pressable
+              onPress={onCheck ?? onPress}
+              hitSlop={10}
+              style={[st.check, (selected || done) && st.checkOn]}
+              accessibilityRole={done !== undefined ? 'checkbox' : undefined}
+              accessibilityState={done !== undefined ? { checked: done } : undefined}
+              accessibilityLabel={done !== undefined ? tr('Bajarildi') : undefined}
+            >
               {(selected || done) && <Icon name="check" size={15} color="#fff" />}
             </Pressable>
           ) : null}
