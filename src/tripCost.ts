@@ -104,7 +104,11 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
     nights,
     days,
     flightEach,
-    flightKind: trip.flightPrice === undefined ? 'estimate' : (trip.flightSource ?? 'manual'),
+    // Internetda hali tekshirilmagan "eng arzon" (namuna reys) — taxminiy
+    flightKind:
+      trip.flightPrice === undefined || (trip.flightSource === 'auto' && !trip.flightCheckedAt)
+        ? 'estimate'
+        : (trip.flightSource ?? 'manual'),
     hotelNight: nights ? hotel / nights / rooms : 0,
     visaEach: fees.visa,
     docsNote: fees.note,
