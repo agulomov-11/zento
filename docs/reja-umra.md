@@ -1,5 +1,7 @@
 # Umra va ko'p shaharli safar: 2 haftalik reja
 
+> Bu fayl endi tarix: asosiy reja — [reja.md](reja.md).
+
 Muddat: 2026-yil 9-dekabr — 22-dekabr. Har kuni ~3–4 soat ish.
 Har kun oxirida: tsc, eslint, prettier, jest toza; commit va push; shu faylda holat yangilanadi.
 
