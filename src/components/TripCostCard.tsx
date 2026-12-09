@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fromUsd, toUsd } from '../currency';
+import { currencyInfo, fromUsd, toUsd } from '../currency';
 import { City } from '../destinations/types';
 import { tr, useI18n } from '../i18n';
 import { STYLE_INFO } from '../planner';
@@ -26,7 +26,9 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
   const people = travelersOf(trip);
   const rooms = roomsOf(trip);
   const cost = tripCost(trip, city, from);
-  const money = (usd: number) => formatMoney(fromUsd(usd, trip.currency), trip.currency);
+  // Taxminiy summalar valyuta qadamiga yaxlitlanadi (so'm — mingtagacha)
+  const step = currencyInfo(trip.currency).step;
+  const money = (usd: number) => formatMoney(Math.round(fromUsd(usd, trip.currency) / step) * step, trip.currency);
 
   const setPeople = (n: number) => {
     const travelers = Math.max(1, Math.min(20, n));
