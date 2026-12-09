@@ -11,17 +11,17 @@ Reja oldinda ketsa — keyingi kunning ishi olinadi.
 
 ## 1-bosqich: Umra va asoslar
 
-| Kun | Sana   | Ish                                                                                                                                              | Holat |
-| --- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| 1   | 9-dek  | Madina joylari (miqot, Tan'im, G'amama, Yetti masjid), MED aeroporti                                                                             | ✅    |
-| 2   | 9-dek  | Umra bosqichlari (Trip.stops), Umra yo'riqnomasi, "Avval Madina/Makka"                                                                           | ✅    |
-| 3   | 9-dek  | Bosqichli reja tuzuvchi: 2 mehmonxona, poyezd, ehrom, Umra kechasi, Vido'                                                                        | ✅    |
-| 4   | 10-dek | Namoz vaqtlari: internetdan (Aladhan) yuklab safarda saqlash, internetsiz zaxira hisob; har davlatga o'z usuli, Hanafiy asr, shimoliy shaharlar  |       |
-| 5   | 11-dek | Kun rejasi namoz vaqtlariga moslashadi, Juma; sozlamada yoqish/o'chirish; Umra safarida o'zi yoqiq                                               |       |
-| 6   | 12-dek | Kishilar soni va xonalar; jami narx: reys × kishi, mehmonxona, ovqat, transport, viza/sug'urta — kishi boshiga va hammaga                        |       |
-| 7   | 13-dek | Mehmonxonalar: shahar va uslub bo'yicha kechalik narx bazasi, Booking havolasi sana, hudud va kishilar bilan                                     |       |
-| 8   | 14-dek | Safar sahifasi artifakt kabi: tepada qisqa xulosa (uchish, shaharlar, kechalar, jami narx), narx kartasi, hujjatlar va bron havolalari bir joyda |       |
-| 9   | 15-dek | Sayqal, telefonda tekshirish, 2-APK; Play Console'da yopiq testni boshlash                                                                       |       |
+| Kun | Sana   | Ish                                                                                                                                              | Holat                                                                                                                                     |
+| --- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 9-dek  | Madina joylari (miqot, Tan'im, G'amama, Yetti masjid), MED aeroporti                                                                             | ✅                                                                                                                                        |
+| 2   | 9-dek  | Umra bosqichlari (Trip.stops), Umra yo'riqnomasi, "Avval Madina/Makka"                                                                           | ✅                                                                                                                                        |
+| 3   | 9-dek  | Bosqichli reja tuzuvchi: 2 mehmonxona, poyezd, ehrom, Umra kechasi, Vido'                                                                        | ✅                                                                                                                                        |
+| 4   | 10-dek | Namoz vaqtlari: internetdan (Aladhan) yuklab safarda saqlash, internetsiz zaxira hisob; har davlatga o'z usuli, Hanafiy asr, shimoliy shaharlar  | ✅ 9-dek: prayer.ts (Aladhan + telefonda hisoblash, 7 usul, Hanafiy asr, shimoliy qoida, yozgi vaqt), safarga saqlash, maxfiylik siyosati |
+| 5   | 11-dek | Kun rejasi namoz vaqtlariga moslashadi, Juma; sozlamada yoqish/o'chirish; Umra safarida o'zi yoqiq                                               |                                                                                                                                           |
+| 6   | 12-dek | Kishilar soni va xonalar; jami narx: reys × kishi, mehmonxona, ovqat, transport, viza/sug'urta — kishi boshiga va hammaga                        |                                                                                                                                           |
+| 7   | 13-dek | Mehmonxonalar: shahar va uslub bo'yicha kechalik narx bazasi, Booking havolasi sana, hudud va kishilar bilan                                     |                                                                                                                                           |
+| 8   | 14-dek | Safar sahifasi artifakt kabi: tepada qisqa xulosa (uchish, shaharlar, kechalar, jami narx), narx kartasi, hujjatlar va bron havolalari bir joyda |                                                                                                                                           |
+| 9   | 15-dek | Sayqal, telefonda tekshirish, 2-APK; Play Console'da yopiq testni boshlash                                                                       |                                                                                                                                           |
 
 ## 2-bosqich: Ko'p shaharli safar (hamma davlatlar uchun)
 

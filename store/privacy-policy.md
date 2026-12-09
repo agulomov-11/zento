@@ -32,6 +32,9 @@ App settings (language, currency, departure city) are stored only on your device
 - **Travelpayouts / Aviasales** provide flight prices. Our server requests prices for a route and dates; your
   identity is not sent. When you tap "View and buy on Aviasales", the Aviasales website opens and its own privacy
   policy applies. The link contains our partner ID so that we may receive a commission; this costs you nothing.
+- **Aladhan** (api.aladhan.com) provides prayer times. The app sends only the trip city's coordinates, the dates and
+  the calculation method; no account or personal data is sent. If it cannot be reached, times are calculated on the
+  device.
 
 ## Security
 

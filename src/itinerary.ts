@@ -96,7 +96,7 @@ export const isFar = (city: City, p: Place) => {
 const NEAR_CENTER_KM = 9;
 
 /** Shahar markazi: shahar ichidagi (Atrof bo'lmagan) joylar o'rtasi */
-function cityCenter(city: City): LatLng {
+export function cityCenter(city: City): LatLng {
   const hit = centerCache.get(city.id);
   if (hit) return hit;
   const pts = city.places.filter((p) => p.area !== 'Atrof' && PLACE_GEO[p.id]).map((p) => PLACE_GEO[p.id]);

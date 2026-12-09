@@ -42,6 +42,17 @@ export type Stop = {
   hotelArea?: string;
 };
 
+/** Namoz vaqtlari: bomdod, quyosh, peshin, asr, shom, xufton ("HH:MM", mahalliy vaqt) */
+export type PrayerTimes = [string, string, string, string, string, string];
+
+/** Safar kunlari uchun saqlangan namoz vaqtlari (internetdan yoki telefonda hisoblangan) */
+export type TripPrayers = {
+  /** Qaysi joy, usul va sanalar uchun — o'zgarsa qayta olinadi */
+  key: string;
+  source: 'aladhan' | 'calc';
+  days: Record<string, PrayerTimes>;
+};
+
 export type Trip = {
   id: string;
   name: string;
@@ -64,6 +75,8 @@ export type Trip = {
   hotelArea?: string;
   /** Bir necha bosqichli safar (Umra: Madina → Makka). Bo'lmasa — butun safar bitta shaharda */
   stops?: Stop[];
+  /** Namoz vaqtlari (yuklab olingan bo'lsa) */
+  prayers?: TripPrayers;
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };
