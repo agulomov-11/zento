@@ -144,12 +144,16 @@ export const PLACE_GEO: Record<string, [number, number]> = {
   'mak-darmadina': [24.47, 39.61],
   'mak-dates': [24.47, 39.61],
   'mak-exhibition': [21.4225, 39.82611],
+  'mak-ghamama': [24.4655, 39.6085],
   'mak-haram': [21.4225, 39.82611],
   'mak-hira': [21.45806, 39.86139],
+  'mak-miqat': [24.4135, 39.5432],
   'mak-mualla': [21.43699, 39.82921],
   'mak-nabawi': [24.46833, 39.61083],
   'mak-qiblatayn': [24.48409, 39.57891],
   'mak-quba': [24.43917, 39.61722],
+  'mak-sabaa': [24.4797, 39.597],
+  'mak-taneem': [21.4648, 39.7894],
   'mak-thawr': [21.3775, 39.85083],
   'mos-bolshoi': [55.76028, 37.61861],
   'mos-christ': [55.74444, 37.60556],
@@ -261,3 +265,16 @@ export const AIRPORTS: Record<string, { code: string; pos: [number, number] }> =
   olmaota: { code: 'ALA', pos: [43.3521, 77.0405] },
   barselona: { code: 'BCN', pos: [41.2974, 2.0833] },
 };
+
+type Airport = { code: string; pos: [number, number] };
+
+/**
+ * Uzoq hudud guruhlari (City.regions) bo'lgan shaharlar uchun har guruhning o'z aeroporti.
+ * Masalan, Makka uchun Jidda (JED), Madina uchun Madina (MED).
+ */
+export const REGION_AIRPORTS: Record<string, Airport[]> = {
+  makka: [AIRPORTS.makka, { code: 'MED', pos: [24.5534, 39.7051] }],
+};
+
+/** Shahar guruhining aeroporti (guruh bo'lmasa — shaharning asosiy aeroporti) */
+export const airportFor = (cityId: string, region = 0): Airport | undefined => REGION_AIRPORTS[cityId]?.[region] ?? AIRPORTS[cityId];

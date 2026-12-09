@@ -1280,6 +1280,26 @@ export const PLACES_EN: Record<string, PlaceTr> = {
     "The mountain of the Battle of Uhud, the graves of Hamza (r.a.) and other Companions martyred there, and the archers' hill of Rumat nearby.",
     'The Uhud battlefield and the grave of Hamza (r.a.).',
   ],
+  'mak-ghamama': [
+    'Al-Ghamamah Mosque',
+    'A small historic mosque near Masjid an-Nabawi. Tradition holds that the Prophet prayed the Eid and rain prayers here.',
+    'About 5 minutes on foot from Masjid an-Nabawi; where the Prophet prayed the Eid prayers.',
+  ],
+  'mak-sabaa': [
+    'Seven Mosques (Khandaq)',
+    'A group of small mosques on the site of the Battle of the Trench (627). The best known is Masjid al-Fath at the foot of Mount Sal.',
+    'Small mosques at the Battle of the Trench site; combine with Qiblatayn.',
+  ],
+  'mak-miqat': [
+    'Dhul Hulayfah miqat (Abyar Ali)',
+    'Dhul Hulayfah (Abyar Ali) is the miqat for those coming from Medina. Pilgrims intending Umrah bathe, put on ihram, pray two rakʿahs and make their intention here.',
+    'The miqat for Umrah from Medina: ghusl, ihram and intention here. About 20 minutes by taxi from the centre.',
+  ],
+  'mak-taneem': [
+    "Masjid Aisha (Tan'im)",
+    "Tan'im is the nearest point outside the Haram boundary. Those staying in Mecca enter ihram at this mosque for another Umrah; Aisha (r.a.) entered Umrah from here.",
+    'Where people in Mecca put on ihram for another Umrah. About 15 minutes by taxi from the Haram.',
+  ],
   'mak-dates': [
     'Date market',
     "Medina's famous date market: ajwa, sukkari, safawi and dozens of other varieties you can taste before buying.",

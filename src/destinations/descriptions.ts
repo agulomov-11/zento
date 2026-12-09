@@ -436,6 +436,13 @@ export const PLACE_DESC: Record<string, string> = {
   'mak-qiblatayn': '"Ikki qiblali masjid" — namoz paytida qibla Quddusdan Makkaga o\'zgarishi haqida vahiy kelgan joy.',
   'mak-uhud':
     "Uhud jangi bo'lgan tog' va jangda shahid bo'lgan Hamza (r.a.) va boshqa sahobalar qabristoni, yonida Rumot (kamonchilar) tepaligi.",
+  'mak-ghamama':
+    "Masjid an-Nabaviy yaqinidagi kichik qadimiy masjid. Rivoyatlarga ko'ra Payg'ambarimiz bu yerda hayit va yomg'ir so'rash namozlarini o'qigan.",
+  'mak-sabaa': "Xandaq jangi (627-yil) bo'lgan joydagi bir guruh kichik masjidlar. Eng mashhuri — Fath masjidi, Sal' tog'i etagida.",
+  'mak-miqat':
+    "Zulhulayfa (Abyar Ali) — Madina tomondan keluvchilar uchun miqot. Umra niyatidagi ziyoratchilar bu yerda g'usl qilib, ehrom kiyib, ikki rakat namoz o'qib niyat qiladi.",
+  'mak-taneem':
+    "Haram chegarasidan tashqaridagi eng yaqin joy — Tan'im. Makkada turganlar yana Umra qilish uchun shu masjidda ehromga kiradi; Oysha onamiz (r.a.) shu yerdan Umraga kirgan.",
   'mak-dates': "Madinaning mashhur xurmo bozori: ajva, sukkari, safovi va o'nlab boshqa navlar, tatib ko'rib sotib olsa bo'ladi.",
   'mak-darmadina':
     "Madina tarixi muzeyi: Payg'ambar davridagi shahar maketlari, me'morchilik, qadimiy buyumlar va Masjid an-Nabaviy tarixi.",
