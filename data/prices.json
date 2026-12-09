@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-09",
-  "note": "Zento narx jadvali (USD). Ilova har ochilganda shu faylni yuklab oladi. hotel/food: [tejamkor, orta, hashamatli].",
+  "updated": "2026-12-10",
+  "note": "Zento narx jadvali (USD). Ilova har ochilganda shu faylni yuklab oladi. hotel/food: [tejamkor, orta, hashamatli]. areas: hudud -> [mehmonxona narxi koeffitsienti, Booking qidiruv nomi].",
   "insurancePerDay": 1.5,
   "countries": {
     "uz": { "visa": 0, "insurance": false, "note": "" },
@@ -22,6 +22,28 @@
   "intercity": {
     "madina-makka": 60,
     "makka-madina": 60
+  },
+  "areas": {
+    "istanbul": { "Eski shahar": [1.1, "Sultanahmet"], "Beyo'g'lu": [1.0, "Beyoglu"], "Bosfor": [1.25, "Besiktas"], "Osiyo qirg'og'i": [0.85, "Kadikoy"], "Orollar": [0.9, "Adalar"] },
+    "antalya": { "Kaleiçi": [1.0, "Kaleici"], "Shahar markazi": [0.85, "Muratpasa"], "Lara": [1.2, "Lara"], "Konyaaltı": [1.0, "Konyaalti"], "Atrof": [0.85, ""] },
+    "dubai": { "Eski Dubay": [0.8, "Deira"], "Downtown": [1.3, "Downtown Dubai"], "Jumeira": [1.15, "Jumeirah"], "Palma": [1.6, "Palm Jumeirah"], "Marina": [1.15, "Dubai Marina"], "Cho'l": [1.0, ""] },
+    "samarqand": { "Registon": [1.1, "Registan"], "Shimoliy": [0.9, ""], "Afrosiyob": [0.9, ""], "Atrof": [0.8, ""] },
+    "buxoro": { "Markaz": [1.0, "Lyabi Hauz"], "Ark atrofi": [1.0, "Ark of Bukhara"], "Atrof": [0.8, ""] },
+    "xiva": { "G'arbiy qism": [1.0, "Itchan Kala"], "Markaz": [1.0, "Itchan Kala"], "Sharqiy qism": [1.0, "Itchan Kala"], "Dishan qal'a": [0.85, ""] },
+    "parij": { "Markaz": [1.15, "1st arr."], "Marais": [1.1, "Le Marais"], "Eyfel": [1.15, "7th arr."], "Yelisey": [1.3, "Champs-Elysees"], "Monmartr": [0.9, "Montmartre"], "Versal": [0.8, "Versailles"] },
+    "rim": { "Antik Rim": [1.05, "Monti"], "Markaz": [1.15, "Centro Storico"], "Trastevere": [1.0, "Trastevere"], "Vatikan": [1.0, "Prati"], "Borghese": [1.1, "Villa Borghese"] },
+    "london": { "Westminster": [1.2, "Westminster"], "West End": [1.2, "Covent Garden"], "Kensington": [1.15, "Kensington"], "South Bank": [1.1, "Southwark"], "Siti": [1.05, "City of London"], "Grinvich": [0.85, "Greenwich"] },
+    "xelsinki": { "Markaz": [1.1, "Kluuvi"], "Bandargoh": [1.0, "Kruununhaka"], "Orollar": [0.9, ""], "Shimoliy": [0.85, "Kallio"], "Janubiy qirg'oq": [1.0, "Punavuori"] },
+    "seul": { "Hongdae": [0.85, "Hongdae"], "Jongno": [0.95, "Jongno"], "Myeongdong": [1.05, "Myeongdong"], "Namsan": [1.1, "Jung-gu"], "Gangnam": [1.2, "Gangnam"], "Atrof": [0.8, ""] },
+    "tbilisi": { "Abanotubani": [1.05, "Abanotubani"], "Eski shahar": [1.0, "Old Tbilisi"], "Rustaveli": [1.05, "Rustaveli Avenue"], "Vake": [1.0, "Vake"], "Atrof": [0.8, ""] },
+    "boku": { "Ichari Shahar": [1.1, "Old City"], "Bulvar": [1.1, "Baku Boulevard"], "Tog'li bog'": [1.0, "Highland Park"], "Markaz": [1.0, ""], "Atrof": [0.8, ""] },
+    "kualalumpur": { "KLCC": [1.2, "KLCC"], "Bukit Bintang": [1.0, "Bukit Bintang"], "Chinatown": [0.8, "Chinatown"], "Merdeka": [0.9, "Merdeka Square"], "Atrof": [0.8, ""] },
+    "bangkok": { "Daryo bo'yi": [1.2, "Riverside"], "Rattanakosin": [0.9, "Phra Nakhon"], "Chinatown": [0.85, "Yaowarat"], "Siam": [1.1, "Pathum Wan"], "Sukhumvit": [1.0, "Sukhumvit"], "Atrof": [0.8, ""] },
+    "sharm": { "Ras Muhammad": [1.0, ""], "Eski bozor": [0.85, "Old Market"], "Naama Bay": [1.0, "Naama Bay"], "Soho": [1.1, "Soho Square"], "Atrof": [0.85, ""] },
+    "makka": { "Masjid al-Haram": [1.3, "Al Haram"], "Makka atrofi": [0.7, "Al Aziziyah"], "Masjid an-Nabaviy": [1.2, "Al Haram"], "Madina atrofi": [0.75, ""] },
+    "moskva": { "Zamoskvorechye": [1.0, "Zamoskvorechye"], "Qizil maydon": [1.25, "Kitay-gorod"], "Arbat": [1.1, "Arbat"], "Moskva-Siti": [1.2, "Moscow City"], "VDNX": [0.8, "VDNKh"], "Atrof": [0.75, ""] },
+    "olmaota": { "Markaz": [1.0, ""], "Ko'k-tobe": [1.0, ""], "Medeu": [1.1, "Medeu"], "Atrof": [0.8, ""] },
+    "barselona": { "Montjuïc": [0.95, "Poble Sec"], "Gotik kvartal": [1.1, "Gothic Quarter"], "Barceloneta": [1.1, "Barceloneta"], "Eixample": [1.1, "Eixample"], "Gràcia": [0.95, "Gracia"], "Atrof": [0.8, ""] }
   },
   "cities": {
     "istanbul": { "hotel": [45, 95, 220], "food": [20, 40, 80], "transport": 5, "airportTaxi": 35, "country": "tr" },

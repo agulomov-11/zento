@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ExpenseForm from '../../components/ExpenseForm';
+import HotelCard from '../../components/HotelCard';
 import TripCostCard from '../../components/TripCostCard';
 import { City } from '../../destinations/types';
 import { Card, Empty, Fab, Icon, ProgressBar } from '../../components/ui';
@@ -75,6 +76,7 @@ export default function BudgetTab({ trip, city = null, dayCount, onChange }: Pro
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110, gap: 12 }}>
         <TripCostCard trip={trip} city={city} onChange={onChange} />
+        <HotelCard trip={trip} city={city ?? null} onChange={onChange} />
         <Card>
           <Text style={common.muted}>{tr('Sarflangan')}</Text>
           <Text style={st.big}>{money(spent)}</Text>

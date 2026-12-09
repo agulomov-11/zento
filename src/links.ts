@@ -3,7 +3,9 @@
  * shahar va sanalar oldindan to'ldirilgan qidiruv sahifasiga yo'naltiradi.
  * Keyinchalik hamkorlik (affiliate) havolalariga shu yerda almashtiriladi.
  */
+import { hotelArea, MADINA } from './destinations/prices';
 import { City } from './destinations/types';
+import type { HotelStay } from './tripCost';
 import { tr } from './i18n';
 import { cityName, countryName } from './i18n/data';
 
@@ -65,6 +67,31 @@ export function hotelLinks(q: TripQuery): LinkItem[] {
       url: `https://www.airbnb.com/s/${enc(where)}/homes?checkin=${q.checkin}&checkout=${q.checkout}&adults=${adults}`,
     },
   ];
+}
+
+export type StayQuery = { stay: HotelStay; city: City; adults: number; rooms: number; style?: 1 | 2 | 3 };
+
+/** Booking'da qidiriladigan joy: "Sultanahmet, Istanbul"; hudud nomi yo'q bo'lsa — shahar */
+export function stayPlace(stay: HotelStay, city: City): string {
+  const town = stay.key === MADINA ? 'Medina' : searchName(city);
+  const search = hotelArea(stay.cityId, stay.area)?.search;
+  return search ? `${search}, ${town}` : town;
+}
+
+/**
+ * Booking.com qidiruvi: joy (hudud bilan), sanalar, kishilar va xonalar; uslubga qarab yulduzlar
+ * (o'rtacha — 3–4★, hashamatli — 5★) yoki tejamkorda arzonidan boshlab.
+ */
+export function bookingLink({ stay, city, adults, rooms, style = 2 }: StayQuery): string {
+  const filter = style === 1 ? '&order=price' : `&nflt=${enc(style === 3 ? 'class=5' : 'class=3;class=4')}`;
+  return (
+    `https://www.booking.com/searchresults.html?ss=${enc(stayPlace(stay, city))}` +
+    `&checkin=${stay.checkin}&checkout=${stay.checkout}&group_adults=${adults}&no_rooms=${rooms}&group_children=0${filter}`
+  );
+}
+
+export function airbnbLink({ stay, city, adults }: StayQuery): string {
+  return `https://www.airbnb.com/s/${enc(stayPlace(stay, city))}/homes?checkin=${stay.checkin}&checkout=${stay.checkout}&adults=${adults}`;
 }
 
 export function flightLinks(q: TripQuery, from: string): LinkItem[] {

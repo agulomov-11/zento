@@ -1,5 +1,5 @@
 import { City } from './destinations/types';
-import { cityPrices, countryFees, intercityPrice, MADINA, priceTable } from './destinations/prices';
+import { cityPrices, countryFees, hotelArea, intercityPrice, MADINA, priceTable } from './destinations/prices';
 import { estimateFlightUsd } from './flights';
 import { Trip } from './types';
 import { stopRanges, tripNights } from './umra';
@@ -39,18 +39,61 @@ export type TripCost = {
   docsNote: string;
 };
 
-/** Safar bosqichlari: qaysi narx jadvali va necha kecha/kun */
-function segments(trip: Trip, city: City): { key: string; nights: number; days: number }[] {
+/** Bir mehmonxonada turish: bosqichsiz safarda bitta, Umra'da ikkita (Madina va Makka) */
+export type HotelStay = {
+  /** Bosqich raqami (bosqichsiz safarda — null) */
+  stop: number | null;
+  /** Bazadagi shahar id (Madina ham "makka") */
+  cityId: string;
+  /** Narx jadvali kaliti (Madina — "madina") */
+  key: string;
+  area?: string;
+  checkin: string;
+  checkout: string;
+  nights: number;
+  /** O'tkaziladigan kunlar (ovqat, transport uchun) */
+  days: number;
+  /** Bir xona, bir kecha, dollarda: kiritilgan yoki taxminiy (shahar, uslub va hudud bo'yicha) */
+  night: number;
+  /** Shahar va uslub bo'yicha o'rtacha (hududsiz) */
+  cityNight: number;
+  manual: boolean;
+};
+
+/** Safardagi mehmonxonalar: qayerda, qaysi sanalarda va bir kechasi qancha */
+export function hotelStays(trip: Trip, city: City): HotelStay[] {
+  const style = (trip.style ?? 2) - 1;
+  const stay = (s: Omit<HotelStay, 'night' | 'cityNight' | 'manual'>, manual: number | undefined): HotelStay => {
+    const cityNight = cityPrices(s.key).hotel[style];
+    const factor = hotelArea(s.cityId, s.area)?.factor ?? 1;
+    // Narx 5 dollargacha yaxlitlanadi — "taxminiy" ekanligi ko'rinib tursin
+    return { ...s, cityNight, night: manual ?? Math.round((cityNight * factor) / 5) * 5, manual: manual !== undefined };
+  };
   const ranges = stopRanges(trip);
   if (!ranges.length) {
     const nights = tripNights(trip);
-    return [{ key: city.id, nights, days: nights + 1 }];
+    return [
+      stay(
+        {
+          stop: null,
+          cityId: city.id,
+          key: city.id,
+          area: trip.hotelArea,
+          checkin: trip.startDate,
+          checkout: trip.endDate,
+          nights,
+          days: nights + 1,
+        },
+        trip.hotelPrice,
+      ),
+    ];
   }
   return ranges.map((r, i) => {
     const nights = Math.max(0, daysBetween(r.start, r.end));
     const key = r.city === 'makka' && r.region === 1 ? MADINA : r.city;
     // O'tish kuni oldingi bosqichda hisoblanadi; oxirgi bosqich — ketish kuni bilan
-    return { key, nights, days: nights + (i === ranges.length - 1 ? 1 : 0) };
+    const days = nights + (i === ranges.length - 1 ? 1 : 0);
+    return stay({ stop: i, cityId: r.city, key, area: r.hotelArea, checkin: r.start, checkout: r.end, nights, days }, r.hotelPrice);
   });
 }
 
@@ -64,13 +107,13 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
   const style = (trip.style ?? 2) - 1;
   const people = travelersOf(trip);
   const rooms = roomsOf(trip);
-  const segs = segments(trip, city);
+  const segs = hotelStays(trip, city);
   const nights = segs.reduce((n, s) => n + s.nights, 0);
   const days = segs.reduce((n, s) => n + s.days, 0);
   const cars = Math.ceil(people / 4);
 
   const flightEach = trip.flightPrice ?? estimateFlightUsd(from, city);
-  const hotel = segs.reduce((sum, s) => sum + cityPrices(s.key).hotel[style] * s.nights * rooms, 0);
+  const hotel = segs.reduce((sum, s) => sum + s.night * s.nights * rooms, 0);
   const food = segs.reduce((sum, s) => sum + cityPrices(s.key).food[style] * s.days * people, 0);
   const sightsEach = trip.activities.filter((a) => a.kind !== 'ovqat' && a.cost && a.cost > 0).reduce((s, a) => s + (a.cost ?? 0), 0);
 
@@ -88,7 +131,7 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
 
   const lines: CostLine[] = [
     { key: 'flight', usd: flightEach * people, estimate: trip.flightPrice === undefined },
-    { key: 'hotel', usd: hotel, estimate: true },
+    { key: 'hotel', usd: hotel, estimate: !segs.every((s) => s.manual) },
     { key: 'food', usd: food, estimate: true },
     { key: 'sights', usd: sightsEach * people, estimate: false },
     { key: 'transport', usd: transport, estimate: true },

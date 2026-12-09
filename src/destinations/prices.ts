@@ -41,7 +41,12 @@ export type PriceTable = {
   /** Shaharlararo yo'l: bir kishi, bir tomonga ("madina-makka") */
   intercity: Record<string, number>;
   cities: Record<string, CityPrices>;
+  /** Shahar hududlari: mehmonxona narxi koeffitsienti va Booking'da qidirish nomi */
+  areas: Record<string, Record<string, HotelArea>>;
 };
+
+/** Hudud: markazda qimmatroq, chetda arzonroq; search — Booking'da shu nom bilan qidiriladi ('' — shahar bo'yicha) */
+export type HotelArea = { factor: number; search: string };
 
 /** Madina — Makka shahrining 1-hudud guruhi, lekin narxlari alohida */
 export const MADINA = 'madina';
@@ -57,6 +62,15 @@ function cityOk(x: unknown): x is CityPrices {
 function feesOk(x: unknown): x is CountryFees {
   return obj(x) && num(x.visa, 2000) && typeof x.insurance === 'boolean' && typeof x.note === 'string';
 }
+function areasOf(x: unknown): Record<string, HotelArea> {
+  const out: Record<string, HotelArea> = {};
+  if (obj(x))
+    for (const [k, v] of Object.entries(x))
+      if (Array.isArray(v) && typeof v[0] === 'number' && v[0] >= 0.3 && v[0] <= 3 && typeof v[1] === 'string')
+        out[k] = { factor: v[0], search: v[1] };
+  return out;
+}
+
 function pick<T>(x: unknown, ok: (v: unknown) => v is T): Record<string, T> {
   const out: Record<string, T> = {};
   if (obj(x)) for (const [k, v] of Object.entries(x)) if (ok(v)) out[k] = v;
@@ -78,6 +92,12 @@ export function parsePriceTable(x: unknown, base?: PriceTable): PriceTable | nul
     default: cityOk(x.default) ? x.default : (base?.default ?? Object.values(cities)[0]),
     intercity: { ...base?.intercity, ...pick(x.intercity, (v): v is number => num(v, 2000)) },
     cities: { ...base?.cities, ...cities },
+    areas: {
+      ...base?.areas,
+      ...Object.fromEntries(
+        Object.entries(obj(x.areas) ? x.areas : {}).map(([city, a]) => [city, { ...base?.areas[city], ...areasOf(a) }]),
+      ),
+    },
   };
 }
 
@@ -94,4 +114,6 @@ export const priceTable = () => active;
 
 export const cityPrices = (key: string): CityPrices => active.cities[key] ?? active.default;
 export const countryFees = (code: string): CountryFees => active.countries[code] ?? { visa: 0, insurance: true, note: '' };
+/** Mehmonxona hududi (shahar id — asosiy shahar, masalan Madina uchun ham "makka") */
+export const hotelArea = (cityId: string, area: string | undefined): HotelArea | null => (area && active.areas[cityId]?.[area]) || null;
 export const intercityPrice = (from: string, to: string) => active.intercity[`${from}-${to}`] ?? 0;

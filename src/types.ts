@@ -40,6 +40,8 @@ export type Stop = {
   region?: number;
   nights: number;
   hotelArea?: string;
+  /** Mehmonxona: bir xona, bir kecha, dollarda — foydalanuvchi kiritgan (bron qilgandan keyin) */
+  hotelPrice?: number;
 };
 
 /** Namoz vaqtlari: bomdod, quyosh, peshin, asr, shom, xufton ("HH:MM", mahalliy vaqt) */
@@ -73,6 +75,8 @@ export type Trip = {
   departure?: string;
   /** Mehmonxona qaysi hududda (shahar bazasidagi hudud nomi), ixtiyoriy */
   hotelArea?: string;
+  /** Mehmonxona: bir xona, bir kecha, dollarda — foydalanuvchi kiritgan (bosqichsiz safar uchun) */
+  hotelPrice?: number;
   /** Bir necha bosqichli safar (Umra: Madina → Makka). Bo'lmasa — butun safar bitta shaharda */
   stops?: Stop[];
   /** Namoz vaqtlari (yuklab olingan bo'lsa) */

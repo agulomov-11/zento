@@ -1066,4 +1066,17 @@ export const EN: Record<string, string> = {
   'internetdan hali olinmadi': 'not yet updated online',
   'Narxlarni yangilash': 'Refresh prices',
   Yangilash: 'Refresh',
+  Madina: 'Medina',
+  '{dates} · {n} kecha': '{dates} · {n} nights',
+  '{p} kishi, {r} xona': '{p} guests, {r} rooms',
+  'Mehmonxona narxini kiritish': 'Enter hotel price',
+  '{price} / kecha': '{price} / night',
+  'hudud {n}% qimmatroq': 'area {n}% pricier',
+  'hudud {n}% arzonroq': 'area {n}% cheaper',
+  '{n} kecha × {r} xona': '{n} nights × {r} rooms',
+  'Havola sanalar, hudud, kishilar va xonalar bilan ochiladi. Bron qilgach narxini kiriting — safar narxi aniqlashadi.':
+    'The link opens with your dates, area, guests and rooms. After booking, enter the price to make the trip cost exact.',
+  'Mehmonxona narxi': 'Hotel price',
+  'Bir xona, bir kecha ({currency})': 'One room, one night ({currency})',
+  Makka: 'Mecca',
 };
