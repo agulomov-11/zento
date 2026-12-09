@@ -61,7 +61,15 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
     if (!cost) return '';
     switch (l.key) {
       case 'flight':
-        return l.usd ? `${people} × ${money(cost.flightEach)} · ${FLIGHT_KIND[cost.flightKind]()}` : tr("Uchish shahringizning o'zi");
+        if (!l.usd) return tr("Uchish shahringizning o'zi");
+        return [
+          `${people} × ${money(cost.flightEach)}`,
+          FLIGHT_KIND[cost.flightKind](),
+          // Reys narxi kurs va jadvaldan alohida tekshiriladi — o'z vaqti bilan
+          (cost.flightKind === 'auto' || cost.flightKind === 'picked') && trip.flightCheckedAt ? ago(trip.flightCheckedAt) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
       case 'hotel':
         return tr('{n} kecha × {r} xona · {price}/kecha', { n: cost.nights, r: rooms, price: money(cost.hotelNight) });
       case 'food':
@@ -178,7 +186,8 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
 function Updated({ trip }: { trip: Trip }) {
   const live = useLive();
   const info = currencyInfo(trip.currency);
-  const at = Math.max(live.rates?.at ?? 0, live.pricesAt ?? 0, trip.flightCheckedAt ?? 0);
+  // Kurs va narx jadvali vaqti; reys narxi vaqti aviabilet qatorida alohida ko'rsatiladi
+  const at = Math.max(live.rates?.at ?? 0, live.pricesAt ?? 0);
   const parts = [
     info.code === 'USD'
       ? ''

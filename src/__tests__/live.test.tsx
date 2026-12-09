@@ -200,8 +200,9 @@ describe('Safar narxi kartasi', () => {
     const onChange = jest.fn();
     const t = { ...trip, flightPrice: 300, flightSource: 'auto' as const, flightCheckedAt: Date.now() - 5 * 60_000 };
     await render(<TripCostCard trip={t} city={city('istanbul')} onChange={onChange} />);
-    expect(screen.getByText(/eng arzon reys/)).toBeTruthy();
-    expect(screen.getByText(/yangilandi 5 daqiqa oldin/)).toBeTruthy();
+    // Reys narxi vaqti aviabilet qatorida; pastki qatorda kurs va jadval vaqti (testda internet yo'q)
+    expect(screen.getByText(/eng arzon reys · 5 daqiqa oldin/)).toBeTruthy();
+    expect(screen.getByText(/internetdan hali olinmadi/)).toBeTruthy();
     expect(screen.getByLabelText('Narxlarni yangilash')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Aviabilet narxini kiritish'));
     await fireEvent.changeText(screen.getByPlaceholderText('0'), '410');
