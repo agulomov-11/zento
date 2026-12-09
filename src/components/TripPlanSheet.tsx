@@ -31,7 +31,7 @@ import {
 
 /** Rejani qo'shganda sayohatga yoziladigan ma'lumot: reys vaqtlari va mehmonxona hududi */
 export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea' | 'stops'> &
-  Partial<Pick<Trip, 'startDate' | 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt'>>;
+  Partial<Pick<Trip, 'startDate' | 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt' | 'flightFrom'>>;
 
 type Props = {
   visible: boolean;
@@ -331,7 +331,7 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
                     ...(startDate !== trip.startDate ? { startDate } : {}),
                     // Tanlangan reys narxi (bir kishi, borish-qaytish) — safar narxida
                     // Namuna reys (server javob bermagan) — keyin haqiqiy eng arzon narx bilan almashtiriladi
-                    ...(flight && !manual ? pickedFlight(flight) : {}),
+                    ...(flight && !manual ? pickedFlight(flight, from) : {}),
                   },
                 )
               }
@@ -344,10 +344,10 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
   );
 }
 
-function pickedFlight(f: Flight): TripPatch {
+function pickedFlight(f: Flight, from: string): TripPatch {
   return f.id.startsWith('sample-')
-    ? { flightPrice: f.price, flightSource: 'auto', flightId: undefined, flightCheckedAt: undefined }
-    : { flightPrice: f.price, flightSource: 'picked', flightId: f.id, flightCheckedAt: Date.now() };
+    ? { flightPrice: f.price, flightSource: 'auto', flightId: undefined, flightCheckedAt: undefined, flightFrom: undefined }
+    : { flightPrice: f.price, flightSource: 'picked', flightId: f.id, flightCheckedAt: Date.now(), flightFrom: from };
 }
 
 function Steps({ step, onPick }: { step: number; onPick: (i: number) => void }) {

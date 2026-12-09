@@ -152,21 +152,32 @@ describe('aviabilet narxini yangilash', () => {
     expect(canCheckFlight({ ...trip, flightPrice: 400, flightSource: 'picked' }, istanbul, 'TAS', today)).toBe(true);
     expect(canCheckFlight(trip, istanbul, 'TAS', '2027-01-14')).toBe(false);
     expect(canCheckFlight(trip, istanbul, 'IST', today)).toBe(false);
-    expect(flightCheckDue({ ...trip, flightCheckedAt: 1000 }, 500, 1400)).toBe(false);
-    expect(flightCheckDue({ ...trip, flightCheckedAt: 1000 }, 500, 1600)).toBe(true);
+    expect(flightCheckDue({ ...trip, flightCheckedAt: 1000 }, 500, 'TAS', 1400)).toBe(false);
+    expect(flightCheckDue({ ...trip, flightCheckedAt: 1000 }, 500, 'TAS', 1600)).toBe(true);
+    // Sozlamada uchish aeroporti o'zgardi — darhol
+    expect(flightCheckDue({ ...trip, flightCheckedAt: 1000, flightFrom: 'TAS' }, 500, 'SKD', 1400)).toBe(true);
   });
 
   it('reys tanlanmagan — eng arzon reys narxi', async () => {
     const p = await checkFlight(trip, istanbul, 'TAS', search(flights()), 99);
-    expect(p).toEqual({ flightCheckedAt: 99, flightPrice: 300, flightSource: 'auto', flightId: undefined });
+    expect(p).toEqual({ flightCheckedAt: 99, flightFrom: 'TAS', flightPrice: 300, flightSource: 'auto', flightId: undefined });
   });
 
   it('tanlangan reys — o‘sha reysning yangi narxi; sanalar o‘zgargan bo‘lsa — eng arzoni', async () => {
     const list = flights();
     const picked = { ...trip, flightPrice: 330, flightSource: 'picked' as const, flightId: list[1].id };
-    expect(await checkFlight(picked, istanbul, 'TAS', search(list), 5)).toEqual({ flightCheckedAt: 5, flightPrice: 350 });
+    expect(await checkFlight(picked, istanbul, 'TAS', search(list), 5)).toEqual({
+      flightCheckedAt: 5,
+      flightFrom: 'TAS',
+      flightPrice: 350,
+    });
     // Reys keshda yo'q, sanalar o'sha — narx qoladi
-    expect(await checkFlight(picked, istanbul, 'TAS', search([list[0]]), 5)).toEqual({ flightCheckedAt: 5 });
+    expect(await checkFlight(picked, istanbul, 'TAS', search([list[0]]), 5)).toEqual({ flightCheckedAt: 5, flightFrom: 'TAS' });
+    // Boshqa aeroportdan tanlangan reys — endi shu aeroportdan eng arzoni
+    expect(await checkFlight({ ...picked, flightFrom: 'SKD' }, istanbul, 'TAS', search([list[0]]), 5)).toMatchObject({
+      flightPrice: 300,
+      flightSource: 'auto',
+    });
     const moved = { ...picked, startDate: '2027-01-20', endDate: '2027-01-24' };
     expect(await checkFlight(moved, istanbul, 'TAS', search([list[0]]), 5)).toMatchObject({ flightPrice: 300, flightSource: 'auto' });
   });

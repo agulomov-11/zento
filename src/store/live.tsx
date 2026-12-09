@@ -6,7 +6,7 @@ import { canCheckFlight, CHECK_ON_START, checkFlight, flightCheckDue } from '../
 import { fetchPriceTable, fetchRates, LiveCache, loadLive, saveLive } from '../live';
 import { matchCity } from '../planner';
 import { Trip } from '../types';
-import { useDepartureCode } from './settings';
+import { useDepartureCode, useSettings } from './settings';
 import { useTrips } from './trips';
 
 type LiveStore = {
@@ -34,6 +34,8 @@ const RESUME_AFTER = 30 * 60_000;
 export function LiveProvider({ children }: { children: React.ReactNode }) {
   const { trips, loaded, patchTrip } = useTrips();
   const from = useDepartureCode();
+  // Uchish aeroporti sozlamadan — u yuklanmaguncha aviabilet tekshirilmaydi (aks holda standart TAS bo'yicha)
+  const settingsLoaded = useSettings().loaded;
   const [cache, setCache] = useState<LiveCache>({});
   const [version, setVersion] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -69,7 +71,8 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const checkTripFlight = useCallback(
     async (trip: Trip, maxAge: number) => {
       const city = matchCity(trip.destination);
-      if (!city || !canCheckFlight(trip, city, from) || !flightCheckDue(trip, maxAge) || busy.current.has(trip.id)) return;
+      if (!settingsLoaded || !city || busy.current.has(trip.id)) return;
+      if (!canCheckFlight(trip, city, from) || !flightCheckDue(trip, maxAge, from)) return;
       busy.current.add(trip.id);
       try {
         const patch = await checkFlight(trip, city, from);
@@ -80,7 +83,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         busy.current.delete(trip.id);
       }
     },
-    [from, patchTrip],
+    [from, settingsLoaded, patchTrip],
   );
 
   const checkAllFlights = useCallback(async (maxAge: number) => {

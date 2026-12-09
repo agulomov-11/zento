@@ -92,6 +92,8 @@ export type Trip = {
   flightId?: string;
   /** Narx oxirgi marta qachon tekshirilgan (ms) */
   flightCheckedAt?: number;
+  /** Qaysi aeroportdan uchish uchun tekshirilgan (sozlamada o'zgarsa — qayta tekshiriladi) */
+  flightFrom?: string;
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };

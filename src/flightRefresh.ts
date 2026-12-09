@@ -3,7 +3,7 @@ import { FlightQuery, FlightResult, searchFlights } from './flights';
 import { Trip } from './types';
 import { todayISO } from './utils';
 
-export type FlightPatch = Partial<Pick<Trip, 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt'>>;
+export type FlightPatch = Partial<Pick<Trip, 'flightPrice' | 'flightSource' | 'flightId' | 'flightCheckedAt' | 'flightFrom'>>;
 
 /** Ilova ochilganda: oxirgi tekshiruvdan shuncha vaqt o'tgan bo'lsa */
 export const CHECK_ON_START = 6 * 3600_000;
@@ -21,7 +21,9 @@ export function canCheckFlight(trip: Trip, city: City | null, from: string, toda
   return trip.startDate > today && trip.endDate >= trip.startDate;
 }
 
-export const flightCheckDue = (trip: Trip, maxAge: number, now = Date.now()) => now - (trip.flightCheckedAt ?? 0) >= maxAge;
+/** Tekshirish vaqti keldimi: oxirgi tekshiruv eski yoki uchish aeroporti o'zgargan */
+export const flightCheckDue = (trip: Trip, maxAge: number, from: string, now = Date.now()) =>
+  now - (trip.flightCheckedAt ?? 0) >= maxAge || (!!trip.flightFrom && trip.flightFrom !== from);
 
 /**
  * Narxni qayta so'raydi. Tanlangan reys hali sotuvda bo'lsa — uning yangi narxi; sanalar o'zgargan
@@ -36,8 +38,10 @@ export async function checkFlight(
 ): Promise<FlightPatch | null> {
   const r = await search({ from, city, depart: trip.startDate, ret: trip.endDate });
   if (r.sample) return null;
-  const checked = { flightCheckedAt: now };
-  if (trip.flightSource === 'picked' && trip.flightId) {
+  const checked = { flightCheckedAt: now, flightFrom: from };
+  // Tanlangan reys boshqa aeroportdan bo'lsa (sozlama o'zgargan) — endi eng arzoni
+  const sameOrigin = !trip.flightFrom || trip.flightFrom === from;
+  if (trip.flightSource === 'picked' && trip.flightId && sameOrigin) {
     const same = r.flights.find((f) => f.id === trip.flightId);
     if (same) return { ...checked, flightPrice: same.price };
     // Reys topilmadi, lekin sanalar o'sha — narx qoladi (kesh to'liq bo'lmasligi mumkin)

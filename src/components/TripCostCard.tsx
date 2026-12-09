@@ -163,6 +163,7 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
               flightSource: usd === undefined ? undefined : 'manual',
               flightId: undefined,
               flightCheckedAt: undefined,
+              flightFrom: undefined,
             });
             setFlightSheet(false);
           }}
