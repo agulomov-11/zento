@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useScrollTop } from '../hooks/useScrollTop';
 import { Trip } from '../types';
 import { colors, shadow } from '../theme';
 import { formatMoney, formatRange, tripDays, tripStatus } from '../utils';
@@ -29,6 +30,9 @@ const STATUS_STYLE = {
 } as const;
 
 export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
+  // Sahifaga qaytilganda — boshidan
+  const top = useRef<FlatList<Trip>>(null);
+  useScrollTop(top);
   useI18n();
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -66,6 +70,7 @@ export default function TripListScreen({ trips, onOpen, onAdd }: Props) {
       </View>
 
       <FlatList
+        ref={top}
         data={sorted}
         keyExtractor={(t) => t.id}
         contentContainerStyle={{ padding: 20, paddingTop: 14, paddingBottom: 30, gap: 14 }}

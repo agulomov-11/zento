@@ -28,6 +28,8 @@ export type Settings = {
   lang: Lang;
   /** Kun rejasi namoz vaqtlari atrofida tuzilsinmi (Umra safarida — doim) */
   prayers: boolean;
+  /** Bir marta ko'rsatiladigan eslatmalar: tanishib chiqilganlari (masalan, 'umra-guide') */
+  seen: string[];
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   guest: false,
   lang: 'uz',
   prayers: false,
+  seen: [],
 };
 
 const KEY = 'zento.settings.v1';

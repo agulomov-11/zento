@@ -27,14 +27,20 @@ const trip: Trip = {
 };
 
 describe('UmraGuide', () => {
-  it('ogohlantirish doim ko‘rinadi, qolgani ochilganda', async () => {
+  it('birinchi marta to‘liq, «Tanishib chiqdim»dan keyin — bitta ixcham qator', async () => {
     await render(<UmraGuide start="madina" />);
     expect(screen.getByText(/haj-umra\.gov\.uz yagona portalida/)).toBeTruthy();
-    expect(screen.queryByText('Umra tartibi')).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Umra yo'riqnomasi"));
     expect(screen.getByText('Umra tartibi')).toBeTruthy();
     expect(screen.getByText(/Zulhulayfa \(Abyar Ali\)/)).toBeTruthy();
     expect(screen.getByText('Meningokokk (ACWY) emlash')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Tanishib chiqdim'));
+    expect(screen.queryByText('Umra tartibi')).toBeNull();
+    expect(screen.queryByText(/haj-umra\.gov\.uz yagona portalida/)).toBeNull();
+    expect(screen.getByText('Hujjatlar, ehrom va Umra tartibi')).toBeTruthy();
+    // Kerak bo'lsa — yana ochiladi
+    await fireEvent.press(screen.getByLabelText("Umra yo'riqnomasi"));
+    expect(screen.getByText('Umra tartibi')).toBeTruthy();
+    expect(screen.queryByText('Tanishib chiqdim')).toBeNull();
   });
 });
 

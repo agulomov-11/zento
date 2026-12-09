@@ -47,6 +47,8 @@ function ActivityFormBody({ date, initial, onSave }: Pick<Props, 'date' | 'initi
     if (Object.keys(e).length) return;
     const normTime = t ? t.padStart(5, '0') : '';
     onSave({
+      // Rejadagi joy tahrirlansa ham bazadagi joyga bog'lanishi (rasm, tavsif, narx) saqlanib qoladi
+      ...initial,
       id: initial?.id ?? uid(),
       date: initial?.date ?? date,
       time: normTime,

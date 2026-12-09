@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { User } from '../auth';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from '../settings';
 import { todayISO } from '../utils';
@@ -68,6 +68,18 @@ export function useSettings(): SettingsStore {
   const store = useContext(SettingsContext);
   if (!store) throw new Error('useSettings SettingsProvider ichida ishlatilishi kerak');
   return store;
+}
+
+/**
+ * Bir marta ko'rsatiladigan eslatma: [tanishib chiqilganmi, "tanishib chiqdim" deb belgilash].
+ * Provayder bo'lmasa (testda) — faqat shu ochilish uchun eslab qoladi.
+ */
+export function useSeen(key: string): [boolean, () => void] {
+  const store = useContext(SettingsContext);
+  const [local, setLocal] = useState(false);
+  if (!store) return [local, () => setLocal(true)];
+  const seen = store.settings.seen ?? [];
+  return [seen.includes(key), () => store.patch({ seen: [...seen.filter((k) => k !== key), key] })];
 }
 
 /** "Namoz vaqtlari" sozlamasi yoqilganmi (provayder bo'lmasa — yo'q) */

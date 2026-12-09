@@ -72,7 +72,16 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
         {tab === 'plan' && <DayChips days={days} selected={day} activities={trip.activities} onSelect={setSelectedDay} />}
 
         {tab === 'plan' && (
-          <PlanTab trip={trip} city={city} day={day} dayActivities={dayActivities} prayers={prayers} onChange={onChange} />
+          <PlanTab
+            trip={trip}
+            city={city}
+            day={day}
+            dayActivities={dayActivities}
+            prayers={prayers}
+            onChange={onChange}
+            onSelectDay={setSelectedDay}
+            days={days}
+          />
         )}
         {tab === 'route' && (
           <RouteTab

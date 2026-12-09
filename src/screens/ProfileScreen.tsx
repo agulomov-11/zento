@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useScrollTop } from '../hooks/useScrollTop';
 import { Trip } from '../types';
 import { colors, noOutline, shadow } from '../theme';
 import { Icon, IconButton, IconName } from '../components/ui';
@@ -17,6 +18,9 @@ type Props = {
 
 /** Profil — faqat foydalanuvchining o'zi: ism, statistika, tarif. Qolgani — Sozlamalarda (tepadagi tishli g'ildirak). */
 export default function ProfileScreen({ trips, settings, onChange, onTariffs, onSettings, onLogin }: Props) {
+  // Sahifaga qaytilganda — boshidan
+  const top = useRef<ScrollViewInstance>(null);
+  useScrollTop(top);
   useI18n();
   const [name, setName] = useState(settings.name);
   const tier = TIERS.find((t) => t.id === settings.tier) ?? TIERS[0];
@@ -24,7 +28,7 @@ export default function ProfileScreen({ trips, settings, onChange, onTariffs, on
   const cities = new Set(trips.map((t) => t.destination.split(',')[0].trim().toLowerCase())).size;
 
   return (
-    <ScrollView contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={top} contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={st.header}>
         <Text style={st.title}>{tr('Profil')}</Text>
         <IconButton name="settings" onPress={onSettings} label={tr('Sozlamalar')} />

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { Linking, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import { useScrollTop } from '../hooks/useScrollTop';
 import { Trip } from '../types';
 import { colors, shadow } from '../theme';
 import { formatRange, todayISO, toISO } from '../utils';
@@ -23,6 +24,9 @@ type Target = { key: string; label: string; query: TripQuery; trip?: Trip };
 
 /** Bron va chiptalar: Zento sotmaydi — eng yaxshi saytlarga yo'naltiradi */
 export default function ShopScreen({ trips, departure, onDeparture }: Props) {
+  // Sahifaga qaytilganda — boshidan
+  const top = useRef<ScrollViewInstance>(null);
+  useScrollTop(top);
   useI18n();
   const formatUsd = usePrice();
   const targets: Target[] = useMemo(() => {
@@ -53,7 +57,7 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={top} contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false}>
         <Text style={st.title}>{tr('Xaridlar')}</Text>
         <Text style={st.sub}>{tr("Zento sotmaydi — sizni ishonchli saytlarga shahar va sanalar to'ldirilgan holda yo'naltiramiz.")}</Text>
 

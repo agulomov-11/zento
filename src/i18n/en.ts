@@ -989,4 +989,8 @@ export const EN: Record<string, string> = {
   Dubay: 'Dubai',
   JAKIM: 'JAKIM',
   Yaxshi: 'OK',
+  'Tanishib chiqdim': 'Got it',
+  'Hujjatlar, ehrom va Umra tartibi': 'Documents, ihram and the Umrah steps',
+  'Butun rejani qayta tuzish': 'Rebuild the whole plan',
+  'Vaqtlar haqida': 'About these times',
 };

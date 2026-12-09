@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import { useScrollTop } from '../hooks/useScrollTop';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Trip } from '../types';
 import { colors, shadow } from '../theme';
@@ -34,6 +35,9 @@ const TIPS = [
 ];
 
 export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onGoAI, onGoShop, onGoProfile }: Props) {
+  // Sahifaga qaytilganda — boshidan
+  const top = useRef<ScrollViewInstance>(null);
+  useScrollTop(top);
   useI18n();
   const [city, setCity] = useState<City | null>(null);
   const [bell, setBell] = useState(false);
@@ -57,7 +61,7 @@ export default function HomeScreen({ trips, settings, onOpenTrip, onNewTrip, onG
   const todayCount = next ? next.activities.filter((a) => a.date === todayISO()).length : 0;
 
   return (
-    <ScrollView contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={top} contentContainerStyle={st.scroll} showsVerticalScrollIndicator={false}>
       {/* Salomlashish */}
       <View style={st.header}>
         <Pressable onPress={onGoProfile} style={st.avatar} accessibilityLabel={tr('Profil')}>

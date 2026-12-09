@@ -45,6 +45,9 @@ describe('PrayerStrip', () => {
     );
     expect(screen.getByText('Bomdod')).toBeTruthy();
     expect(screen.getByText('13:14')).toBeTruthy();
+    // Manba izohi har kuni ko'rinmaydi — "i" bosilganda
+    expect(screen.queryByText(/Internetdan yuklangan/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Vaqtlar haqida'));
     expect(screen.getByText(/Internetdan yuklangan \(Diyanet usuli\)/)).toBeTruthy();
   });
 
@@ -52,6 +55,8 @@ describe('PrayerStrip', () => {
     const t = { ...trip, destination: 'Samarqand' };
     const p = calcTripPrayers(t, city('samarqand'));
     await render(<PrayerStrip prayers={p} city={city('samarqand')} day="2027-01-15" />);
+    expect(screen.getByText('taxminiy')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Vaqtlar haqida'));
     expect(screen.getByText(/Taxminiy: telefonda hisoblangan/)).toBeTruthy();
     expect(screen.getByText(/Rasmiy taqvim — muslim\.uz/)).toBeTruthy();
   });

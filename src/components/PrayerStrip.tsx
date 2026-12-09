@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { City } from '../destinations/types';
 import { tr, useI18n } from '../i18n';
 import { OFFICIAL_SOURCE, PRAYER_NAMES, prayerMethodName } from '../prayer';
@@ -17,6 +17,8 @@ type Props = {
 /** Tanlangan kunning namoz vaqtlari (olti vaqt) va ular qayerdan olingani */
 export default function PrayerStrip({ prayers, city, day }: Props) {
   useI18n();
+  // Vaqtlar manbasi haqidagi izoh har kuni takrorlanmasin — "i" bosilganda
+  const [info, setInfo] = useState(false);
   const times = prayers.days[day];
   if (!times) return null;
   const online = prayers.source === 'aladhan';
@@ -35,6 +37,16 @@ export default function PrayerStrip({ prayers, city, day }: Props) {
       <View style={st.head}>
         <Icon name="moon" size={14} color={GREEN} />
         <Text style={st.title}>{tr('Namoz vaqtlari')}</Text>
+        {!online && <Text style={st.approx}>{tr('taxminiy')}</Text>}
+        <Pressable
+          onPress={() => setInfo((v) => !v)}
+          hitSlop={10}
+          style={{ marginLeft: 'auto' }}
+          accessibilityRole="button"
+          accessibilityLabel={tr('Vaqtlar haqida')}
+        >
+          <Icon name="info" size={16} color={GREEN} />
+        </Pressable>
       </View>
       <View style={st.row}>
         {times.map((t, i) => (
@@ -46,7 +58,7 @@ export default function PrayerStrip({ prayers, city, day }: Props) {
           </View>
         ))}
       </View>
-      <Text style={st.note}>{notes.join(' ')}</Text>
+      {info && <Text style={st.note}>{notes.join(' ')}</Text>}
     </View>
   );
 }
@@ -57,6 +69,7 @@ const st = StyleSheet.create({
   box: { backgroundColor: '#E2F7F0', borderRadius: 16, padding: 12, marginBottom: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
   title: { fontSize: 13, fontWeight: '800', color: GREEN },
+  approx: { fontSize: 11, color: colors.muted },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   cell: { flex: 1, alignItems: 'center' },
   name: { fontSize: 11, color: colors.muted, fontWeight: '600' },

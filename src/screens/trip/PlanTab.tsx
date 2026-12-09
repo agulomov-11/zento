@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import { useScrollTop } from '../../hooks/useScrollTop';
 import ActivityForm from '../../components/ActivityForm';
 import SuggestionCard from '../../components/SuggestionCard';
 import PlaceCard from '../../components/PlaceCard';
@@ -30,11 +31,25 @@ type Props = {
   /** Namoz vaqtlari (sozlamada yoqilgan yoki Umra safari bo'lsa) */
   prayers?: TripPrayers | null;
   onChange: (t: Trip) => void;
+  /** Boshqa kunni tanlash (kun rejasi qo'shilgach — keyingi kunga o'tiladi) */
+  onSelectDay?: (day: string) => void;
+  /** Safar kunlari tartibda */
+  days?: string[];
 };
 
 /** "Reja" tabi: butun sayohatga taklif, kunlik Zento taklifi va foydalanuvchi rejalari */
-export default function PlanTab({ trip, city, day, dayActivities, prayers, onChange }: Props) {
+export default function PlanTab({ trip, city, day, dayActivities, prayers, onChange, onSelectDay, days = [] }: Props) {
   useI18n();
+  // Boshqa kun tanlansa — o'sha kun boshidan ko'rinadi
+  const scroll = useRef<ScrollViewInstance>(null);
+  useScrollTop(scroll, day);
+  // Butun reja tuzilgan bo'lsa — katta tugma o'rniga ixcham qator
+  const planned = trip.activities.some((a) => a.placeId);
+  /** Kun rejasi qo'shilgach — keyingi kunga (oxirgi kun bo'lsa — joyida qoladi) */
+  const next = () => {
+    const i = days.indexOf(day);
+    if (i >= 0 && i < days.length - 1) onSelectDay?.(days[i + 1]);
+  };
   const [form, setForm] = useState<{ open: boolean; item: Activity | null }>({ open: false, item: null });
   const [planSheet, setPlanSheet] = useState(false);
   const firstDay = firstPlannableDay(trip);
@@ -53,8 +68,14 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
-        {city && firstDay && (
+      <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
+        {city && firstDay && planned && (
+          <Pressable onPress={() => setPlanSheet(true)} style={st.replan} accessibilityRole="button">
+            <Icon name="refresh-cw" size={15} color={colors.primary} />
+            <Text style={st.replanText}>{tr('Butun rejani qayta tuzish')}</Text>
+          </Pressable>
+        )}
+        {city && firstDay && !planned && (
           <Pressable onPress={() => setPlanSheet(true)} style={({ pressed }) => [st.planAll, pressed && { opacity: 0.85 }]}>
             <View style={st.planAllIcon}>
               <Icon name="calendar" size={22} color="#fff" />
@@ -82,7 +103,15 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
         <Text style={common.section}>{formatDate(day, true)}</Text>
         {city && prayers && <PrayerStrip prayers={prayers} city={city} day={day} />}
         {showSuggestions && city && (
-          <SuggestionCard trip={trip} city={city} date={day} onApply={(items) => onChange(applyPlan(trip, day, items))} />
+          <SuggestionCard
+            trip={trip}
+            city={city}
+            date={day}
+            onApply={(items) => {
+              onChange(applyPlan(trip, day, items));
+              next();
+            }}
+          />
         )}
         {dayActivities.length === 0 && showSuggestions ? null : dayActivities.length === 0 ? (
           <Empty icon="🗺️" title={tr("Bu kun uchun reja yo'q")} hint={tr("“+” tugmasi orqali joy, tadbir yoki ish qo'shing.")} />
@@ -114,6 +143,8 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
           onApply={(plans, patch) => {
             onChange(plans.reduce((t, p) => applyPlan(t, p.date, p.items), { ...trip, ...patch }));
             setPlanSheet(false);
+            // Tayyor rejani birinchi kunidan boshlab ko'rish
+            if (plans[0]) onSelectDay?.(plans[0].date);
           }}
         />
       )}
@@ -206,6 +237,8 @@ const st = StyleSheet.create({
     justifyContent: 'center',
   },
   planAllTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  replan: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end', paddingVertical: 4, marginBottom: 2 },
+  replanText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
   planAllSub: { color: '#DCDCFF', fontSize: 13, marginTop: 2 },
   noCity: { backgroundColor: colors.card, borderRadius: 18, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border },
   noCityText: { fontSize: 13, color: colors.muted, lineHeight: 19 },
