@@ -12,6 +12,7 @@ import { CITIES } from '../destinations/data';
 import { confirm } from '../confirm';
 import { LANGS, tr, useI18n } from '../i18n';
 import { cityName, placeName } from '../i18n/data';
+import { useLive } from '../store/live';
 
 type Props = {
   settings: Settings;
@@ -26,6 +27,7 @@ type Props = {
 /** Sozlamalar: uchish shahri, valyuta, til, hisob va ilova haqida ma'lumot (litsenziyalar) */
 export default function SettingsScreen({ settings, onChange, onBack, onLogin, onSignOut, onDeleteAccount }: Props) {
   const { lang } = useI18n();
+  useLive(); // kurs yangilansa — qayta chiziladi
   const [sheet, setSheet] = useState<null | 'departure' | 'currency' | 'language' | 'credits' | 'about'>(null);
 
   return (

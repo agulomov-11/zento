@@ -5,3 +5,4 @@ design
 coverage
 node_modules
 package-lock.json
+data/prices.json

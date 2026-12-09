@@ -10,6 +10,8 @@ type TripsStore = {
   getTrip: (id: string | null | undefined) => Trip | null;
   /** Yangi sayohatni qo'shadi yoki mavjudini yangilaydi (updatedAt belgilanadi) */
   upsertTrip: (trip: Trip) => void;
+  /** Sayohatning bir necha maydonini eng so'nggi holati ustiga yozadi (fonda kelgan yangilanishlar uchun) */
+  patchTrip: (id: string, patch: Partial<Trip>) => void;
   removeTrip: (id: string) => void;
   /** Hamma sayohatlarni o'chiradi (hisob o'chirilganda yoki hisobdan chiqilganda) */
   clearTrips: () => void;
@@ -30,6 +32,12 @@ export function TripsProvider({ children }: { children: React.ReactNode }) {
     [setTrips],
   );
 
+  const patchTrip = useCallback(
+    (id: string, patch: Partial<Trip>) =>
+      setTrips((prev) => prev.map((x) => (x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x))),
+    [setTrips],
+  );
+
   const removeTrip = useCallback(
     (id: string) => {
       markDeleted(id); // boshqa qurilmalar ham bilsin (server ulangan bo'lsa)
@@ -46,11 +54,12 @@ export function TripsProvider({ children }: { children: React.ReactNode }) {
       loaded,
       getTrip: (id) => (id ? (trips.find((t) => t.id === id) ?? null) : null),
       upsertTrip,
+      patchTrip,
       removeTrip,
       clearTrips,
       replaceTrips,
     }),
-    [trips, loaded, upsertTrip, removeTrip, clearTrips, replaceTrips],
+    [trips, loaded, upsertTrip, patchTrip, removeTrip, clearTrips, replaceTrips],
   );
 
   return <TripsContext.Provider value={value}>{children}</TripsContext.Provider>;

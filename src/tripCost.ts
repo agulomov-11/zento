@@ -1,5 +1,5 @@
 import { City } from './destinations/types';
-import { CITY_PRICES, COUNTRY_FEES, CityPrices, DEFAULT_PRICES, INSURANCE_PER_DAY, INTERCITY, MADINA } from './destinations/prices';
+import { cityPrices, countryFees, intercityPrice, MADINA, priceTable } from './destinations/prices';
 import { estimateFlightUsd } from './flights';
 import { Trip } from './types';
 import { stopRanges, tripNights } from './umra';
@@ -29,6 +29,8 @@ export type TripCost = {
   days: number;
   /** Bir kishi uchun aviabilet (borish-qaytish) */
   flightEach: number;
+  /** Aviabilet narxi qayerdan: taxminiy (masofaga qarab), eng arzon reys, tanlangan reys yoki qo'lda */
+  flightKind: 'estimate' | 'auto' | 'picked' | 'manual';
   /** O'rtacha bir xona-kecha narxi */
   hotelNight: number;
   /** Bir kishi uchun viza */
@@ -36,8 +38,6 @@ export type TripCost = {
   /** Viza/sug'urta izohi (birinchi davlat bo'yicha) */
   docsNote: string;
 };
-
-const pricesFor = (key: string): CityPrices => CITY_PRICES[key] ?? DEFAULT_PRICES;
 
 /** Safar bosqichlari: qaysi narx jadvali va necha kecha/kun */
 function segments(trip: Trip, city: City): { key: string; nights: number; days: number }[] {
@@ -70,21 +70,21 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
   const cars = Math.ceil(people / 4);
 
   const flightEach = trip.flightPrice ?? estimateFlightUsd(from, city);
-  const hotel = segs.reduce((sum, s) => sum + pricesFor(s.key).hotel[style] * s.nights * rooms, 0);
-  const food = segs.reduce((sum, s) => sum + pricesFor(s.key).food[style] * s.days * people, 0);
+  const hotel = segs.reduce((sum, s) => sum + cityPrices(s.key).hotel[style] * s.nights * rooms, 0);
+  const food = segs.reduce((sum, s) => sum + cityPrices(s.key).food[style] * s.days * people, 0);
   const sightsEach = trip.activities.filter((a) => a.kind !== 'ovqat' && a.cost && a.cost > 0).reduce((s, a) => s + (a.cost ?? 0), 0);
 
-  const first = pricesFor(segs[0].key);
-  const last = pricesFor(segs[segs.length - 1].key);
+  const first = cityPrices(segs[0].key);
+  const last = cityPrices(segs[segs.length - 1].key);
   let intercity = 0;
-  for (let i = 1; i < segs.length; i++) intercity += INTERCITY[`${segs[i - 1].key}-${segs[i].key}`] ?? 0;
+  for (let i = 1; i < segs.length; i++) intercity += intercityPrice(segs[i - 1].key, segs[i].key);
   const transport =
-    segs.reduce((sum, s) => sum + pricesFor(s.key).transport * s.days * people, 0) +
+    segs.reduce((sum, s) => sum + cityPrices(s.key).transport * s.days * people, 0) +
     (first.airportTaxi + last.airportTaxi) * cars +
     intercity * people;
 
-  const fees = COUNTRY_FEES[first.country];
-  const docs = fees.visa * people + (fees.insurance ? INSURANCE_PER_DAY * days * people : 0);
+  const fees = countryFees(first.country);
+  const docs = fees.visa * people + (fees.insurance ? priceTable().insurancePerDay * days * people : 0);
 
   const lines: CostLine[] = [
     { key: 'flight', usd: flightEach * people, estimate: trip.flightPrice === undefined },
@@ -104,6 +104,7 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
     nights,
     days,
     flightEach,
+    flightKind: trip.flightPrice === undefined ? 'estimate' : (trip.flightSource ?? 'manual'),
     hotelNight: nights ? hotel / nights / rooms : 0,
     visaEach: fees.visa,
     docsNote: fees.note,

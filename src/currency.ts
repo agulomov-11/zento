@@ -13,15 +13,30 @@ export type CurrencyInfo = {
   step: number;
 };
 
+/** Internet bo'lmaganda ishlatiladigan taxminiy kurslar */
+const FALLBACK = { uzs: 12700, rub: 82 };
+
 /**
- * Taxminiy kurslar. Narxlar bazada dollarda saqlanadi va shu kurs bilan ko'rsatiladi.
- * Backend ulanganda kunlik kurs bilan almashtiriladi.
+ * Kurslar. Narxlar bazada dollarda saqlanadi va shu kurs bilan ko'rsatiladi.
+ * Ilova ochilganda Markaziy bank kursi bilan yangilanadi (setRates).
  */
 export const CURRENCIES: CurrencyInfo[] = [
-  { code: "so'm", label: tk("So'm"), perUsd: 12700, step: 1000 },
+  { code: "so'm", label: tk("So'm"), perUsd: FALLBACK.uzs, step: 1000 },
   { code: 'USD', label: 'USD $', perUsd: 1, step: 1 },
-  { code: 'RUB', label: 'RUB ₽', perUsd: 82, step: 10 },
+  { code: 'RUB', label: 'RUB ₽', perUsd: FALLBACK.rub, step: 10 },
 ];
+
+/** Kunlik kurs: 1 dollar necha so'm va necha rubl */
+export type Rates = { uzs: number; rub: number; /** Kurs sanasi (YYYY-MM-DD) */ date: string };
+
+/** Yangi kurslarni qo'llaydi (null — taxminiy kurslarga qaytadi) */
+export function setRates(r: Rates | null) {
+  CURRENCIES[0].perUsd = r?.uzs ?? FALLBACK.uzs;
+  CURRENCIES[2].perUsd = r?.rub ?? FALLBACK.rub;
+}
+
+/** Kurslar yoki narx jadvali yangilanganda o'zgaradi — narx ko'rsatadigan komponentlar qayta chiziladi */
+export const RatesContext = createContext(0);
 
 export const DEFAULT_CURRENCY: CurrencyCode = "so'm";
 
@@ -61,5 +76,6 @@ export const CurrencyContext = createContext<CurrencyCode>(DEFAULT_CURRENCY);
 /** Komponentlar uchun: dollardagi narxni joriy valyutada formatlaydi */
 export function usePrice(): (usd: number) => string {
   const c = useContext(CurrencyContext);
+  useContext(RatesContext);
   return (usd: number) => formatPrice(usd, c);
 }

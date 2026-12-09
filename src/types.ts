@@ -83,6 +83,15 @@ export type Trip = {
   rooms?: number;
   /** Aviabilet: bir kishi uchun, borish-qaytish, dollarda (tanlangan reys yoki qo'lda) */
   flightPrice?: number;
+  /**
+   * Aviabilet narxi qayerdan: manual — qo'lda (hech qachon o'zgarmaydi), picked — tanlangan reys
+   * (flightId bo'yicha yangilanadi), auto — eng arzon reys (har tekshiruvda yangilanadi)
+   */
+  flightSource?: 'manual' | 'picked' | 'auto';
+  /** Tanlangan reys id (picked) */
+  flightId?: string;
+  /** Narx oxirgi marta qachon tekshirilgan (ms) */
+  flightCheckedAt?: number;
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };

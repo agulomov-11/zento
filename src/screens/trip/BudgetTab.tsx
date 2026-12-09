@@ -14,6 +14,7 @@ import { CATEGORIES, categoryInfo, formatDate, formatMoney, todayISO } from '../
 import { common } from './styles';
 import { tr, useI18n } from '../../i18n';
 import { activityTitle } from '../../i18n/data';
+import { useLive } from '../../store/live';
 
 type Props = {
   trip: Trip;
@@ -41,6 +42,7 @@ type Row = { kind: 'expense'; e: Expense; date: string } | { kind: 'activity'; a
  */
 export default function BudgetTab({ trip, city = null, dayCount, onChange }: Props) {
   useI18n();
+  useLive(); // kurs yangilansa — qayta chiziladi
   const [form, setForm] = useState<{ open: boolean; item: Expense | null }>({ open: false, item: null });
 
   const sum = budgetSummary(trip);

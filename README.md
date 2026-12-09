@@ -105,7 +105,10 @@ src/
 
 - **Server (Supabase):** jadvallar va funksiyalar `supabase/` papkasida, o'rnatish — [`supabase/README.md`](supabase/README.md). Server ulanmaguncha aviabiletlar "namuna" deb ko'rsatiladi.
 - **Hisoblar — Supabase Auth.** `.env` da server kalitlari bo'lsa, kirish va ro'yxatdan o'tish serverda, sayohatlar hisob bilan sinxronlanadi (`src/sync.ts`: eng yangi holat g'olib, o'chirilganlar belgilanadi). Kalitlar bo'lmasa (testlar, web namuna) — hisoblar qurilmada, parol tuz bilan SHA-256 orqali xeshlanadi.
-- **Valyuta kurslari taxminiy** (`src/currency.ts`), narxlar bazada AQSh dollarida.
+- **Narxlar bazada AQSh dollarida.** Ilova ochilganda (va fondan 30 daqiqadan keyin qaytganda) hammasi yangilanadi (`src/store/live.tsx`):
+  - **valyuta kursi** — Markaziy bank (cbu.uz), ochilmasa zaxira manba; internet bo'lmasa — oxirgi olingan kurs;
+  - **narx jadvali** — mehmonxona, ovqat, transport, viza: [`data/prices.json`](data/prices.json). Faylni GitHub'da o'zgartirish kifoya — ilovalar keyingi ochilishda yangi narxlarni oladi (APK yangilash shart emas);
+  - **aviabilet** — kelgusi safarlar uchun (ilova ochilganda 6 soatda bir, safar ochilganda 30 daqiqada bir): tanlangan reysning yangi narxi yoki eng arzon reys. Qo'lda kiritilgan narx o'zgarmaydi.
 - **Web'ni joylashtirish**: Expo Router bitta sahifali ilova (SPA). Server noma'lum yo'llarni (`/trip/...`, `/profile`) `index.html`ga yo'naltirishi kerak, aks holda sahifani yangilaganda 404 chiqadi.
 
 ## Telefonga o'rnatish (EAS Build)

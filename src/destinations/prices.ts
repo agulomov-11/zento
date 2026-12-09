@@ -1,7 +1,9 @@
+import bundled from '../../data/prices.json';
+
 /**
  * Safar narxini taxminiy hisoblash uchun shahar narxlari (dollarda, 2026-yil oxiri).
  * Uchta qiymat — sayohat uslubi bo'yicha: [tejamkor, o'rtacha, hashamatli].
- * Aniq narxlar emas: mo'ljal uchun. Mehmonxonalar bazasi kengaytirilganda aniqlashtiriladi.
+ * Aniq narxlar emas: mo'ljal uchun. Qiymatlar `data/prices.json` faylida.
  */
 export type Tiered = [number, number, number];
 
@@ -18,67 +20,78 @@ export type CityPrices = {
   country: CountryCode;
 };
 
-export type CountryCode = 'uz' | 'tr' | 'ae' | 'schengen' | 'gb' | 'kr' | 'ge' | 'az' | 'my' | 'th' | 'eg' | 'sa' | 'ru' | 'kz';
+/** Davlat kodi (viza va sug'urta uchun): uz, tr, ae, schengen, gb, ... */
+export type CountryCode = string;
+
+/** O'zbekiston fuqarosi uchun viza (bir kishi, taxminiy, xizmat haqi bilan) va sug'urta zarurmi */
+export type CountryFees = { visa: number; insurance: boolean; note: string };
 
 /**
- * O'zbekiston fuqarosi uchun viza (bir kishi, taxminiy, xizmat haqi bilan) va sug'urta zarurmi.
- * Hujjatlar bo'limi qo'shilganda aniqlashtiriladi.
+ * Narx jadvali — `data/prices.json`. Ilova bilan birga keladi (internetsiz ishlaydi) va har ochilganda
+ * GitHub'dagi eng yangi nusxasi yuklab olinadi (APK yangilamasdan narxlarni o'zgartirish mumkin).
  */
-export const COUNTRY_FEES: Record<CountryCode, { visa: number; insurance: boolean; note: string }> = {
-  uz: { visa: 0, insurance: false, note: '' },
-  tr: { visa: 0, insurance: true, note: 'Vizasiz (30 kungacha)' },
-  ae: { visa: 100, insurance: true, note: 'Turistik viza' },
-  schengen: { visa: 125, insurance: true, note: "Shengen vizasi, sug'urta majburiy" },
-  gb: { visa: 160, insurance: true, note: 'Buyuk Britaniya vizasi' },
-  kr: { visa: 60, insurance: true, note: 'Koreya vizasi' },
-  ge: { visa: 0, insurance: true, note: 'Vizasiz' },
-  az: { visa: 0, insurance: true, note: 'Vizasiz' },
-  my: { visa: 0, insurance: true, note: 'Vizasiz (30 kungacha)' },
-  th: { visa: 40, insurance: true, note: 'Elektron viza' },
-  eg: { visa: 25, insurance: true, note: 'Aeroportda viza' },
-  sa: { visa: 130, insurance: false, note: "Umra/turistik viza (sug'urta ichida)" },
-  ru: { visa: 0, insurance: true, note: 'Vizasiz' },
-  kz: { visa: 0, insurance: true, note: 'Vizasiz' },
+export type PriceTable = {
+  /** Jadval qachon yangilangan (YYYY-MM-DD) */
+  updated: string;
+  /** Sug'urta: bir kishi, bir kun */
+  insurancePerDay: number;
+  countries: Record<string, CountryFees>;
+  /** Bazada yo'q shahar uchun o'rtacha qiymatlar */
+  default: CityPrices;
+  /** Shaharlararo yo'l: bir kishi, bir tomonga ("madina-makka") */
+  intercity: Record<string, number>;
+  cities: Record<string, CityPrices>;
 };
-
-/** Sug'urta: bir kishi, bir kun */
-export const INSURANCE_PER_DAY = 1.5;
 
 /** Madina — Makka shahrining 1-hudud guruhi, lekin narxlari alohida */
 export const MADINA = 'madina';
 
-export const CITY_PRICES: Record<string, CityPrices> = {
-  istanbul: { hotel: [45, 95, 220], food: [20, 40, 80], transport: 5, airportTaxi: 35, country: 'tr' },
-  antalya: { hotel: [40, 85, 200], food: [18, 35, 70], transport: 6, airportTaxi: 30, country: 'tr' },
-  dubai: { hotel: [60, 130, 320], food: [25, 50, 110], transport: 8, airportTaxi: 30, country: 'ae' },
-  samarqand: { hotel: [30, 60, 130], food: [8, 15, 30], transport: 3, airportTaxi: 5, country: 'uz' },
-  buxoro: { hotel: [30, 60, 120], food: [8, 15, 30], transport: 2, airportTaxi: 5, country: 'uz' },
-  xiva: { hotel: [25, 50, 100], food: [7, 13, 25], transport: 2, airportTaxi: 10, country: 'uz' },
-  parij: { hotel: [110, 200, 450], food: [40, 70, 140], transport: 8, airportTaxi: 60, country: 'schengen' },
-  rim: { hotel: [90, 170, 380], food: [35, 60, 120], transport: 7, airportTaxi: 55, country: 'schengen' },
-  london: { hotel: [120, 220, 480], food: [40, 75, 150], transport: 12, airportTaxi: 80, country: 'gb' },
-  xelsinki: { hotel: [90, 160, 300], food: [35, 60, 120], transport: 8, airportTaxi: 45, country: 'schengen' },
-  barselona: { hotel: [90, 170, 380], food: [35, 60, 120], transport: 7, airportTaxi: 40, country: 'schengen' },
-  seul: { hotel: [55, 110, 260], food: [20, 40, 80], transport: 6, airportTaxi: 60, country: 'kr' },
-  tbilisi: { hotel: [30, 65, 160], food: [12, 25, 50], transport: 3, airportTaxi: 15, country: 'ge' },
-  boku: { hotel: [40, 80, 200], food: [15, 30, 60], transport: 4, airportTaxi: 20, country: 'az' },
-  kualalumpur: { hotel: [30, 70, 170], food: [12, 25, 55], transport: 5, airportTaxi: 25, country: 'my' },
-  bangkok: { hotel: [30, 70, 180], food: [10, 22, 50], transport: 5, airportTaxi: 20, country: 'th' },
-  sharm: { hotel: [40, 90, 220], food: [15, 30, 60], transport: 6, airportTaxi: 15, country: 'eg' },
-  makka: { hotel: [70, 160, 400], food: [15, 30, 60], transport: 6, airportTaxi: 60, country: 'sa' },
-  [MADINA]: { hotel: [50, 110, 260], food: [15, 30, 60], transport: 5, airportTaxi: 25, country: 'sa' },
-  moskva: { hotel: [50, 100, 250], food: [20, 40, 80], transport: 5, airportTaxi: 35, country: 'ru' },
-  olmaota: { hotel: [40, 80, 180], food: [15, 30, 60], transport: 4, airportTaxi: 12, country: 'kz' },
-};
+const num = (x: unknown, max: number): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= max;
+const tiered = (x: unknown): x is Tiered => Array.isArray(x) && x.length === 3 && x.every((v) => num(v, 5000));
+const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 
-/** Bazada yo'q shahar uchun o'rtacha qiymatlar */
-export const DEFAULT_PRICES: CityPrices = {
-  hotel: [50, 100, 240],
-  food: [20, 35, 70],
-  transport: 5,
-  airportTaxi: 30,
-  country: 'tr',
-};
+function cityOk(x: unknown): x is CityPrices {
+  if (!obj(x)) return false;
+  return tiered(x.hotel) && tiered(x.food) && num(x.transport, 500) && num(x.airportTaxi, 1000) && typeof x.country === 'string';
+}
+function feesOk(x: unknown): x is CountryFees {
+  return obj(x) && num(x.visa, 2000) && typeof x.insurance === 'boolean' && typeof x.note === 'string';
+}
+function pick<T>(x: unknown, ok: (v: unknown) => v is T): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (obj(x)) for (const [k, v] of Object.entries(x)) if (ok(v)) out[k] = v;
+  return out;
+}
 
-/** Shaharlararo yo'l: bir kishi, bir tomonga (Umra: Haramayn poyezdi Madina ↔ Makka) */
-export const INTERCITY: Record<string, number> = { 'madina-makka': 60, 'makka-madina': 60 };
+/**
+ * Yuklab olingan jadvalni tekshiradi va ilovadagi jadval ustiga qo'yadi: noto'g'ri yozuvlar tashlab
+ * yuboriladi, yo'q shaharlar ilovadagidan olinadi. Umuman yaroqsiz bo'lsa — null.
+ */
+export function parsePriceTable(x: unknown, base?: PriceTable): PriceTable | null {
+  if (!obj(x) || typeof x.updated !== 'string') return null;
+  const cities = pick(x.cities, cityOk);
+  if (!base && !Object.keys(cities).length) return null;
+  return {
+    updated: x.updated,
+    insurancePerDay: num(x.insurancePerDay, 100) ? x.insurancePerDay : (base?.insurancePerDay ?? 1.5),
+    countries: { ...base?.countries, ...pick(x.countries, feesOk) },
+    default: cityOk(x.default) ? x.default : (base?.default ?? Object.values(cities)[0]),
+    intercity: { ...base?.intercity, ...pick(x.intercity, (v): v is number => num(v, 2000)) },
+    cities: { ...base?.cities, ...cities },
+  };
+}
+
+/** Ilova bilan birga kelgan jadval */
+export const BUNDLED_PRICES: PriceTable = parsePriceTable(bundled)!;
+
+let active = BUNDLED_PRICES;
+
+/** Yangi jadvalni qo'llaydi (null — ilovadagisiga qaytadi) */
+export function setPriceTable(t: PriceTable | null) {
+  active = t ?? BUNDLED_PRICES;
+}
+export const priceTable = () => active;
+
+export const cityPrices = (key: string): CityPrices => active.cities[key] ?? active.default;
+export const countryFees = (code: string): CountryFees => active.countries[code] ?? { visa: 0, insurance: true, note: '' };
+export const intercityPrice = (from: string, to: string) => active.intercity[`${from}-${to}`] ?? 0;

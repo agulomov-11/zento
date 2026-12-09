@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CurrencyContext, normCurrency } from '../currency';
 import { matchCity } from '../planner';
@@ -10,6 +10,8 @@ import DayChips from './trip/DayChips';
 import PackingTab from './trip/PackingTab';
 import { useTripPrayers } from '../hooks/useTripPrayers';
 import { usePrayersSetting } from '../store/settings';
+import { useLive } from '../store/live';
+import { CHECK_ON_OPEN } from '../flightRefresh';
 import { isUmraCity } from '../umra';
 import PlanTab from './trip/PlanTab';
 import RouteTab from './trip/RouteTab';
@@ -52,6 +54,16 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
   // Namoz vaqtlari: Umra safarida doim, boshqa safarlarda — sozlamada yoqilgan bo'lsa
   const prayersOn = usePrayersSetting() || isUmraCity(city);
   const prayers = useTripPrayers(trip, city, prayersOn, onChange);
+  // Safar ochilganda (va sanalari o'zgarganda) — aviabilet narxi yangilanadi (oxirgi tekshiruvdan 30 daqiqa o'tgan bo'lsa)
+  const { checkTripFlight } = useLive();
+  const tripRef = useRef(trip);
+  useEffect(() => {
+    tripRef.current = trip;
+  }, [trip]);
+  const flightKey = `${trip.id}|${trip.startDate}|${trip.endDate}|${trip.destination}`;
+  useEffect(() => {
+    checkTripFlight(tripRef.current, CHECK_ON_OPEN);
+  }, [flightKey, checkTripFlight]);
   const dayActivities = trip.activities.filter((a) => a.date === day).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
 
   return (

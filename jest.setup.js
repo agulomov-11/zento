@@ -8,3 +8,6 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 jest.mock('@expo/vector-icons/Feather', () => require('./jest.icon-mock'));
 jest.mock('@expo/vector-icons/FontAwesome', () => require('./jest.icon-mock'));
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => require('./jest.icon-mock'));
+
+// Testlar internetga chiqmaydi: kerak bo'lsa test o'z fetch'ini beradi
+global.fetch = jest.fn(() => Promise.reject(new Error('offline in tests')));

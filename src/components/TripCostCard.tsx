@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { currencyInfo, fromUsd, toUsd } from '../currency';
 import { City } from '../destinations/types';
 import { tr, useI18n } from '../i18n';
 import { STYLE_INFO } from '../planner';
+import { useLive } from '../store/live';
 import { useDepartureCode } from '../store/settings';
 import { colors } from '../theme';
 import { CostKey, CostLine, roomsOf, travelersOf, tripCost } from '../tripCost';
@@ -12,6 +13,23 @@ import { formatMoney, parseAmount } from '../utils';
 import { Button, Card, Field, Icon, Sheet } from './ui';
 
 type Props = { trip: Trip; city: City | null; onChange: (t: Trip) => void };
+
+const FLIGHT_KIND: Record<'estimate' | 'auto' | 'picked' | 'manual', () => string> = {
+  estimate: () => tr('taxminiy'),
+  auto: () => tr('eng arzon reys'),
+  picked: () => tr('tanlangan reys'),
+  manual: () => tr('siz kiritgan'),
+};
+
+/** "hozirgina", "5 daqiqa oldin", "3 soat oldin", "2 kun oldin" */
+export function ago(at: number, now = Date.now()): string {
+  const min = Math.max(0, Math.round((now - at) / 60_000));
+  if (min < 1) return tr('hozirgina');
+  if (min < 60) return tr('{n} daqiqa oldin', { n: min });
+  const h = Math.round(min / 60);
+  if (h < 24) return tr('{n} soat oldin', { n: h });
+  return tr('{n} kun oldin', { n: Math.round(h / 24) });
+}
 
 const ICON: Record<CostKey, string> = { flight: '✈️', hotel: '🏨', food: '🍽️', sights: '🎟️', transport: '🚕', docs: '🛂' };
 
@@ -22,6 +40,7 @@ const ICON: Record<CostKey, string> = { flight: '✈️', hotel: '🏨', food: '
 export default function TripCostCard({ trip, city, onChange }: Props) {
   useI18n();
   const from = useDepartureCode();
+  useLive(); // kurs yoki narx jadvali yangilansa — qayta hisoblanadi
   const [flightSheet, setFlightSheet] = useState(false);
   const people = travelersOf(trip);
   const rooms = roomsOf(trip);
@@ -42,9 +61,7 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
     if (!cost) return '';
     switch (l.key) {
       case 'flight':
-        return l.usd
-          ? `${people} × ${money(cost.flightEach)}${l.estimate ? ` · ${tr('taxminiy')}` : ''}`
-          : tr("Uchish shahringizning o'zi");
+        return l.usd ? `${people} × ${money(cost.flightEach)} · ${FLIGHT_KIND[cost.flightKind]()}` : tr("Uchish shahringizning o'zi");
       case 'hotel':
         return tr('{n} kecha × {r} xona · {price}/kecha', { n: cost.nights, r: rooms, price: money(cost.hotelNight) });
       case 'food':
@@ -130,6 +147,7 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
               </Text>
             )}
             <Text style={st.hint}>{tr("Narxlar taxminiy — mo'ljal uchun. Aviabilet narxini bosib o'zgartirish mumkin.")}</Text>
+            <Updated trip={trip} />
           </View>
         </>
       )}
@@ -138,12 +156,51 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
         <FlightPrice
           trip={trip}
           onSave={(usd) => {
-            onChange({ ...trip, flightPrice: usd });
+            // Qo'lda kiritilgan narx internetdan yangilanmaydi; bo'sh — yana avtomatik
+            onChange({
+              ...trip,
+              flightPrice: usd,
+              flightSource: usd === undefined ? undefined : 'manual',
+              flightId: undefined,
+              flightCheckedAt: undefined,
+            });
             setFlightSheet(false);
           }}
         />
       </Sheet>
     </Card>
+  );
+}
+
+/** Kurs va narxlar qachon yangilangani, "Yangilash" tugmasi */
+function Updated({ trip }: { trip: Trip }) {
+  const live = useLive();
+  const info = currencyInfo(trip.currency);
+  const at = Math.max(live.rates?.at ?? 0, live.pricesAt ?? 0, trip.flightCheckedAt ?? 0);
+  const parts = [
+    info.code === 'USD'
+      ? ''
+      : tr('1$ = {rate}', { rate: formatMoney(info.code === 'RUB' ? info.perUsd : Math.round(info.perUsd), info.code) }) +
+        (live.rates ? ` (${tr('Markaziy bank')})` : ''),
+    at ? tr('yangilandi {ago}', { ago: ago(at) }) : tr('internetdan hali olinmadi'),
+  ].filter(Boolean);
+  return (
+    <View style={st.updated}>
+      <Icon name="clock" size={13} color={colors.muted} />
+      <Text style={st.updatedText}>{parts.join(' · ')}</Text>
+      {live.refreshing ? (
+        <ActivityIndicator size="small" color={colors.primary} />
+      ) : (
+        <Pressable
+          onPress={() => live.refreshNow(trip)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={tr('Narxlarni yangilash')}
+        >
+          <Text style={st.refresh}>{tr('Yangilash')}</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -258,4 +315,7 @@ const st = StyleSheet.create({
   perValue: { fontSize: 15, fontWeight: '700', color: colors.text },
   budget: { fontSize: 14, fontWeight: '700', marginTop: 4 },
   hint: { fontSize: 12, color: colors.muted, marginTop: 6, lineHeight: 17 },
+  updated: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+  updatedText: { flex: 1, fontSize: 12, color: colors.muted },
+  refresh: { fontSize: 13, fontWeight: '700', color: colors.primary },
 });
