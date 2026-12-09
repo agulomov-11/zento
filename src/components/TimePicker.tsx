@@ -227,7 +227,7 @@ function PickerBody({ onClose, targets, initialKey, onConfirm, dates, clearLabel
             accessibilityRole="button"
             accessibilityLabel={typing ? tr('Siferblat') : tr('Klaviatura')}
           >
-            <Icon name={typing ? 'clock' : 'type'} size={22} color={colors.text} />
+            {typing ? <Icon name="clock" size={24} color={colors.text} /> : <KeyboardGlyph />}
           </Pressable>
           <View style={{ flex: 1 }} />
           {clearLabel ? (
@@ -244,6 +244,30 @@ function PickerBody({ onClose, targets, initialKey, onConfirm, dates, clearLabel
         </View>
       </View>
     </Backdrop>
+  );
+}
+
+/** Klaviatura belgisi (Feather to'plamida yo'q): ramka ichida tugmachalar */
+function KeyboardGlyph() {
+  const key = (w = 3) => <View style={{ width: w, height: 3, borderRadius: 1, backgroundColor: colors.text }} />;
+  return (
+    <View style={st.kbd}>
+      <View style={st.kbdRow}>
+        {key()}
+        {key()}
+        {key()}
+        {key()}
+        {key()}
+      </View>
+      <View style={st.kbdRow}>
+        {key()}
+        {key()}
+        {key()}
+        {key()}
+        {key()}
+      </View>
+      <View style={st.kbdRow}>{key(13)}</View>
+    </View>
   );
 }
 
@@ -504,6 +528,8 @@ export function TimeField({
 }
 
 const st = StyleSheet.create({
+  kbd: { width: 26, height: 18, borderRadius: 4, borderWidth: 1.8, borderColor: colors.text, justifyContent: 'center', gap: 2 },
+  kbdRow: { flexDirection: 'row', justifyContent: 'center', gap: 1.5 },
   backdrop: { flex: 1, backgroundColor: 'rgba(20,20,50,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   card: { width: '100%', maxWidth: 380, backgroundColor: colors.card, borderRadius: 28, padding: 20 },
   title: { textAlign: 'center', fontSize: 16, fontWeight: '700', color: colors.muted },
