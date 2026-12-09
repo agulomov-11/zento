@@ -94,8 +94,8 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
 }
 
 const st = StyleSheet.create({
-  tabs: { flexDirection: 'row', backgroundColor: colors.card, margin: 12, marginBottom: 0, padding: 5, borderRadius: 999, gap: 4 },
-  tab: { flex: 1, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
+  tabs: { flexDirection: 'row', backgroundColor: colors.card, marginHorizontal: 12, marginTop: 8, padding: 4, borderRadius: 999, gap: 4 },
+  tab: { flex: 1, paddingVertical: 8, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
   tabActive: { backgroundColor: colors.primary },
   tabText: { fontSize: 14, color: colors.muted, fontWeight: '700' },
   tabTextActive: { color: '#fff' },

@@ -33,19 +33,19 @@ export default function DayChips({ days, selected, activities, onSelect }: Props
 }
 
 const st = StyleSheet.create({
-  days: { paddingHorizontal: 12, paddingVertical: 12, gap: 8 },
+  days: { paddingHorizontal: 12, paddingVertical: 8, gap: 6 },
   dayChip: {
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 18,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderRadius: 14,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
-    minWidth: 76,
+    minWidth: 64,
   },
   dayChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  dayNum: { fontWeight: '700', color: colors.text, fontSize: 14 },
-  dayDate: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, marginTop: 4 },
+  dayNum: { fontWeight: '700', color: colors.text, fontSize: 13 },
+  dayDate: { fontSize: 11, color: colors.muted, marginTop: 1 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, marginTop: 3 },
 });

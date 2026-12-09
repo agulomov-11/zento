@@ -13,12 +13,15 @@ export default function FadeInPhoto({
   source,
   photoKey,
   onLoad,
+  onFail,
   tone = 'dark',
   testID,
 }: {
   source: ImageSourcePropType;
   photoKey: string;
   onLoad?: () => void;
+  /** Hamma urinishlardan keyin ham yuklanmasa (internet yo'q yoki rasm to'silgan) */
+  onFail?: () => void;
   /** Fon: qorong'i (ustida oq yozuv bo'lsa) yoki och (oddiy kartochkada) */
   tone?: 'dark' | 'light';
   testID?: string;
@@ -55,7 +58,11 @@ export default function FadeInPhoto({
         style={[st.img, { opacity }]}
         resizeMode="cover"
         onLoad={loaded}
-        onError={() => setFailed(true)}
+        onError={() => {
+          setFailed(true);
+          // Oxirgi urinish ham bo'lmadi
+          if (attempt >= 2) onFail?.();
+        }}
       />
     </>
   );

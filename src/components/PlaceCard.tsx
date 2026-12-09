@@ -41,8 +41,10 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
   useI18n();
   const formatUsd = usePrice();
   const [open, setOpen] = useState(false);
+  // Rasm ochilmasa (internet yo'q) — bo'sh kulrang quti o'rniga ixcham kartochka
+  const [broken, setBroken] = useState(false);
   const k = kindStyle(place);
-  const photo = PLACE_PHOTOS[place.id];
+  const photo = broken ? undefined : PLACE_PHOTOS[place.id];
   const dim = selected === false;
   const desc = placeDesc(place);
   const tip = note ?? placeTip(place);
@@ -54,16 +56,10 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
       accessibilityRole={selected !== undefined ? 'checkbox' : undefined}
       accessibilityState={selected !== undefined ? { checked: selected } : undefined}
     >
-      <View style={[st.photo, !photo && { backgroundColor: k.bg, height: 96 }]}>
-        {photo ? (
-          <FadeInPhoto source={{ uri: photo.url }} photoKey={photo.url} tone="light" />
-        ) : (
-          <View style={[StyleSheet.absoluteFill, st.center]}>
-            <Icon name={k.icon} size={34} color={k.color} />
-          </View>
-        )}
-        {dim && <View style={[StyleSheet.absoluteFill, st.dim]} />}
-        <View style={st.topRow}>
+      <View style={photo ? st.photo : st.plainTop}>
+        {photo ? <FadeInPhoto source={{ uri: photo.url }} photoKey={photo.url} tone="light" onFail={() => setBroken(true)} /> : null}
+        {dim && photo && <View style={[StyleSheet.absoluteFill, st.dim]} />}
+        <View style={photo ? st.topRow : st.topRowPlain}>
           <View style={st.chips}>
             {time ? (
               <View style={st.timeChip}>
@@ -132,10 +128,12 @@ const st = StyleSheet.create({
     ...shadow,
   },
   cardOn: { borderColor: colors.primary },
-  photo: { height: 150, backgroundColor: '#E2E2F0', overflow: 'hidden' },
+  photo: { height: 140, backgroundColor: '#E2E2F0', overflow: 'hidden' },
+  plainTop: { paddingHorizontal: 12, paddingTop: 12 },
   center: { alignItems: 'center', justifyContent: 'center' },
   dim: { backgroundColor: 'rgba(255,255,255,0.45)' },
   topRow: { position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  topRowPlain: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   timeChip: {
     flexDirection: 'row',
