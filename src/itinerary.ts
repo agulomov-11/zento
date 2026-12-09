@@ -14,7 +14,7 @@
  *  4. Kun ichida yo'l mehmonxonadan boshlanib eng yaqin joyga qarab yuradi (ertalabgi joylar oldin,
  *     kechki joylar oxirida). Tushlik va kechki ovqat — o'sha paytda turgan joyga eng yaqin restoran.
  */
-import { AIRPORTS, PLACE_GEO } from './destinations/geo';
+import { cityAirport, PLACE_GEO } from './destinations/geo';
 import { BudgetStyle, City, MealType, Place } from './destinations/types';
 import {
   computePace,
@@ -75,7 +75,7 @@ function cityGeo(city: City): Geo {
   }
   const inner = city.places.filter((p) => PLACE_GEO[p.id] && !isFar(city, p)).map((p) => PLACE_GEO[p.id]);
   const all = [...byArea.values()].flat();
-  const center = inner.length ? mean(inner) : all.length ? mean(all) : (AIRPORTS[city.id]?.pos ?? [0, 0]);
+  const center = inner.length ? mean(inner) : all.length ? mean(all) : (cityAirport(city) ?? [0, 0]);
   const areas = new Map<string, LatLng>();
   byArea.forEach((pts, a) => areas.set(a, mean(pts)));
   const geo = { center, areas };
@@ -100,7 +100,7 @@ function cityCenter(city: City): LatLng {
   const hit = centerCache.get(city.id);
   if (hit) return hit;
   const pts = city.places.filter((p) => p.area !== 'Atrof' && PLACE_GEO[p.id]).map((p) => PLACE_GEO[p.id]);
-  const c = pts.length ? mean(pts) : (AIRPORTS[city.id]?.pos ?? [0, 0]);
+  const c = pts.length ? mean(pts) : (cityAirport(city) ?? [0, 0]);
   centerCache.set(city.id, c);
   return c;
 }
@@ -151,7 +151,10 @@ export function recommendHotelArea(city: City, selected: Place[]): string {
 }
 
 /** Kun turi: rejani tushuntirish uchun */
-export type DayKind = 'arrival' | 'city' | 'far' | 'departure' | 'rest';
+export type DayKind = 'arrival' | 'city' | 'far' | 'departure' | 'rest' | 'transfer' | 'umra';
+
+/** Bosqichli safarda bitta bosqichning mehmonxonasi (masalan, Madina va Makka) */
+export type Stay = { region: number; area: string; start: string; end: string };
 
 export type ItineraryDay = DayPlan & {
   kind: DayKind;
@@ -168,6 +171,8 @@ export type Itinerary = {
   days: ItineraryDay[];
   /** Vaqt yetmagani (yoki o'sha kunlari yopiqligi) uchun rejaga sig'magan joylar */
   leftover: Place[];
+  /** Bosqichli safar (Umra) bo'lsa — har bosqichning mehmonxonasi */
+  stays?: Stay[];
 };
 
 /** Bir kunda ovqatlarsiz sayr uchun qancha daqiqa bor */
@@ -185,15 +190,28 @@ const BEFORE_FLIGHT = 120; // aeroportda bo'lish kerak (reysdan oldin)
 const AFTER_LANDING = 45; // pasport, yuk
 const CHECK_IN = 30; // mehmonxonaga joylashish
 
+/** Kelish yoki ketish nuqtasi: aeroport o'rniga vokzal (masalan, Haramayn poyezdi) */
+export type Gate = { pos: LatLng; station: true };
+
 export type ItineraryInput = {
   trip: PlanInput & { hotelArea?: string };
   city: City;
   /** Foydalanuvchi tanlagan joylar (id) */
   selected: string[];
+  /** Birinchi kuni qayerga yetib kelinadi (berilmasa — aeroport) */
+  arrive?: Gate;
+  /** Oxirgi kuni qayerdan ketiladi (berilmasa — aeroport) */
+  leave?: Gate;
+  /** Ayrim kunlarda sayr oralig'ini qisqartirish (daqiqa): masalan, Umra kechasi yoki Vido' tavofi uchun */
+  clip?: Record<string, { start?: number; end?: number }>;
 };
 
+/** Poyezdga: vokzalda 45 daqiqa oldin; poyezddan tushgach — 15 daqiqa */
+const BEFORE_TRAIN = 45;
+const AFTER_TRAIN = 15;
+
 /** Tanlangan joylardan butun sayohat rejasini tuzadi (faqat o'z rejasi yo'q kunlarga) */
-export function buildItinerary({ trip, city, selected }: ItineraryInput): Itinerary {
+export function buildItinerary({ trip, city, selected, arrive, leave, clip }: ItineraryInput): Itinerary {
   const style: BudgetStyle = trip.style ?? 2;
   const planned = plannedPlaceIds(trip);
   const chosen = selected
@@ -202,8 +220,11 @@ export function buildItinerary({ trip, city, selected }: ItineraryInput): Itiner
   const hotelRecommended = !trip.hotelArea || !hotelAreas(city).includes(trip.hotelArea);
   const hotelArea = hotelRecommended ? recommendHotelArea(city, chosen) : (trip.hotelArea as string);
   const hotel = areaPos(city, hotelArea);
-  const airport = AIRPORTS[city.id]?.pos ?? hotel;
-  const airportMin = travelMin(airport, hotel);
+  const airport = cityAirport(city) ?? hotel;
+  const airportMin = travelMin(arrive?.pos ?? airport, hotel);
+  const leaveMin = travelMin(leave?.pos ?? airport, hotel);
+  const afterLanding = arrive ? AFTER_TRAIN : AFTER_LANDING;
+  const beforeLeaving = leave ? BEFORE_TRAIN : BEFORE_FLIGHT;
 
   const first = firstPlannableDay(trip);
   const days = first ? tripDays(trip.startDate, trip.endDate).filter((d) => d >= first && !hasOwnPlan(trip, d)) : [];
@@ -215,8 +236,10 @@ export function buildItinerary({ trip, city, selected }: ItineraryInput): Itiner
     let end = DAY_END;
     const arr = toMinutes(trip.arrival);
     const dep = toMinutes(trip.departure);
-    if (d === trip.startDate && arr !== null) start = Math.max(start, arr + AFTER_LANDING + airportMin + CHECK_IN);
-    if (d === trip.endDate && dep !== null) end = Math.min(end, dep - BEFORE_FLIGHT - airportMin);
+    if (d === trip.startDate && arr !== null) start = Math.max(start, arr + afterLanding + airportMin + CHECK_IN);
+    if (d === trip.endDate && dep !== null) end = Math.min(end, dep - beforeLeaving - leaveMin);
+    if (clip?.[d]?.start !== undefined) start = Math.max(start, clip[d].start as number);
+    if (clip?.[d]?.end !== undefined) end = Math.min(end, clip[d].end as number);
     return { start, end: Math.max(start, end) };
   };
   const slots = days.map((date) => {
@@ -398,7 +421,11 @@ export function buildItinerary({ trip, city, selected }: ItineraryInput): Itiner
     const sights = r.items.filter((i) => !i.meal).map((i) => i.place);
     const notes: string[] = [];
     if (s.kind === 'arrival') {
-      notes.push(tr('Aeroportdan mehmonxonaga ~{min} daqiqa, joylashib olgach — mehmonxona yaqinidagi joylar.', { min: airportMin }));
+      notes.push(
+        arrive
+          ? tr('Vokzaldan mehmonxonaga ~{min} daqiqa.', { min: airportMin })
+          : tr('Aeroportdan mehmonxonaga ~{min} daqiqa, joylashib olgach — mehmonxona yaqinidagi joylar.', { min: airportMin }),
+      );
     }
     if (s.kind === 'far' && sights.length) {
       const farStop = sights.find((p) => isFar(city, p));
@@ -407,7 +434,11 @@ export function buildItinerary({ trip, city, selected }: ItineraryInput): Itiner
       if (r.mealsSkipped) notes.push(tr("Tushlik — o'sha yerdagi mahalliy kafeda."));
     }
     if (s.kind === 'departure') {
-      notes.push(tr('Reysdan oldin: mehmonxonadan aeroportga ~{min} daqiqa, aeroportda 2 soat oldin bo‘ling.', { min: airportMin }));
+      notes.push(
+        leave
+          ? tr('Poyezddan oldin: mehmonxonadan vokzalga ~{min} daqiqa, vokzalda 45 daqiqa oldin bo‘ling.', { min: leaveMin })
+          : tr('Reysdan oldin: mehmonxonadan aeroportga ~{min} daqiqa, aeroportda 2 soat oldin bo‘ling.', { min: leaveMin }),
+      );
     }
     if (!sights.length && (s.kind === 'city' || s.kind === 'far'))
       notes.push(tr("Bo'sh kun: dam olish, xarid yoki yoqqan joyga qayta borish."));

@@ -278,3 +278,7 @@ export const REGION_AIRPORTS: Record<string, Airport[]> = {
 
 /** Shahar guruhining aeroporti (guruh bo'lmasa — shaharning asosiy aeroporti) */
 export const airportFor = (cityId: string, region = 0): Airport | undefined => REGION_AIRPORTS[cityId]?.[region] ?? AIRPORTS[cityId];
+
+/** Shahar (yoki uning qismi — City.base) aeroporti nuqtasi */
+export const cityAirport = (city: { id: string; base?: { id: string; region: number } }): [number, number] | undefined =>
+  airportFor(city.base?.id ?? city.id, city.base?.region ?? 0)?.pos;

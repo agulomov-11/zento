@@ -1574,4 +1574,19 @@ export const PLACES_EN: Record<string, PlaceTr> = {
   'bcn-gracia-cafe': ['Gràcia cafés', null, 'Local cafés and bakeries.'],
   'bcn-gracia-tapas': ['Gràcia tapas bars', null, 'Cheap tapas on small squares.'],
   'bcn-montjuic-cafe': ['Montjuïc cafés', null, 'Cafés by the museums and gardens.'],
+  'umra-ehrom': ['Ghusl, ihram and intention', null, 'Ghusl and ihram at the hotel; two rakʿahs, then the Umrah intention and talbiyah.'],
+  'umra-tavof': ['Umrah: tawaf, two rakʿahs and Zamzam', null, 'Seven circuits of the Kaaba, two rakʿahs behind Maqam Ibrahim, Zamzam.'],
+  'umra-say': ['Umrah: saʿy between Safa and Marwa', null, 'Seven times: start at Safa and finish at Marwa.'],
+  'umra-soch': ['Cutting the hair — Umrah complete', null, 'Men shave or shorten, women trim a little from the ends. This ends ihram.'],
+  'umra-vido': ['Farewell tawaf', null, 'The last tawaf before leaving Mecca.'],
+  'train-madina-makka': [
+    'Haramain train: Medina → Mecca',
+    null,
+    'About 2 h 20 min. Book on sar.hhr.sa in advance and pick a time that suits you.',
+  ],
+  'train-makka-madina': [
+    'Haramain train: Mecca → Medina',
+    null,
+    'About 2 h 20 min. Book on sar.hhr.sa in advance and pick a time that suits you.',
+  ],
 };

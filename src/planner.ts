@@ -7,6 +7,7 @@
  *   ulgurganiga qarab o'zgaradi. Ulgurilmagan joylar keyingi kunga o'tkaziladi.
  * - Tushlik va kechki ovqat byudjet uslubiga mos joylardan tanlanadi.
  */
+import { RITES } from './destinations/rites';
 import { CITIES } from './destinations/data';
 import { BudgetStyle, City, MealType, Place } from './destinations/types';
 import { Activity, Trip } from './types';
@@ -97,7 +98,7 @@ export function matchCity(destination: string): City | null {
 
 export const cityById = (id: string) => CITIES.find((c) => c.id === id) ?? null;
 
-export const placeById = (city: City, id: string) => city.places.find((p) => p.id === id) ?? null;
+export const placeById = (city: City, id: string) => city.places.find((p) => p.id === id) ?? RITES[id] ?? null;
 
 // ───────────── Temp (kuniga nechta ish) ─────────────
 

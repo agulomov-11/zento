@@ -15,6 +15,9 @@ export const MADINA = 1;
 
 export type UmraStart = 'madina' | 'makka';
 
+/** Umra amallari ichida bajariladigan joylar: bosqichli Umra rejasida alohida taklif qilinmaydi */
+export const UMRA_COVERED = ['mak-safa'];
+
 export const isUmraCity = (city: City | null | undefined) => city?.id === UMRA_CITY;
 
 /** Safar qaysi shahardan boshlanadi (bosqichlar bo'lmasa — Makka) */

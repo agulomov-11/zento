@@ -80,4 +80,6 @@ export type City = {
    */
   regions?: string[][];
   places: Place[];
+  /** Shaharning uzoq qismi alohida "shahar" sifatida (masalan, Madina): asl shahar va guruh indeksi */
+  base?: { id: string; region: number };
 };

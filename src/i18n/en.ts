@@ -953,4 +953,18 @@ export const EN: Record<string, string> = {
   'Madinaga bormasangiz — butun safar Makkada.': 'Without Medina, the whole trip is in Mecca.',
   Kamaytirish: 'Decrease',
   "Ko'paytirish": 'Increase',
+  'Kech keldingiz: dam oling, Umra ertaga bomdoddan keyin.': 'You arrive late: rest tonight and perform Umrah tomorrow after Fajr.',
+  "Ehrom — uchishdan oldin, miqotga yetmasdan (samolyotda e'lon qilinadi).":
+    'Ihram goes on before the flight, before crossing the miqat (announced on board).',
+  "Poyezd miqotda to'xtamaydi: niyat jo'nashdan oldin yoki darhol keyin.":
+    'The train does not stop at the miqat: make the intention just before or right after departure.',
+  'Vokzaldan mehmonxonaga ~{min} daqiqa.': 'About {min} minutes from the station to the hotel.',
+  'Poyezddan oldin: mehmonxonadan vokzalga ~{min} daqiqa, vokzalda 45 daqiqa oldin bo‘ling.':
+    'Before the train: about {min} minutes from the hotel to the station; be there 45 minutes early.',
+  "O'tish kuni": 'Transfer day',
+  Umra: 'Umrah',
+  'Madinada — Masjid an-Nabaviy yonida, Makkada — Masjid al-Haram yonida: har kuni yo‘l shu yerdan boshlanadi.':
+    'In Medina near Masjid an-Nabawi, in Mecca near Masjid al-Haram: each day starts from there.',
+  'Madina ({dates}): mehmonxona — {area} yonida.': 'Medina ({dates}): hotel near {area}.',
+  'Makka ({dates}): mehmonxona — {area} yonida.': 'Mecca ({dates}): hotel near {area}.',
 };

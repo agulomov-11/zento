@@ -3,11 +3,12 @@ import { Pressable, type ScrollViewInstance, StyleSheet, Text, View } from 'reac
 import { City, Place } from '../destinations/types';
 import { usePrice } from '../currency';
 import { DayPlan, fitsStyle, MEAL_LABEL, plannedPlaceIds } from '../planner';
-import { buildItinerary, DayKind, demand, hotelAreas, isFar, Itinerary, sightMinutes } from '../itinerary';
+import { DayKind, demand, hotelAreas, isFar, Itinerary, sightMinutes } from '../itinerary';
+import { buildTripItinerary } from '../umraPlan';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
 import { Trip } from '../types';
-import { formatDate, normTime, tripDays } from '../utils';
+import { formatDate, formatRange, normTime, tripDays } from '../utils';
 import FlightList from './FlightList';
 import FlightTimes from './FlightTimes';
 import { dayOf, Flight, hhmm } from '../flights';
@@ -15,7 +16,17 @@ import { useDepartureCode } from '../store/settings';
 import { Button, Icon, IconName, ProgressBar, Sheet } from './ui';
 import { tr, tk, useI18n } from '../i18n';
 import { cityName, placeName } from '../i18n/data';
-import { isUmraCity, madinaNights, suggestedMadinaNights, tripNights, umraStart, UmraStart, umraStops } from '../umra';
+import {
+  isUmraCity,
+  MADINA,
+  UMRA_COVERED,
+  madinaNights,
+  suggestedMadinaNights,
+  tripNights,
+  umraStart,
+  UmraStart,
+  umraStops,
+} from '../umra';
 
 /** Rejani qo'shganda sayohatga yoziladigan ma'lumot: reys vaqtlari va mehmonxona hududi */
 export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea' | 'stops'> & Partial<Pick<Trip, 'startDate'>>;
@@ -56,6 +67,8 @@ const KIND: Record<DayKind, { label: string; icon: IconName; color: string; bg: 
   far: { label: tk('Shahar tashqarisi'), icon: 'navigation', color: '#B5651D', bg: '#FDF0E1' },
   departure: { label: tk('Ketish kuni'), icon: 'log-out', color: colors.primary, bg: colors.primaryLight },
   rest: { label: tk("Bo'sh kun"), icon: 'sun', color: colors.aurora, bg: colors.auroraLight },
+  transfer: { label: tk("O'tish kuni"), icon: 'shuffle', color: '#B3263A', bg: '#FDE8EB' },
+  umra: { label: tk('Umra'), icon: 'moon', color: '#0E8A6E', bg: '#E2F7F0' },
 };
 
 /** Sheet ochiq paytdagi tarkib: har ochilishda boshidan */
@@ -92,28 +105,31 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
 
   const style = trip.style ?? 2;
   // Rejada bor joylar va uslubga mos kelmaydiganlar ro'yxatda ko'rinmaydi
+  const staged = !!stops;
   const choices = useMemo(() => {
     const planned = plannedPlaceIds(trip);
-    return city.places.filter((p) => p.kind !== 'ovqat' && !planned.has(p.id) && fitsStyle(p, style));
-  }, [trip, city, style]);
+    return city.places.filter(
+      (p) => p.kind !== 'ovqat' && !planned.has(p.id) && fitsStyle(p, style) && !(staged && UMRA_COVERED.includes(p.id)),
+    );
+  }, [trip, city, style, staged]);
   // Standart: "albatta ko'ring" (1-darajali) joylar belgilangan
   const [selected, setSelected] = useState<Set<string>>(() => new Set(choices.filter((p) => p.priority === 1).map((p) => p.id)));
 
   const arr = normTime(arrival);
   const dep = normTime(departure);
   const timesOk = arr !== null && dep !== null;
-  const input = { ...trip, startDate, arrival: arr || undefined, departure: dep || undefined, hotelArea: hotel || undefined };
+  const input = { ...trip, startDate, arrival: arr || undefined, departure: dep || undefined, hotelArea: hotel || undefined, stops };
 
   // Sayr uchun jami vaqt (ovqatlarsiz) va tanlanganlarga kerak vaqt — "sig'adimi" ko'rsatkichi
   const capacity = useMemo(
-    () => buildItinerary({ trip: input, city, selected: [] }).days.reduce((n, d) => n + sightMinutes(d.window), 0),
+    () => buildTripItinerary({ trip: input, city, selected: [] }).days.reduce((n, d) => n + sightMinutes(d.window), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, startDate, trip.endDate, arr, dep, hotel],
+    [city, startDate, trip.endDate, arr, dep, hotel, start, madina],
   );
   const need = choices.filter((p) => selected.has(p.id)).reduce((n, p) => n + demand(p), 0);
 
   const plan: Itinerary | null = useMemo(
-    () => (step === 2 ? buildItinerary({ trip: input, city, selected: [...selected] }) : null),
+    () => (step === 2 ? buildTripItinerary({ trip: input, city, selected: [...selected] }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [step],
   );
@@ -192,13 +208,21 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
           )}
 
           <Text style={st.h}>🏨 {tr('Mehmonxona qayerda?')}</Text>
-          <Text style={st.hint}>{tr('Har kuni yo‘l shu yerdan boshlanadi va shu yerda tugaydi.')}</Text>
-          <View style={st.chips}>
-            <Chip text={tr('Bilmayman — Zento tavsiya qiladi')} on={!hotel} onPress={() => setHotel('')} />
-            {areas.map((a) => (
-              <Chip key={a} text={tr(a)} on={hotel === a} onPress={() => setHotel(a)} />
-            ))}
-          </View>
+          {stops ? (
+            <Text style={st.hint}>
+              {tr('Madinada — Masjid an-Nabaviy yonida, Makkada — Masjid al-Haram yonida: har kuni yo‘l shu yerdan boshlanadi.')}
+            </Text>
+          ) : (
+            <>
+              <Text style={st.hint}>{tr('Har kuni yo‘l shu yerdan boshlanadi va shu yerda tugaydi.')}</Text>
+              <View style={st.chips}>
+                <Chip text={tr('Bilmayman — Zento tavsiya qiladi')} on={!hotel} onPress={() => setHotel('')} />
+                {areas.map((a) => (
+                  <Chip key={a} text={tr(a)} on={hotel === a} onPress={() => setHotel(a)} />
+                ))}
+              </View>
+            </>
+          )}
           <Button title={tr('Keyingi: joylarni tanlash')} onPress={() => setStep(1)} disabled={!timesOk} style={{ marginTop: 18 }} />
         </>
       )}
@@ -220,7 +244,13 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
             <ProgressBar value={capacity ? Math.min(1, need / capacity) : 0} color={need > capacity ? colors.danger : colors.primary} />
             {need > capacity && <Text style={st.capWarn}>{tr("Hammasi sig'maydi — kamroq muhimlari chetda qoladi.")}</Text>}
           </View>
-          <PlaceGroups city={city} places={choices} selected={selected} onToggle={toggle} />
+          <PlaceGroups
+            city={city}
+            places={choices}
+            selected={selected}
+            onToggle={toggle}
+            areaOrder={stops?.flatMap((s) => city.regions?.[s.region ?? 0] ?? [])}
+          />
           <View style={st.row2}>
             <Button title={tr('Orqaga')} variant="ghost" onPress={() => setStep(0)} style={{ flex: 1 }} />
             <Button title={tr('Reja tuzish')} onPress={() => setStep(2)} disabled={selected.size === 0} style={{ flex: 2 }} />
@@ -230,14 +260,31 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
 
       {step === 2 && plan && (
         <>
-          <View style={st.hotel}>
-            <Icon name="home" size={18} color={colors.primary} />
-            <Text style={st.hotelText}>
-              {plan.hotelRecommended
-                ? tr('Mehmonxona: {area} — tanlangan joylarga eng qulay hudud (Zento tavsiyasi).', { area: tr(plan.hotelArea) })
-                : tr('Mehmonxona: {area}.', { area: tr(plan.hotelArea) })}
-            </Text>
-          </View>
+          {plan.stays ? (
+            plan.stays.map((s) => (
+              <View key={s.start} style={st.hotel}>
+                <Icon name="home" size={18} color={colors.primary} />
+                <Text style={st.hotelText}>
+                  {tr(
+                    s.region === MADINA ? 'Madina ({dates}): mehmonxona — {area} yonida.' : 'Makka ({dates}): mehmonxona — {area} yonida.',
+                    {
+                      dates: formatRange(s.start, s.end),
+                      area: tr(s.area),
+                    },
+                  )}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <View style={st.hotel}>
+              <Icon name="home" size={18} color={colors.primary} />
+              <Text style={st.hotelText}>
+                {plan.hotelRecommended
+                  ? tr('Mehmonxona: {area} — tanlangan joylarga eng qulay hudud (Zento tavsiyasi).', { area: tr(plan.hotelArea) })
+                  : tr('Mehmonxona: {area}.', { area: tr(plan.hotelArea) })}
+              </Text>
+            </View>
+          )}
           {plan.days.map((d) => (
             <DayCard key={d.date} day={d} n={tripDays(startDate, trip.endDate).indexOf(d.date) + 1} />
           ))}
@@ -336,19 +383,25 @@ function PlaceGroups({
   places,
   selected,
   onToggle,
+  areaOrder,
 }: {
   city: City;
   places: Place[];
   selected: Set<string>;
   onToggle: (id: string) => void;
+  /** Bosqichli safar: hududlar shu tartibda, "shahar tashqarisi" guruhisiz */
+  areaOrder?: string[];
 }) {
   const groups = useMemo(() => {
+    if (areaOrder) {
+      return areaOrder.map((a) => ({ title: tr(a), list: places.filter((p) => p.area === a) })).filter((g) => g.list.length);
+    }
     const inner = city.areas
       .map((a) => ({ title: tr(a), list: places.filter((p) => p.area === a && !isFar(city, p)) }))
       .filter((g) => g.list.length);
     const far = places.filter((p) => isFar(city, p));
     return far.length ? [...inner, { title: tr('Shahar tashqarisi — alohida kun'), list: far }] : inner;
-  }, [city, places]);
+  }, [city, places, areaOrder]);
   return (
     <>
       {groups.map((g) => (
