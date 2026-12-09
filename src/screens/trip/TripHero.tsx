@@ -34,8 +34,9 @@ export default function TripHero({ trip, dayCount, onBack, onEdit, onDelete }: P
           {tripName(trip)}
         </Text>
         <Text style={st.sub} numberOfLines={1}>
-          {tr('{range} · {dayCount} kun', { range: formatRange(trip.startDate, trip.endDate), dayCount })}
-          {' · '}
+          {/* Safar davom etayotgan bo'lsa — holati (sanalar kun tugmalarida ko'rinadi), aks holda sanalar */}
+          {status.kind !== 'active' &&
+            `${tr('{range} · {dayCount} kun', { range: formatRange(trip.startDate, trip.endDate), dayCount })} · `}
           <Text style={{ color, fontWeight: '700' }}>{status.label}</Text>
         </Text>
       </View>
