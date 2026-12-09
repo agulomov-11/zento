@@ -1,8 +1,13 @@
 import { fromUsd } from './currency';
 import { Activity, ExpenseCategory, Trip } from './types';
+import { travelersOf } from './tripCost';
 
 /** Rejadagi ishning narxi sayohat valyutasida (bazada — dollarda, bir kishi uchun) */
 export const activityCost = (a: Activity, currency: string) => (a.cost && a.cost > 0 ? fromUsd(a.cost, currency) : 0);
+
+/** Rejadagi ishning hammaga narxi (bir kishilik narx × kishilar soni) */
+export const activityTotal = (a: Activity, trip: Pick<Trip, 'currency' | 'travelers'>) =>
+  activityCost(a, trip.currency) * travelersOf(trip);
 
 /** Reja ishining byudjetdagi toifasi: ovqatlanish — "Ovqat", qolgani — "Ko'ngilochar" */
 export const activityCategory = (a: Activity): ExpenseCategory => (a.kind === 'ovqat' ? 'ovqat' : 'kongilochar');
@@ -10,7 +15,7 @@ export const activityCategory = (a: Activity): ExpenseCategory => (a.kind === 'o
 export type BudgetSummary = {
   /** Qo'lda yozilgan xarajatlar */
   expenses: number;
-  /** Bajarildi deb belgilangan reja ishlari */
+  /** Bajarildi deb belgilangan reja ishlari (kishilar soniga ko'paytirilgan) */
   done: number;
   /** Hali bajarilmagan (rejadagi) ishlar */
   pending: number;
@@ -36,7 +41,7 @@ export function budgetSummary(trip: Trip): BudgetSummary {
   let pending = 0;
   const doneItems: Activity[] = [];
   for (const a of trip.activities) {
-    const c = activityCost(a, trip.currency);
+    const c = activityTotal(a, trip);
     if (!c) continue;
     if (a.done) {
       done += c;

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ExpenseForm from '../../components/ExpenseForm';
+import TripCostCard from '../../components/TripCostCard';
+import { City } from '../../destinations/types';
 import { Card, Empty, Fab, Icon, ProgressBar } from '../../components/ui';
 import { confirm } from '../../confirm';
 import { colors } from '../../theme';
-import { activityCategory, activityCost, budgetSummary } from '../../budget';
+import { activityCategory, activityTotal, budgetSummary } from '../../budget';
 import { CITIES } from '../../destinations/data';
 import { placeById } from '../../planner';
 import { Activity, Expense, Trip } from '../../types';
@@ -15,6 +17,8 @@ import { activityTitle } from '../../i18n/data';
 
 type Props = {
   trip: Trip;
+  /** Zento bazasidagi shahar (safar narxini hisoblash uchun) */
+  city?: City | null;
   dayCount: number;
   onChange: (t: Trip) => void;
 };
@@ -35,7 +39,7 @@ type Row = { kind: 'expense'; e: Expense; date: string } | { kind: 'activity'; a
  * "Byudjet" tabi: sarflangan summa (qo'lda yozilgan xarajatlar + rejada bajarildi deb
  * belgilangan ishlar), reja bo'yicha jami, toifalar va xarajatlar ro'yxati
  */
-export default function BudgetTab({ trip, dayCount, onChange }: Props) {
+export default function BudgetTab({ trip, city = null, dayCount, onChange }: Props) {
   useI18n();
   const [form, setForm] = useState<{ open: boolean; item: Expense | null }>({ open: false, item: null });
 
@@ -68,6 +72,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110, gap: 12 }}>
+        <TripCostCard trip={trip} city={city} onChange={onChange} />
         <Card>
           <Text style={common.muted}>{tr('Sarflangan')}</Text>
           <Text style={st.big}>{money(spent)}</Text>
@@ -105,7 +110,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
                 <Text style={st.warn}>{tr('Reja byudjetdan {money} oshadi', { money: money(sum.projected - trip.budget) })}</Text>
               )}
               <Text style={[common.meta, { marginTop: 6 }]}>
-                {tr("Rejadagi narxlar — bir kishi uchun taxminiy. Ishni ✓ belgilasangiz, narxi sarflanganga qo'shiladi.")}
+                {tr("Rejadagi narxlar taxminiy va kishilar soniga ko'paytiriladi. Ishni ✓ belgilasangiz, narxi sarflanganga qo'shiladi.")}
               </Text>
             </View>
           )}
@@ -151,7 +156,7 @@ export default function BudgetTab({ trip, dayCount, onChange }: Props) {
                       ✓ {tr('Rejadan')} · {formatDate(a.date)}
                     </Text>
                   </View>
-                  <Text style={st.amount}>{money(activityCost(a, trip.currency))}</Text>
+                  <Text style={st.amount}>{money(activityTotal(a, trip))}</Text>
                   <Pressable onPress={() => undo(a)} hitSlop={8} accessibilityLabel={tr('Belgini olib tashlash')}>
                     <Icon name="rotate-ccw" size={17} color={colors.muted} />
                   </Pressable>

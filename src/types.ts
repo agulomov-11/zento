@@ -77,6 +77,12 @@ export type Trip = {
   stops?: Stop[];
   /** Namoz vaqtlari (yuklab olingan bo'lsa) */
   prayers?: TripPrayers;
+  /** Necha kishi (bo'lmasa — 1) */
+  travelers?: number;
+  /** Mehmonxonada nechta xona (bo'lmasa — har 2 kishiga bittadan) */
+  rooms?: number;
+  /** Aviabilet: bir kishi uchun, borish-qaytish, dollarda (tanlangan reys yoki qo'lda) */
+  flightPrice?: number;
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };

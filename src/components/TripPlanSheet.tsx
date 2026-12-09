@@ -30,7 +30,7 @@ import {
 } from '../umra';
 
 /** Rejani qo'shganda sayohatga yoziladigan ma'lumot: reys vaqtlari va mehmonxona hududi */
-export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea' | 'stops'> & Partial<Pick<Trip, 'startDate'>>;
+export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea' | 'stops'> & Partial<Pick<Trip, 'startDate' | 'flightPrice'>>;
 
 type Props = {
   visible: boolean;
@@ -328,6 +328,8 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
                     hotelArea: plan.hotelArea,
                     stops,
                     ...(startDate !== trip.startDate ? { startDate } : {}),
+                    // Tanlangan reys narxi (bir kishi, borish-qaytish) — safar narxida
+                    ...(flight && !manual ? { flightPrice: flight.price } : {}),
                   },
                 )
               }

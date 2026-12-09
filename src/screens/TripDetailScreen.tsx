@@ -95,7 +95,7 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
             }}
           />
         )}
-        {tab === 'budget' && <BudgetTab trip={trip} dayCount={days.length} onChange={onChange} />}
+        {tab === 'budget' && <BudgetTab trip={trip} city={city} dayCount={days.length} onChange={onChange} />}
         {tab === 'packing' && <PackingTab trip={trip} onChange={onChange} />}
       </View>
     </CurrencyContext.Provider>

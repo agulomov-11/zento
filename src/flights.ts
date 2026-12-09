@@ -208,6 +208,17 @@ export function sampleFlights({ from, city, depart, ret }: FlightQuery): Flight[
   return out.sort((a, b) => a.price - b.price);
 }
 
+/**
+ * Reys tanlanmagan bo'lsa — taxminiy aviabilet narxi: bir kishi, borish-qaytish, dollarda.
+ * Namuna reyslar bilan bir xil hisob (masofaga qarab). Uchish shahrining o'zi bo'lsa — 0.
+ */
+export function estimateFlightUsd(from: string, city: City): number {
+  const dest = AIRPORTS[city.id]?.pos;
+  if (!city.iata || !dest || city.iata === from) return 0;
+  const base = 60 + km(TASHKENT, dest) * 0.085;
+  return Math.round((base * 1.05) / 5) * 5 * 2;
+}
+
 /** Aviasales'da shu sanalarga qidiruv (hamkor raqami bilan) */
 export function searchLink(from: string, to: string, depart: string, ret: string): string {
   const ddmm = (iso: string) => iso.slice(8, 10) + iso.slice(5, 7);

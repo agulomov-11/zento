@@ -6,7 +6,7 @@ import { DEFAULT_PACKING, parseAmount, parseDate, normTime, todayISO, toISO, uid
 import { CURRENCIES, CurrencyCode, normCurrency } from '../currency';
 import DateRangeCalendar from './DateRangeCalendar';
 import FlightTimes from './FlightTimes';
-import { Button, Field, Sheet } from './ui';
+import { Button, Field, Icon, Sheet } from './ui';
 import { matchCity, STYLE_INFO } from '../planner';
 import { CITIES } from '../destinations/data';
 import { BudgetStyle } from '../destinations/types';
@@ -58,6 +58,7 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     return () => clearTimeout(t);
   }, [destination]);
   const [style, setStyle] = useState<BudgetStyle>(initial?.style ?? 2);
+  const [travelers, setTravelers] = useState(initial?.travelers ?? 1);
   const [arrival, setArrival] = useState(initial?.arrival ?? '');
   const [departure, setDeparture] = useState(initial?.departure ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -76,6 +77,8 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     if (Object.keys(e).length) return;
 
     onSave({
+      // Formada yo'q maydonlar (mehmonxona hududi, Umra bosqichlari, namoz vaqtlari, reys narxi) saqlanib qoladi
+      ...initial,
       id: initial?.id ?? uid(),
       name: name.trim(),
       destination: destination.trim(),
@@ -88,6 +91,9 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
       packing: initial?.packing ?? DEFAULT_PACKING.map((n) => ({ id: uid(), name: n, packed: false })),
       createdAt: initial?.createdAt ?? Date.now(),
       style,
+      travelers,
+      // Kishilar kamaysa — xonalar ham kishidan oshmaydi
+      rooms: initial?.rooms !== undefined ? Math.min(initial.rooms, travelers) : undefined,
       arrival: arr || undefined,
       departure: dep || undefined,
       updatedAt: Date.now(),
@@ -147,6 +153,28 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
         placeholder={currency === 'USD' ? '1 500' : currency === 'RUB' ? '120 000' : '15 000 000'}
         error={errors.budget}
       />
+      <Text style={st.label}>{tr('Necha kishi')}</Text>
+      <View style={st.people}>
+        <Pressable
+          onPress={() => setTravelers(Math.max(1, travelers - 1))}
+          style={[st.peopleBtn, travelers <= 1 && { opacity: 0.35 }]}
+          accessibilityRole="button"
+          accessibilityLabel={tr('Kamaytirish')}
+        >
+          <Icon name="minus" size={18} color={colors.primary} />
+        </Pressable>
+        <Text style={st.peopleValue} accessibilityLabel={tr('{n} kishi', { n: travelers })}>
+          {tr('{n} kishi', { n: travelers })}
+        </Text>
+        <Pressable
+          onPress={() => setTravelers(Math.min(20, travelers + 1))}
+          style={[st.peopleBtn, travelers >= 20 && { opacity: 0.35 }]}
+          accessibilityRole="button"
+          accessibilityLabel={tr("Ko'paytirish")}
+        >
+          <Icon name="plus" size={18} color={colors.primary} />
+        </Pressable>
+      </View>
       <Text style={st.label}>{tr('Sayohat uslubi')}</Text>
       <View style={st.styles}>
         {([1, 2, 3] as BudgetStyle[]).map((k) => {
@@ -188,6 +216,16 @@ function CityHint({ destination }: { destination: string }) {
 }
 
 const st = StyleSheet.create({
+  people: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
+  peopleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  peopleValue: { minWidth: 80, textAlign: 'center', fontSize: 17, fontWeight: '800', color: colors.text },
   error: { color: colors.danger, fontSize: 13, marginTop: -8, marginBottom: 12 },
   timesHint: { color: colors.muted, fontSize: 12, marginTop: -6, marginBottom: 14 },
   chips: { flexDirection: 'row', gap: 8, marginBottom: 14 },
