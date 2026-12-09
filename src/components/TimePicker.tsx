@@ -229,18 +229,19 @@ function PickerBody({ onClose, targets, initialKey, onConfirm, dates, clearLabel
           >
             {typing ? <Icon name="clock" size={24} color={colors.text} /> : <KeyboardGlyph />}
           </Pressable>
-          <View style={{ flex: 1 }} />
-          {clearLabel ? (
-            <Pressable onPress={() => onConfirm({ ...drafts, [key]: '' }, dates ? date : undefined)} hitSlop={8}>
-              <Text style={[st.action, { color: colors.muted }]}>{clearLabel}</Text>
+          <View style={st.buttons}>
+            {clearLabel ? (
+              <Pressable onPress={() => onConfirm({ ...drafts, [key]: '' }, dates ? date : undefined)} hitSlop={8}>
+                <Text style={[st.action, { color: colors.muted }]}>{clearLabel}</Text>
+              </Pressable>
+            ) : null}
+            <Pressable onPress={onClose} hitSlop={8}>
+              <Text style={st.action}>{tr('Bekor qilish')}</Text>
             </Pressable>
-          ) : null}
-          <Pressable onPress={onClose} hitSlop={8}>
-            <Text style={st.action}>{tr('Bekor qilish')}</Text>
-          </Pressable>
-          <Pressable onPress={ok} hitSlop={8}>
-            <Text style={[st.action, st.actionOk]}>OK</Text>
-          </Pressable>
+            <Pressable onPress={ok} hitSlop={8} style={st.okBtn} accessibilityRole="button">
+              <Text style={st.okText}>OK</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Backdrop>
@@ -481,13 +482,14 @@ function DateGrid({
         })}
       </View>
       <View style={st.actions}>
-        <View style={{ flex: 1 }} />
-        <Pressable onPress={onCancel} hitSlop={8}>
-          <Text style={st.action}>{tr('Bekor qilish')}</Text>
-        </Pressable>
-        <Pressable onPress={() => onPick(sel)} hitSlop={8}>
-          <Text style={[st.action, st.actionOk]}>OK</Text>
-        </Pressable>
+        <View style={st.buttons}>
+          <Pressable onPress={onCancel} hitSlop={8}>
+            <Text style={st.action}>{tr('Bekor qilish')}</Text>
+          </Pressable>
+          <Pressable onPress={() => onPick(sel)} hitSlop={8} style={st.okBtn} accessibilityRole="button">
+            <Text style={st.okText}>OK</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -530,7 +532,7 @@ export function TimeField({
 const st = StyleSheet.create({
   kbd: { width: 26, height: 18, borderRadius: 4, borderWidth: 1.8, borderColor: colors.text, justifyContent: 'center', gap: 2 },
   kbdRow: { flexDirection: 'row', justifyContent: 'center', gap: 1.5 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(20,20,50,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(20,20,50,0.55)', alignItems: 'center', justifyContent: 'center', padding: 16 },
   card: { width: '100%', maxWidth: 380, backgroundColor: colors.card, borderRadius: 28, padding: 20 },
   title: { textAlign: 'center', fontSize: 16, fontWeight: '700', color: colors.muted },
   modeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 8 },
@@ -578,9 +580,27 @@ const st = StyleSheet.create({
     borderColor: colors.border,
   },
   dateText: { fontSize: 17, fontWeight: '600', color: colors.text },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 22, marginTop: 18 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18 },
+  // Tor ekranda yoki yirik shriftda sig'masa — OK keyingi qatorga o'tadi, chetga chiqib ketmaydi
+  buttons: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    columnGap: 18,
+    rowGap: 10,
+  },
   action: { fontSize: 16, fontWeight: '700', color: colors.primary },
-  actionOk: { fontWeight: '800' },
+  okBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 9,
+    minWidth: 64,
+    alignItems: 'center',
+  },
+  okText: { fontSize: 16, fontWeight: '800', color: '#fff' },
   typeRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', marginTop: 14 },
   typeBox: {
     width: 104,
