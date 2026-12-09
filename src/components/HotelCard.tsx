@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { currencyInfo, fromUsd, toUsd } from '../currency';
-import { MADINA } from '../destinations/prices';
+import { hotelArea, MADINA } from '../destinations/prices';
 import { City } from '../destinations/types';
 import { tr, useI18n } from '../i18n';
 import { areaName, cityName } from '../i18n/data';
@@ -49,7 +49,8 @@ export default function HotelCard({ trip, city, onChange }: Props) {
         const q = { stay: s, city, adults: people, rooms, style };
         // Umra shahri ikki qismli: har mehmonxona o'z shahri bilan
         const town = s.key === MADINA ? tr('Madina') : s.key === 'makka' ? tr('Makka') : cityName(city);
-        const diff = s.manual ? 0 : Math.round((s.night / s.cityNight - 1) * 100);
+        // Hudud shahar o'rtachasidan qanchaga farq qiladi (yaxlitlangan narxdan emas, koeffitsientdan)
+        const diff = s.manual ? 0 : Math.round(((hotelArea(s.cityId, s.area)?.factor ?? 1) - 1) * 100);
         return (
           <View key={`${s.key}-${s.checkin}`} style={[st.stay, i > 0 && st.divider]}>
             <View style={st.row}>
