@@ -904,4 +904,53 @@ export const EN: Record<string, string> = {
     'Pick a flight — landing and take-off times go into the plan: day one starts after hotel check-in, and on the last day you are at the airport 2 hours early.',
   'Reyslarni ko‘rsatish': 'Show flights',
   "Biletim bor yoki reys mos emas — vaqtni o'zim kiritaman": "I already have a ticket or none fit — I'll enter the times",
+  'Ehrom va niyat': 'Ihram and intention',
+  "Miqotdan oldin g'usl, ehrom kiyish, ikki rakat namoz va niyat. Shundan keyin talbiya aytiladi.":
+    'Before the miqat: ghusl, put on ihram, pray two rakʿahs and make the intention. Then recite the talbiyah.',
+  Tavof: 'Tawaf',
+  "Ka'bani Hajarul-asvad burchagidan boshlab 7 marta aylanish.": 'Circle the Kaaba 7 times, starting from the Black Stone corner.',
+  'Ikki rakat va Zamzam': 'Two rakʿahs and Zamzam',
+  'Maqomi Ibrohim orqasida (joy bo‘lmasa — masjidning istalgan joyida) ikki rakat, keyin Zamzam suvi.':
+    'Two rakʿahs behind Maqam Ibrahim (or anywhere in the mosque if it is crowded), then drink Zamzam water.',
+  "Sa'y": 'Saʿy',
+  'Safo va Marva orasida 7 marta: Safodan boshlanib, Marvada tugaydi.':
+    '7 times between Safa and Marwa: start at Safa and finish at Marwa.',
+  'Soch olish': 'Cutting the hair',
+  'Erkaklar sochni qirdiradi yoki qisqartiradi, ayollar uchidan ozgina kesadi. Ehromdan chiqiladi.':
+    'Men shave or shorten their hair, women trim a little from the ends. This ends ihram.',
+  "haj-umra.gov.uz portalida ro'yxatdan o'tish": 'Register on the haj-umra.gov.uz portal',
+  "2026-yil 1-maydan O'zbekiston fuqarolari uchun majburiy. Safarni faqat litsenziyali tur operator tashkil qiladi.":
+    'Mandatory for citizens of Uzbekistan since 1 May 2026. Only a licensed tour operator may organise the trip.',
+  Pasport: 'Passport',
+  'Safar tugagandan keyin ham kamida 6 oy amal qilsin.': 'Must be valid for at least 6 months after the trip ends.',
+  'Umra vizasi (Nusuk)': 'Umrah visa (Nusuk)',
+  'Saudiya vizasi Nusuk orqali; odatda tur operator rasmiylashtiradi.':
+    'The Saudi visa is issued through Nusuk; usually the tour operator arranges it.',
+  'Meningokokk (ACWY) emlash': 'Meningococcal (ACWY) vaccine',
+  'Saudiyaga kelishdan kamida 10 kun oldin; guvohnomasini oling.':
+    'At least 10 days before arriving in Saudi Arabia; keep the certificate.',
+  'Ravza ruxsatnomasi': 'Rawdah permit',
+  'Madinadagi Ravzaga kirish vaqti Nusuk ilovasida oldindan band qilinadi.':
+    'Book your Rawdah visit time in Medina in advance in the Nusuk app.',
+  "Tibbiy sug'urta": 'Health insurance',
+  "Viza bilan birga keladimi — tur operatordan so'rang.": 'Ask the tour operator whether it comes with the visa.',
+  "O'zbekiston fuqarolari uchun 2026-yil 1-maydan Umra faqat haj-umra.gov.uz yagona portalida ro'yxatdan o'tib, Din ishlari qo'mitasi litsenziyasi bor tur operator orqali tashkil etiladi. Borishdan oldin portalda tekshiring.":
+    'Since 1 May 2026, Umrah for citizens of Uzbekistan must be registered on the single haj-umra.gov.uz portal and organised by a tour operator licensed by the Committee for Religious Affairs. Check the portal before you go.',
+  "Madinadan Makkaga ketayotganda miqot — Zulhulayfa (Abyar Ali). Poyezd u yerda to'xtamaydi: ehromni mehmonxonada kiyib, niyatni poyezd jo'nashidan oldin yoki darhol keyin qiling. Taksi yoki avtobusda — Abyar Ali masjidida.":
+    'Travelling from Medina to Mecca, the miqat is Dhul Hulayfah (Abyar Ali). The train does not stop there: put on ihram at the hotel and make the intention just before or right after the train departs. By taxi or bus, stop at the Abyar Ali mosque.',
+  "To'g'ri Jiddaga uchsangiz, miqot havoda kesib o'tiladi: ehromni uyda yoki tranzit aeroportda kiying, niyatni miqotga yetmasdan qiling (samolyotda e'lon qilinadi). Ko'pchilik ulamolar fikricha, Jiddaga qo'ngandan keyin ehromga kirish kech — savol bo'lsa, o'z ustozingizdan so'rang.":
+    'Flying straight to Jeddah, you cross the miqat in the air: put on ihram at home or at the transit airport and make the intention before the miqat (it is announced on board). Most scholars hold that entering ihram after landing in Jeddah is too late; ask your teacher if unsure.',
+  "Umra yo'riqnomasi": 'Umrah guide',
+  'Ehromga qayerda kiriladi': 'Where to enter ihram',
+  'Safardan oldin': 'Before the trip',
+  'Umra tartibi': 'Umrah steps',
+  'Umra safari': 'Umrah trip',
+  'Qaysi shahardan boshlaysiz? Har shaharda mehmonxona alohida, o‘rtada — Haramayn poyezdi.':
+    'Which city do you start in? A separate hotel in each city, with the Haramain train in between.',
+  'Avval Madina': 'Medina first',
+  'Avval Makka': 'Mecca first',
+  'Madinada: {n} kecha · Makkada: {m} kecha': 'Medina: {n} nights · Mecca: {m} nights',
+  'Madinaga bormasangiz — butun safar Makkada.': 'Without Medina, the whole trip is in Mecca.',
+  Kamaytirish: 'Decrease',
+  "Ko'paytirish": 'Increase',
 };

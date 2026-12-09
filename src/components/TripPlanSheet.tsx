@@ -15,9 +15,10 @@ import { useDepartureCode } from '../store/settings';
 import { Button, Icon, IconName, ProgressBar, Sheet } from './ui';
 import { tr, tk, useI18n } from '../i18n';
 import { cityName, placeName } from '../i18n/data';
+import { isUmraCity, madinaNights, suggestedMadinaNights, tripNights, umraStart, UmraStart, umraStops } from '../umra';
 
 /** Rejani qo'shganda sayohatga yoziladigan ma'lumot: reys vaqtlari va mehmonxona hududi */
-export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea'> & Partial<Pick<Trip, 'startDate'>>;
+export type TripPatch = Pick<Trip, 'arrival' | 'departure' | 'hotelArea' | 'stops'> & Partial<Pick<Trip, 'startDate'>>;
 
 type Props = {
   visible: boolean;
@@ -81,6 +82,13 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
   const areas = useMemo(() => hotelAreas(city), [city]);
   // '' — "Bilmayman": Zento tanlangan joylarga qarab tavsiya qiladi
   const [hotel, setHotel] = useState(trip.hotelArea && areas.includes(trip.hotelArea) ? trip.hotelArea : '');
+
+  // Umra: qaysi shahardan boshlanadi va Madinada necha kecha
+  const umra = isUmraCity(city);
+  const nights = tripNights(trip);
+  const [start, setStart] = useState<UmraStart>(() => (trip.stops ? umraStart(trip) : 'madina'));
+  const [madina, setMadina] = useState(() => (trip.stops ? madinaNights(trip) : suggestedMadinaNights(nights)));
+  const stops = umra ? umraStops(trip, start, madina) : undefined;
 
   const style = trip.style ?? 2;
   // Rejada bor joylar va uslubga mos kelmaydiganlar ro'yxatda ko'rinmaydi
@@ -167,6 +175,22 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
             </>
           )}
 
+          {umra && nights >= 2 && (
+            <>
+              <Text style={st.h}>🕋 {tr('Umra safari')}</Text>
+              <Text style={st.hint}>{tr('Qaysi shahardan boshlaysiz? Har shaharda mehmonxona alohida, o‘rtada — Haramayn poyezdi.')}</Text>
+              <View style={st.chips}>
+                <Chip text={tr('Avval Madina')} on={start === 'madina'} onPress={() => setStart('madina')} />
+                <Chip text={tr('Avval Makka')} on={start === 'makka'} onPress={() => setStart('makka')} />
+              </View>
+              <View style={st.nights}>
+                <Text style={st.nightsText}>{tr('Madinada: {n} kecha · Makkada: {m} kecha', { n: madina, m: nights - madina })}</Text>
+                <Stepper value={madina} min={0} max={nights - 1} onChange={setMadina} />
+              </View>
+              {madina === 0 && <Text style={st.hint}>{tr('Madinaga bormasangiz — butun safar Makkada.')}</Text>}
+            </>
+          )}
+
           <Text style={st.h}>🏨 {tr('Mehmonxona qayerda?')}</Text>
           <Text style={st.hint}>{tr('Har kuni yo‘l shu yerdan boshlanadi va shu yerda tugaydi.')}</Text>
           <View style={st.chips}>
@@ -238,6 +262,7 @@ function Wizard({ trip, city, onApply, onStep }: Pick<Props, 'trip' | 'city' | '
                     arrival: input.arrival,
                     departure: input.departure,
                     hotelArea: plan.hotelArea,
+                    stops,
                     ...(startDate !== trip.startDate ? { startDate } : {}),
                   },
                 )
@@ -268,6 +293,31 @@ function Steps({ step, onPick }: { step: number; onPick: (i: number) => void }) 
           </Text>
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
+  return (
+    <View style={st.stepper}>
+      <Pressable
+        onPress={() => onChange(Math.max(min, value - 1))}
+        disabled={value <= min}
+        style={[st.stepBtn, value <= min && { opacity: 0.35 }]}
+        accessibilityRole="button"
+        accessibilityLabel={tr('Kamaytirish')}
+      >
+        <Icon name="minus" size={16} color={colors.primary} />
+      </Pressable>
+      <Pressable
+        onPress={() => onChange(Math.min(max, value + 1))}
+        disabled={value >= max}
+        style={[st.stepBtn, value >= max && { opacity: 0.35 }]}
+        accessibilityRole="button"
+        accessibilityLabel={tr("Ko'paytirish")}
+      >
+        <Icon name="plus" size={16} color={colors.primary} />
+      </Pressable>
     </View>
   );
 }
@@ -403,6 +453,28 @@ const st = StyleSheet.create({
     backgroundColor: '#fff',
   },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  nights: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 14,
+    padding: 10,
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  nightsText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.text },
+  stepper: { flexDirection: 'row', gap: 8 },
+  stepBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#fff',
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
   capacity: { backgroundColor: colors.primaryLight, borderRadius: 14, padding: 12, gap: 8, marginBottom: 12 },
   capText: { fontSize: 13, fontWeight: '700', color: colors.text },

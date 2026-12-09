@@ -29,6 +29,19 @@ export type PackingItem = {
   packed: boolean;
 };
 
+/**
+ * Safar bosqichi: shahar (yoki uning uzoq qismi, masalan Madina) da bir necha kecha.
+ * Bosqichlar ketma-ket: birining oxirgi kuni — keyingisiga o'tish kuni.
+ */
+export type Stop = {
+  /** Zento bazasidagi shahar id */
+  city: string;
+  /** Shaharning uzoq hudud guruhi (City.regions indeksi), masalan Makka — 0, Madina — 1 */
+  region?: number;
+  nights: number;
+  hotelArea?: string;
+};
+
 export type Trip = {
   id: string;
   name: string;
@@ -49,6 +62,8 @@ export type Trip = {
   departure?: string;
   /** Mehmonxona qaysi hududda (shahar bazasidagi hudud nomi), ixtiyoriy */
   hotelArea?: string;
+  /** Bir necha bosqichli safar (Umra: Madina → Makka). Bo'lmasa — butun safar bitta shaharda */
+  stops?: Stop[];
   /** Oxirgi o'zgarish vaqti (sinxronlash uchun) */
   updatedAt?: number;
 };

@@ -4,6 +4,7 @@ import ActivityForm from '../../components/ActivityForm';
 import SuggestionCard from '../../components/SuggestionCard';
 import PlaceCard from '../../components/PlaceCard';
 import TripPlanSheet from '../../components/TripPlanSheet';
+import UmraGuide from '../../components/UmraGuide';
 import { Card, Empty, Fab, Icon } from '../../components/ui';
 import { confirm } from '../../confirm';
 import { CITIES } from '../../destinations/data';
@@ -13,6 +14,7 @@ import { applyPlan, firstPlannableDay, placeById } from '../../planner';
 import { colors } from '../../theme';
 import { Activity, Trip } from '../../types';
 import { formatDate } from '../../utils';
+import { isUmraCity, umraStart } from '../../umra';
 import { common } from './styles';
 import { tr, useI18n } from '../../i18n';
 import { activityNote, activityTitle, areaName, cityName } from '../../i18n/data';
@@ -63,6 +65,7 @@ export default function PlanTab({ trip, city, day, dayActivities, onChange }: Pr
             <Icon name="chevron-right" size={22} color="#fff" />
           </Pressable>
         )}
+        {isUmraCity(city) && <UmraGuide start={umraStart(trip)} />}
         {!city && trip.activities.length === 0 && (
           <View style={st.noCity}>
             <Text style={st.noCityText}>
