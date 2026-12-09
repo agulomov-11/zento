@@ -120,6 +120,13 @@ describe('Namozli kun rejasi', () => {
     expect(ids).toContain('namoz-bomdod');
   });
 
+  it('kelish vaqti noma’lum bo‘lsa — birinchi kuni Bomdod yo‘q', () => {
+    const t = { ...trip, arrival: undefined };
+    const first = buildItinerary({ trip: t, city: istanbul, selected, prayers }).days[0];
+    expect(first.items.map((i) => i.place.id)).not.toContain('namoz-bomdod');
+    expect(first.items.map((i) => i.place.id)).toContain('namoz-peshin');
+  });
+
   it('bo‘sh kunda ham namozlar ko‘rinadi, kun turi — dam olish', () => {
     const rest = buildItinerary({ trip, city: istanbul, selected: [], prayers });
     const mid = rest.days.find((d) => d.date === '2027-01-16')!;

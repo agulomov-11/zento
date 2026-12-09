@@ -272,7 +272,8 @@ export function buildItinerary({ trip, city, selected, arrive, leave, clip, pray
     let to = 24 * 60;
     const arr = toMinutes(trip.arrival);
     const dep = toMinutes(trip.departure);
-    if (d === trip.startDate && arr !== null) from = arr + afterLanding + airportMin + CHECK_IN;
+    // Kelish vaqti noma'lum bo'lsa — birinchi kuni kunduzdan (tongda hali yo'lda bo'lishi mumkin)
+    if (d === trip.startDate) from = arr !== null ? arr + afterLanding + airportMin + CHECK_IN : DAY_START;
     if (d === trip.endDate && dep !== null) to = dep - beforeLeaving - leaveMin;
     if (clip?.[d]?.start !== undefined) from = Math.max(from, clip[d].start as number);
     if (clip?.[d]?.end !== undefined) to = Math.min(to, clip[d].end as number);
