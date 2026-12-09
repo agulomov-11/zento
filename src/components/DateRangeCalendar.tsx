@@ -6,7 +6,7 @@ import { colors } from '../theme';
 import { daysBetween, parseDate, toISO } from '../utils';
 import { tr, tk, useI18n } from '../i18n';
 
-const MONTHS = [
+export const MONTHS = [
   tk('Yanvar'),
   tk('Fevral'),
   tk('Mart'),
@@ -34,7 +34,7 @@ const MONTHS_SHORT = [
   tk('noy'),
   tk('dek'),
 ];
-const WEEK = [tk('Du'), tk('Se'), tk('Ch'), tk('Pa'), tk('Ju'), tk('Sh'), tk('Ya')];
+export const WEEK = [tk('Du'), tk('Se'), tk('Ch'), tk('Pa'), tk('Ju'), tk('Sh'), tk('Ya')];
 const WEEK_LONG = [tk('Yakshanba'), tk('Dushanba'), tk('Seshanba'), tk('Chorshanba'), tk('Payshanba'), tk('Juma'), tk('Shanba')];
 
 type Props = {

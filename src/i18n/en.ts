@@ -1006,4 +1006,13 @@ export const EN: Record<string, string> = {
   "Summani to'g'ri kiriting": 'Enter a valid amount',
   'Narxi ({currency}), bir kishi uchun': 'Price ({currency}), per person',
   Bajarildi: 'Done',
+  // Soat oynasi (TimePicker)
+  'Oldingi kun': 'Previous day',
+  'Keyingi kun': 'Next day',
+  Siferblat: 'Clock',
+  Klaviatura: 'Keyboard',
+  'Sanani tanlang': 'Select date',
+  'Uchib ketish': 'Departure',
+  "Reja {date} kuniga ko'chiriladi": 'The plan moves to {date}',
+  "Vaqtni o'zgartirish: {time}": 'Change time: {time}',
 };

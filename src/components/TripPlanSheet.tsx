@@ -177,6 +177,8 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
                 onDeparture={setDeparture}
                 arrivalLabel={tr('Uchib kelish ({date})', { date: formatDate(trip.startDate) })}
                 departureLabel={tr('Uchib ketish ({date})', { date: formatDate(trip.endDate) })}
+                arrivalDate={trip.startDate}
+                departureDate={trip.endDate}
               />
               {!!city.iata && city.iata !== from && (
                 <Pressable onPress={() => setManual(false)} hitSlop={6}>

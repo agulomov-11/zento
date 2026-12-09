@@ -20,8 +20,25 @@ describe('ActivityForm', () => {
       cost: 25,
     };
     await render(<ActivityForm visible date="2027-01-14" initial={a} onClose={() => {}} onSave={onSave} />);
-    await fireEvent.changeText(screen.getByDisplayValue('09:15'), '10:00');
+    await fireEvent.press(screen.getByLabelText('Vaqt'));
+    await fireEvent.press(screen.getByLabelText('Klaviatura'));
+    await fireEvent.changeText(screen.getByDisplayValue('09'), '10');
+    await fireEvent.changeText(screen.getByDisplayValue('15'), '00');
+    await fireEvent.press(screen.getByText('OK'));
     await fireEvent.press(screen.getByText('Saqlash'));
     expect(onSave).toHaveBeenCalledWith({ ...a, time: '10:00' });
+  });
+
+  it('soat oynasida keyingi kun tanlansa — reja o‘sha kunga ko‘chadi', async () => {
+    const onSave = jest.fn();
+    const days = ['2027-01-14', '2027-01-15', '2027-01-16'];
+    await render(<ActivityForm visible date="2027-01-14" days={days} onClose={() => {}} onSave={onSave} />);
+    await fireEvent.changeText(screen.getByPlaceholderText('Registon maydoniga sayr'), 'Bozor');
+    await fireEvent.press(screen.getByLabelText('Vaqt'));
+    await fireEvent.press(screen.getByLabelText('Keyingi kun'));
+    await fireEvent.press(screen.getByText('OK'));
+    expect(screen.getByText(/kuniga ko'chiriladi/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Saqlash'));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ date: '2027-01-15', time: '12:00', title: 'Bozor' }));
   });
 });

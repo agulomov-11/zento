@@ -22,13 +22,13 @@ const trip: Trip = {
   createdAt: 0,
 };
 
-/** Barabanni n qator buradi (ekran o'quvchi kabi: increment/decrement) */
-async function turn(label: RegExp, n: number) {
-  for (let i = 0; i < Math.abs(n); i++) {
-    await fireEvent(screen.getByLabelText(label), 'accessibilityAction', {
-      nativeEvent: { actionName: n > 0 ? 'increment' : 'decrement' },
-    });
-  }
+/** Vaqt maydonini ochib, klaviatura rejimida yozadi */
+async function typeTime(field: RegExp, h: string, m: string) {
+  await fireEvent.press(screen.getByLabelText(field));
+  await fireEvent.press(screen.getByLabelText('Klaviatura'));
+  await fireEvent.changeText(screen.getByLabelText('Soat'), h);
+  await fireEvent.changeText(screen.getByLabelText('Daqiqa'), m);
+  await fireEvent.press(screen.getByText('OK'));
 }
 
 describe('TripPlanSheet', () => {
@@ -36,14 +36,10 @@ describe('TripPlanSheet', () => {
     const onApply = jest.fn();
     await render(<TripPlanSheet visible trip={trip} city={samarqand} onClose={() => {}} onApply={onApply} />);
 
-    // 1) Reys: bileti bor — vaqtni o'zi tanlaydi (maydon → soat → daqiqa)
+    // 1) Reys: bileti bor — vaqtni o'zi tanlaydi (maydon → soat oynasi → klaviatura)
     await fireEvent.press(await screen.findByText("Biletim bor yoki reys mos emas — vaqtni o'zim kiritaman"));
-    await fireEvent.press(screen.getByLabelText(/^Uchib kelish/));
-    await turn(/^Uchib kelish.*: Soat$/, -2); // 12 → 10
-    await fireEvent.press(screen.getByText('Tayyor'));
-    await fireEvent.press(screen.getByLabelText(/^Uchib ketish/));
-    await turn(/^Uchib ketish.*: Soat$/, 7); // 12 → 19
-    await turn(/^Uchib ketish.*: Daqiqa$/, 6); // 00 → 30
+    await typeTime(/^Uchib kelish/, '10', '00');
+    await typeTime(/^Uchib ketish/, '19', '30');
     await fireEvent.press(screen.getByText('Registon'));
     await fireEvent.press(screen.getByText('Keyingi: joylarni tanlash'));
 

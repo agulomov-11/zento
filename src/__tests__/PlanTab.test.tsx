@@ -55,4 +55,19 @@ describe('PlanTab', () => {
     expect(screen.queryByText('Butun sayohatga reja tuzish')).toBeNull();
     expect(screen.getByText('Butun rejani qayta tuzish')).toBeTruthy();
   });
+
+  it('vaqt belgisi bosilsa — soat oynasi: vaqt va kun o‘zgaradi', async () => {
+    const a = { id: 'a', date: '2027-01-14', time: '09:15', title: 'Ayasofya', place: '', note: '', done: false, placeId: 'ist-ayasofya' };
+    const onChange = jest.fn();
+    await render(
+      <PlanTab trip={{ ...trip, activities: [a] }} city={city} day="2027-01-14" dayActivities={[a]} onChange={onChange} days={days} />,
+    );
+    await fireEvent.press(screen.getByLabelText("Vaqtni o'zgartirish: 09:15"));
+    await fireEvent.press(screen.getByLabelText('Klaviatura'));
+    await fireEvent.changeText(screen.getByLabelText('Soat'), '16');
+    await fireEvent.press(screen.getByLabelText('Keyingi kun'));
+    await fireEvent.press(screen.getByText('OK'));
+    const next = onChange.mock.calls[0][0] as Trip;
+    expect(next.activities[0]).toMatchObject({ time: '16:15', date: '2027-01-15' });
+  });
 });

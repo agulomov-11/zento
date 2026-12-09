@@ -124,6 +124,8 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
         onDeparture={setDeparture}
         arrivalLabel={tr('Yetib kelish (ixtiyoriy)')}
         departureLabel={tr('Ketish reysi (ixtiyoriy)')}
+        arrivalDate={startDate || undefined}
+        departureDate={endDate || undefined}
       />
       <Text style={st.timesHint}>{tr('Birinchi va oxirgi kun reja shu vaqtga moslanadi.')}</Text>
       <Text style={st.label}>{tr('Valyuta')}</Text>

@@ -27,6 +27,8 @@ type Props = {
   onPress?: () => void;
   /** Katakcha bosilganda (berilmasa — onPress) */
   onCheck?: () => void;
+  /** Vaqt belgisi bosilsa (vaqtni tez o'zgartirish) */
+  onTime?: () => void;
   /** O'ng yuqori burchakdagi qo'shimcha tugma (masalan, o'chirish) */
   onRemove?: () => void;
 };
@@ -37,7 +39,7 @@ const duration = (h: number) => (h >= 1 ? tr('{h} soat', { h }) : tr('{min} daq'
  * Joy kartochkasi: tepada rasm (yuklanguncha och fon, keyin silliq paydo bo'ladi),
  * nomi, hudud, vaqt va narx, joy haqida izoh. "Batafsil" — maslahat va rasm muallifi.
  */
-export default function PlaceCard({ place, time, title, selected, done, badge, note, onPress, onCheck, onRemove }: Props) {
+export default function PlaceCard({ place, time, title, selected, done, badge, note, onPress, onCheck, onTime, onRemove }: Props) {
   useI18n();
   const formatUsd = usePrice();
   const [open, setOpen] = useState(false);
@@ -62,10 +64,17 @@ export default function PlaceCard({ place, time, title, selected, done, badge, n
         <View style={photo ? st.topRow : st.topRowPlain}>
           <View style={st.chips}>
             {time ? (
-              <View style={st.timeChip}>
+              <Pressable
+                onPress={onTime}
+                disabled={!onTime}
+                hitSlop={8}
+                style={st.timeChip}
+                accessibilityRole={onTime ? 'button' : undefined}
+                accessibilityLabel={onTime ? tr("Vaqtni o'zgartirish: {time}", { time }) : undefined}
+              >
                 <Icon name="clock" size={12} color={colors.primaryDark} />
                 <Text style={st.timeText}>{time}</Text>
-              </View>
+              </Pressable>
             ) : null}
             <View style={[st.kindChip, { backgroundColor: k.bg }]}>
               <Icon name={k.icon} size={12} color={k.color} />

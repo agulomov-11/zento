@@ -6,6 +6,7 @@ import SuggestionCard from '../../components/SuggestionCard';
 import PlaceCard from '../../components/PlaceCard';
 import PrayerStrip from '../../components/PrayerStrip';
 import TripPlanSheet from '../../components/TripPlanSheet';
+import TimePicker from '../../components/TimePicker';
 import UmraGuide from '../../components/UmraGuide';
 import { Card, Empty, Fab, Icon } from '../../components/ui';
 import { confirm } from '../../confirm';
@@ -53,6 +54,8 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
   };
   const [form, setForm] = useState<{ open: boolean; item: Activity | null }>({ open: false, item: null });
   const [planSheet, setPlanSheet] = useState(false);
+  // Vaqt belgisi bosilgan reja — soat oynasi shu uchun ochiladi
+  const [quick, setQuick] = useState<Activity | null>(null);
   const firstDay = firstPlannableDay(trip);
   const showSuggestions = !!city && !!firstDay && day >= firstDay;
 
@@ -125,6 +128,7 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
                 city={city}
                 currency={trip.currency}
                 onToggle={() => toggle(a.id)}
+                onTime={() => setQuick(a)}
                 onEdit={() => setForm({ open: true, item: a })}
                 onRemove={() => remove(a)}
               />
@@ -134,11 +138,26 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
       </ScrollView>
       <Fab onPress={() => setForm({ open: true, item: null })} />
 
+      <TimePicker
+        visible={!!quick}
+        onClose={() => setQuick(null)}
+        targets={quick ? [{ key: 't', label: quick.title, value: quick.time, date: quick.date }] : []}
+        dates={quick && days.includes(quick.date) ? days : undefined}
+        onConfirm={(v, d) => {
+          if (quick) {
+            const time = v.t;
+            const date = d ?? quick.date;
+            onChange({ ...trip, activities: trip.activities.map((x) => (x.id === quick.id ? { ...x, time, date } : x)) });
+          }
+          setQuick(null);
+        }}
+      />
       <ActivityForm
         visible={form.open}
         date={day}
         initial={form.item}
         currency={trip.currency}
+        days={days}
         onClose={() => setForm({ open: false, item: null })}
         onSave={save}
       />
@@ -167,6 +186,7 @@ function ActivityRow({
   city,
   currency,
   onToggle,
+  onTime,
   onEdit,
   onRemove,
 }: {
@@ -174,6 +194,7 @@ function ActivityRow({
   city: City | null;
   currency: string;
   onToggle: () => void;
+  onTime: () => void;
   onEdit: () => void;
   onRemove: () => void;
 }) {
@@ -191,6 +212,7 @@ function ActivityRow({
         note={activityNote(a, place) || undefined}
         onPress={onEdit}
         onCheck={onToggle}
+        onTime={onTime}
         onRemove={onRemove}
       />
     );
@@ -212,7 +234,16 @@ function ActivityRow({
       </View>
       <Pressable style={{ flex: 1 }} onPress={onEdit}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          {a.time ? <Text style={st.time}>{a.time}</Text> : null}
+          {a.time ? (
+            <Pressable
+              onPress={onTime}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={tr("Vaqtni o'zgartirish: {time}", { time: a.time })}
+            >
+              <Text style={st.time}>{a.time}</Text>
+            </Pressable>
+          ) : null}
           <Text style={[common.actTitle, a.done && common.doneText]}>{a.title}</Text>
         </View>
         {a.place ? (

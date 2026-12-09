@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
+import { colors } from '../theme';
 import { currencyInfo, fromUsd, toUsd } from '../currency';
 import { Activity } from '../types';
 import { formatDate, parseAmount, uid } from '../utils';
+import TimePicker, { TimeField } from './TimePicker';
 import { Button, Field, Sheet } from './ui';
 import { tr, useI18n } from '../i18n';
 
@@ -12,11 +14,13 @@ type Props = {
   initial?: Activity | null;
   /** Sayohat valyutasi — narx shu valyutada kiritiladi (bazada dollarda saqlanadi) */
   currency?: string;
+  /** Safar kunlari — vaqt oynasida rejani boshqa kunga ko'chirish uchun */
+  days?: string[];
   onClose: () => void;
   onSave: (a: Activity) => void;
 };
 
-export default function ActivityForm({ visible, date, initial, currency = "so'm", onClose, onSave }: Props) {
+export default function ActivityForm({ visible, date, initial, currency = "so'm", days, onClose, onSave }: Props) {
   useI18n();
   return (
     <Sheet
@@ -24,7 +28,7 @@ export default function ActivityForm({ visible, date, initial, currency = "so'm"
       title={`${initial ? tr('Tahrirlash') : tr("Reja qo'shish")} · ${formatDate(initial?.date ?? date)}`}
       onClose={onClose}
     >
-      <ActivityFormBody date={date} initial={initial} currency={currency} onSave={onSave} />
+      <ActivityFormBody date={date} initial={initial} currency={currency} days={days} onSave={onSave} />
     </Sheet>
   );
 }
@@ -33,11 +37,19 @@ export default function ActivityForm({ visible, date, initial, currency = "so'm"
  * Forma maydonlari. Sheet (Modal) yopilganda ichidagisi o'chiriladi, shuning uchun
  * har ochilishda holat `initial`dan yangidan olinadi — qayta tiklash effekti kerak emas.
  */
-function ActivityFormBody({ date, initial, currency = "so'm", onSave }: Pick<Props, 'date' | 'initial' | 'currency' | 'onSave'>) {
+function ActivityFormBody({
+  date,
+  initial,
+  currency = "so'm",
+  days,
+  onSave,
+}: Pick<Props, 'date' | 'initial' | 'currency' | 'days' | 'onSave'>) {
   useI18n();
   const costShown = initial?.cost ? String(fromUsd(initial.cost, currency)) : '';
   const [cost, setCost] = useState(costShown);
   const [time, setTime] = useState(initial?.time ?? '');
+  const [day, setDay] = useState(initial?.date ?? date);
+  const [picker, setPicker] = useState(false);
   const [title, setTitle] = useState(initial?.title ?? '');
   const [place, setPlace] = useState(initial?.place ?? '');
   const [note, setNote] = useState(initial?.note ?? '');
@@ -58,7 +70,7 @@ function ActivityFormBody({ date, initial, currency = "so'm", onSave }: Pick<Pro
       // Rejadagi joy tahrirlansa ham bazadagi joyga bog'lanishi (rasm, tavsif, narx) saqlanib qoladi
       ...initial,
       id: initial?.id ?? uid(),
-      date: initial?.date ?? date,
+      date: day,
       time: normTime,
       title: title.trim(),
       place: place.trim(),
@@ -72,8 +84,8 @@ function ActivityFormBody({ date, initial, currency = "so'm", onSave }: Pick<Pro
   return (
     <>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ width: 100 }}>
-          <Field label={tr('Vaqt')} value={time} onChangeText={setTime} placeholder="09:00" error={errors.time} />
+        <View style={{ width: 118 }}>
+          <TimeField label={tr('Vaqt')} value={time} onPress={() => setPicker(true)} error={errors.time} />
         </View>
         <View style={{ flex: 1 }}>
           <Field
@@ -95,7 +107,24 @@ function ActivityFormBody({ date, initial, currency = "so'm", onSave }: Pick<Pro
         error={errors.cost}
       />
       <Field label={tr('Izoh')} value={note} onChangeText={setNote} placeholder={tr('Chipta oldindan olinsin...')} multiline />
+      {day !== (initial?.date ?? date) ? (
+        <Text style={{ color: colors.primary, fontWeight: '700', marginBottom: 12 }}>
+          {tr("Reja {date} kuniga ko'chiriladi", { date: formatDate(day) })}
+        </Text>
+      ) : null}
       <Button title={tr('Saqlash')} onPress={submit} />
+      <TimePicker
+        visible={picker}
+        onClose={() => setPicker(false)}
+        targets={[{ key: 't', label: title.trim() || tr('Vaqt'), value: time, date: day }]}
+        dates={days && days.includes(day) ? days : undefined}
+        clearLabel={time ? tr('Tozalash') : undefined}
+        onConfirm={(v, d) => {
+          setTime(v.t);
+          if (d) setDay(d);
+          setPicker(false);
+        }}
+      />
     </>
   );
 }
