@@ -67,7 +67,7 @@ export const RITES: Record<string, Place> = Object.fromEntries(
       'sayr',
       '*',
       2.5,
-      45,
+      0, // chipta narxi — safar narxidagi transportda (narxlar jadvali, routes)
       'kunduz',
       1,
       "~2 s 20 daq. Chiptani sar.hhr.sa dan oldindan oling, vaqtini o'zingizga moslang.",
@@ -79,7 +79,7 @@ export const RITES: Record<string, Place> = Object.fromEntries(
       'sayr',
       '*',
       2.5,
-      45,
+      0, // chipta narxi — safar narxidagi transportda (narxlar jadvali, routes)
       'kunduz',
       1,
       "~2 s 20 daq. Chiptani sar.hhr.sa dan oldindan oling, vaqtini o'zingizga moslang.",

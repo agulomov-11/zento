@@ -4,7 +4,8 @@ import { City, Place } from '../destinations/types';
 import { usePrice } from '../currency';
 import { DayPlan, fitsStyle, MEAL_LABEL, plannedPlaceIds } from '../planner';
 import { DayKind, demand, hotelAreas, isFar, Itinerary, sightMinutes } from '../itinerary';
-import { buildTripItinerary } from '../umraPlan';
+import { buildTripItinerary } from '../tripPlan';
+import { isMultiCity, routeLabel, stopRanges, stopTitle, tripCities } from '../stops';
 import { tripPrayerTimes } from '../prayer';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
@@ -53,7 +54,7 @@ export default function TripPlanSheet({ visible, trip, city, prayers, onClose, o
   return (
     <Sheet
       visible={visible}
-      title={tr('{flag} {name}: butun reja', { flag: city.flag, name: cityName(city) })}
+      title={tr('{flag} {name}: butun reja', { flag: city.flag, name: isMultiCity(trip) ? routeLabel(trip) : cityName(city) })}
       onClose={onClose}
       tall
       scrollRef={scroll}
@@ -111,17 +112,20 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
   const nights = tripNights(trip);
   const [start, setStart] = useState<UmraStart>(() => (trip.stops ? umraStart(trip) : 'madina'));
   const [madina, setMadina] = useState(() => (trip.stops ? madinaNights(trip) : suggestedMadinaNights(nights)));
-  const stops = umra ? umraStops(trip, start, madina) : undefined;
+  // Ko'p shaharli safar (Umra'dan tashqari): bosqichlar o'zgarmaydi, har shahar — o'z mehmonxonasi va joylari
+  const multi = !umra && isMultiCity(trip);
+  const stops = umra ? umraStops(trip, start, madina) : trip.stops;
+  const cities = useMemo(() => (multi ? tripCities(trip) : [city]), [multi, trip, city]);
 
   const style = trip.style ?? 2;
   // Rejada bor joylar va uslubga mos kelmaydiganlar ro'yxatda ko'rinmaydi
-  const staged = !!stops;
+  const staged = umra && !!stops;
   const choices = useMemo(() => {
     const planned = plannedPlaceIds(trip);
-    return city.places.filter(
-      (p) => p.kind !== 'ovqat' && !planned.has(p.id) && fitsStyle(p, style) && !(staged && UMRA_COVERED.includes(p.id)),
-    );
-  }, [trip, city, style, staged]);
+    return cities
+      .flatMap((c) => c.places)
+      .filter((p) => p.kind !== 'ovqat' && !planned.has(p.id) && fitsStyle(p, style) && !(staged && UMRA_COVERED.includes(p.id)));
+  }, [trip, cities, style, staged]);
   // Standart: "albatta ko'ring" (1-darajali) joylar belgilangan
   const [selected, setSelected] = useState<Set<string>>(() => new Set(choices.filter((p) => p.priority === 1).map((p) => p.id)));
 
@@ -140,7 +144,7 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
   const capacity = useMemo(
     () => buildTripItinerary({ trip: input, city, selected: [], prayers: times }).days.reduce((n, d) => n + sightMinutes(d.window), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, startDate, trip.endDate, arr, dep, hotel, start, madina, times],
+    [city, startDate, trip.endDate, trip.stops, arr, dep, hotel, start, madina, times],
   );
   const need = choices.filter((p) => selected.has(p.id)).reduce((n, p) => n + demand(p), 0);
 
@@ -226,9 +230,15 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
           )}
 
           <Text style={st.h}>🏨 {tr('Mehmonxona qayerda?')}</Text>
-          {stops ? (
+          {umra && stops ? (
             <Text style={st.hint}>
               {tr('Madinada — Masjid an-Nabaviy yonida, Makkada — Masjid al-Haram yonida: har kuni yo‘l shu yerdan boshlanadi.')}
+            </Text>
+          ) : multi ? (
+            <Text style={st.hint}>
+              {tr(
+                "Har shaharda mehmonxona alohida: Zento tanlangan joylaringizga qarab eng qulay hududni tavsiya qiladi. Shaharlar orasidagi yo'l — rejada o'tish kuni.",
+              )}
             </Text>
           ) : (
             <>
@@ -262,13 +272,22 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
             <ProgressBar value={capacity ? Math.min(1, need / capacity) : 0} color={need > capacity ? colors.danger : colors.primary} />
             {need > capacity && <Text style={st.capWarn}>{tr("Hammasi sig'maydi — kamroq muhimlari chetda qoladi.")}</Text>}
           </View>
-          <PlaceGroups
-            city={city}
-            places={choices}
-            selected={selected}
-            onToggle={toggle}
-            areaOrder={stops?.flatMap((s) => city.regions?.[s.region ?? 0] ?? [])}
-          />
+          {cities.map((c) => (
+            <React.Fragment key={c.id}>
+              {multi && (
+                <Text style={st.h}>
+                  {c.flag} {cityName(c)}
+                </Text>
+              )}
+              <PlaceGroups
+                city={c}
+                places={choices.filter((p) => c.places.includes(p))}
+                selected={selected}
+                onToggle={toggle}
+                areaOrder={staged ? stops?.flatMap((s) => c.regions?.[s.region ?? 0] ?? []) : undefined}
+              />
+            </React.Fragment>
+          ))}
           <View style={st.row2}>
             <Button title={tr('Orqaga')} variant="ghost" onPress={() => setStep(0)} style={{ flex: 1 }} />
             <Button title={tr('Reja tuzish')} onPress={() => setStep(2)} disabled={selected.size === 0} style={{ flex: 2 }} />
@@ -283,13 +302,21 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
               <View key={s.start} style={st.hotel}>
                 <Icon name="home" size={18} color={colors.primary} />
                 <Text style={st.hotelText}>
-                  {tr(
-                    s.region === MADINA ? 'Madina ({dates}): mehmonxona — {area} yonida.' : 'Makka ({dates}): mehmonxona — {area} yonida.',
-                    {
-                      dates: formatRange(s.start, s.end),
-                      area: tr(s.area),
-                    },
-                  )}
+                  {multi
+                    ? tr('{city} ({dates}): mehmonxona — {area}.', {
+                        city: stopTitle({ city: s.city ?? city.id, region: s.region }, city),
+                        dates: formatRange(s.start, s.end),
+                        area: tr(s.area),
+                      })
+                    : tr(
+                        s.region === MADINA
+                          ? 'Madina ({dates}): mehmonxona — {area} yonida.'
+                          : 'Makka ({dates}): mehmonxona — {area} yonida.',
+                        {
+                          dates: formatRange(s.start, s.end),
+                          area: tr(s.area),
+                        },
+                      )}
                 </Text>
               </View>
             ))
@@ -327,7 +354,7 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
                     arrival: input.arrival,
                     departure: input.departure,
                     hotelArea: plan.hotelArea,
-                    stops,
+                    stops: withHotels(input, plan),
                     ...(startDate !== trip.startDate ? { startDate } : {}),
                     // Tanlangan reys narxi (bir kishi, borish-qaytish) — safar narxida
                     // Namuna reys (server javob bermagan) — keyin haqiqiy eng arzon narx bilan almashtiriladi
@@ -342,6 +369,16 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
       )}
     </>
   );
+}
+
+/** Har bosqichga reja tanlagan (yoki tavsiya qilgan) mehmonxona hududi yoziladi */
+function withHotels(trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>, plan: Itinerary): Trip['stops'] {
+  if (!trip.stops || !plan.stays) return trip.stops;
+  const ranges = stopRanges(trip);
+  return trip.stops.map((s, i) => {
+    const area = plan.stays?.[ranges.findIndex((r) => r.index === i)]?.area;
+    return area ? { ...s, hotelArea: area } : s;
+  });
 }
 
 function pickedFlight(f: Flight, from: string): TripPatch {

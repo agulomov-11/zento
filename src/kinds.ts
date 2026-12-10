@@ -4,6 +4,9 @@ import { tr, tk } from './i18n';
 
 export type KindStyle = { icon: IconName; color: string; bg: string; label: string };
 
+/** Shaharlararo yo'l (rejadagi o'tish): emoji → nomi */
+const MOVE: Record<string, string> = { '🚄': tk('Poyezd'), '🚌': tk('Avtobus'), '✈️': tk('Samolyot'), '🚕': tk('Mashina') };
+
 /** Joy turi uchun chiziqli ikonka va rang (emoji o'rniga) */
 export function kindStyle(p: Place): KindStyle {
   if (p.kind === 'ovqat') {
@@ -11,7 +14,7 @@ export function kindStyle(p: Place): KindStyle {
     if (p.meal === 'kechki') return { icon: 'sunset', color: '#C2410C', bg: '#FFEDE1', label: tr('Kechki ovqat') };
     return { icon: 'coffee', color: '#B45309', bg: '#FFF4E0', label: tr('Tushlik') };
   }
-  if (p.icon === '🚄') return { icon: 'navigation', color: '#B3263A', bg: '#FDE8EB', label: tr('Poyezd') };
+  if (p.icon && MOVE[p.icon]) return { icon: 'navigation', color: '#B3263A', bg: '#FDE8EB', label: tr(MOVE[p.icon]) };
   switch (p.kind) {
     case 'din':
       return p.icon === '⛪'

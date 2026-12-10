@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import { useScrollTop } from '../../hooks/useScrollTop';
 import ActivityForm from '../../components/ActivityForm';
@@ -19,6 +19,7 @@ import { Activity, Trip, TripPrayers } from '../../types';
 import { formatDate, formatMoney } from '../../utils';
 import { activityCost } from '../../budget';
 import { isUmraCity, umraStart } from '../../umra';
+import { isMultiCity, routeLabel, stopCity, stopRanges } from '../../stops';
 import { common } from './styles';
 import { tr, useI18n } from '../../i18n';
 import { activityNote, activityTitle, areaName, cityName } from '../../i18n/data';
@@ -58,6 +59,9 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
   const [quick, setQuick] = useState<Activity | null>(null);
   const firstDay = firstPlannableDay(trip);
   const showSuggestions = !!city && !!firstDay && day >= firstDay;
+  // Ko'p shaharli safar: kunlik taklif — o'sha kuni turilgan shahardan, o'sha bosqich sanalari bilan
+  const stage = useMemo(() => dayStage(trip, day), [trip, day]);
+  const dayCity = stage ? (stopCity(stage.stop, city) ?? city) : city;
 
   const save = (a: Activity) => {
     const exists = trip.activities.some((x) => x.id === a.id);
@@ -87,7 +91,10 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
             <View style={{ flex: 1 }}>
               <Text style={st.planAllTitle}>{tr('Butun sayohatga reja tuzish')}</Text>
               <Text style={st.planAllSub}>
-                {tr('{flag} {name} · har kunga yaqin joylar va ovqatlanish', { flag: city.flag, name: cityName(city) })}
+                {tr('{flag} {name} · har kunga yaqin joylar va ovqatlanish', {
+                  flag: city.flag,
+                  name: isMultiCity(trip) ? routeLabel(trip) : cityName(city),
+                })}
               </Text>
             </View>
             <Icon name="chevron-right" size={22} color="#fff" />
@@ -106,10 +113,10 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
         )}
         <Text style={common.section}>{formatDate(day, true)}</Text>
         {city && prayers && <PrayerStrip prayers={prayers} city={city} day={day} />}
-        {showSuggestions && city && (
+        {showSuggestions && dayCity && (
           <SuggestionCard
-            trip={trip}
-            city={city}
+            trip={stage?.trip ?? trip}
+            city={dayCity}
             date={day}
             onApply={(items) => {
               onChange(applyPlan(trip, day, items));
@@ -178,6 +185,25 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
       )}
     </View>
   );
+}
+
+/** Ko'p shaharli safarda shu kunning bosqichi: shahri va faqat o'sha bosqich sanalari (o'tish kunida — keyingi shahar) */
+function dayStage(trip: Trip, day: string) {
+  if (!isMultiCity(trip)) return null;
+  const ranges = stopRanges(trip);
+  const k = ranges.findIndex((r, i) => day >= r.start && (day < r.end || i === ranges.length - 1));
+  const r = ranges[k];
+  if (!r) return null;
+  return {
+    stop: r,
+    trip: {
+      ...trip,
+      startDate: r.start,
+      endDate: r.end,
+      arrival: k === 0 ? trip.arrival : undefined,
+      departure: k === ranges.length - 1 ? trip.departure : undefined,
+    },
+  };
 }
 
 /** Bitta reja: belgilash, joy turi ikonkasi, vaqt, nom, manzil va izoh */

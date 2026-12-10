@@ -1109,4 +1109,7 @@ export const EN: Record<string, string> = {
   'Yotoqli poyezd': 'Sleeper train',
   'Tungi poyezd': 'Night train',
   'Frecciarossa (Milan orqali)': 'Frecciarossa (via Milan)',
+  "Har shaharda mehmonxona alohida: Zento tanlangan joylaringizga qarab eng qulay hududni tavsiya qiladi. Shaharlar orasidagi yo'l — rejada o'tish kuni.":
+    'Each city has its own hotel: Zento suggests the handiest area for the places you pick. The trip between cities is a transfer day in the plan.',
+  '{city} ({dates}): mehmonxona — {area}.': '{city} ({dates}): hotel — {area}.',
 };

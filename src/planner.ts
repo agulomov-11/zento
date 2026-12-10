@@ -98,7 +98,14 @@ export function matchCity(destination: string): City | null {
 
 export const cityById = (id: string) => CITIES.find((c) => c.id === id) ?? null;
 
-export const placeById = (city: City, id: string) => city.places.find((p) => p.id === id) ?? RITES[id] ?? null;
+let allPlaces: Map<string, Place> | null = null;
+/** Joy id bo'yicha: avval shu shahardan, so'ng Umra amallari va boshqa shaharlardan (ko'p shaharli safar) */
+export const placeById = (city: City, id: string): Place | null => {
+  const own = city.places.find((p) => p.id === id) ?? RITES[id];
+  if (own) return own;
+  allPlaces ??= new Map(CITIES.flatMap((c) => c.places.map((p) => [p.id, p] as const)));
+  return allPlaces.get(id) ?? null;
+};
 
 // ───────────── Temp (kuniga nechta ish) ─────────────
 

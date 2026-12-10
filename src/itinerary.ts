@@ -157,7 +157,8 @@ export function recommendHotelArea(city: City, selected: Place[]): string {
 export type DayKind = 'arrival' | 'city' | 'far' | 'departure' | 'rest' | 'transfer' | 'umra';
 
 /** Bosqichli safarda bitta bosqichning mehmonxonasi (masalan, Madina va Makka) */
-export type Stay = { region: number; area: string; start: string; end: string };
+/** Bosqich mehmonxonasi; city — bosqich shahri (ko'p shaharli safarda) */
+export type Stay = { region: number; area: string; start: string; end: string; city?: string };
 
 export type ItineraryDay = DayPlan & {
   kind: DayKind;

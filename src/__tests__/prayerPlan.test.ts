@@ -6,7 +6,7 @@ import { toMinutes } from '../planner';
 import { calcTripPrayers } from '../prayer';
 import { PrayerTimes, Trip } from '../types';
 import { umraStops } from '../umra';
-import { buildTripItinerary } from '../umraPlan';
+import { buildTripItinerary } from '../tripPlan';
 
 const TIMES: PrayerTimes = ['06:50', '08:27', '13:14', '16:18', '17:59', '19:31'];
 

@@ -62,12 +62,11 @@ export function regionCity(city: City, region: number): City {
   };
 }
 
-type Extra = { items: PlanItem[]; notes: string[] };
+/** Bosqichli rejada ayrim kunlarga qo'shimcha: Umra amallari, poyezd, izohlar */
+export type Extra = { items: PlanItem[]; notes: string[] };
 
-/**
- * Butun safar rejasi: bosqichlari bo'lsa (Umra) — bosqichlar bo'yicha, aks holda oddiy buildItinerary.
- */
-export function buildTripItinerary(input: ItineraryInput & { trip: ItineraryInput['trip'] & { stops?: Stop[] } }): Itinerary {
+/** Umra safari rejasi (Madina va Makka bosqichlari); bosqichlar 2 tadan kam bo'lsa — oddiy reja */
+export function buildUmraItinerary(input: ItineraryInput & { trip: ItineraryInput['trip'] & { stops?: Stop[] } }): Itinerary {
   const { trip, city } = input;
   const ranges = stopRanges(trip);
   if (!city.regions || ranges.length < 2) return buildItinerary(input);
@@ -172,7 +171,14 @@ export function buildTripItinerary(input: ItineraryInput & { trip: ItineraryInpu
     );
   });
 
-  // Kunlarni birlashtirish: o'tish kuni — ikki bosqichning kuni bitta bo'ladi
+  return mergeStages(parts, extras, stays);
+}
+
+/**
+ * Bosqichlar rejasini bitta qiladi: o'tish kuni — ikki bosqichning kuni bitta bo'ladi (kind: 'transfer'),
+ * ayrim kunlarga qo'shimchalar (extras) qo'shiladi va vaqt bo'yicha tartiblanadi.
+ */
+export function mergeStages(parts: Itinerary[], extras: Map<string, Extra>, stays: Stay[]): Itinerary {
   const byDate = new Map<string, ItineraryDay>();
   for (const part of parts) {
     for (const d of part.days) {

@@ -3,7 +3,8 @@ import { CITIES } from '../destinations/data';
 import { City } from '../destinations/types';
 import { Trip } from '../types';
 import { MADINA, MAKKA, umraStops } from '../umra';
-import { buildTripItinerary, regionCity } from '../umraPlan';
+import { buildTripItinerary } from '../tripPlan';
+import { regionCity } from '../umraPlan';
 
 const city = CITIES.find((c) => c.id === 'makka') as City;
 
