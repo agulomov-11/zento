@@ -4,7 +4,8 @@ import { Button, Card, Icon } from '../../components/ui';
 import { currencyInfo, fromUsd } from '../../currency';
 import { City } from '../../destinations/types';
 import { tr, useI18n } from '../../i18n';
-import { areaName } from '../../i18n/data';
+import { areaName, countryName } from '../../i18n/data';
+import { CountryInfo, tripCountries } from '../../countryInfo';
 import { departureName } from '../../links';
 import { BookingItem, bookingKey, DocItem, docKey, stayTitle, tripBookings, tripDocs } from '../../overview';
 import { routeLabel } from '../../stops';
@@ -37,6 +38,7 @@ export default function OverviewTab({ trip, city, days, onChange, onOpen }: Prop
   const money = (usd: number) => formatMoney(Math.round(fromUsd(usd, trip.currency) / step) * step, trip.currency);
   const bookings = tripBookings(trip, city, from);
   const docs = tripDocs(trip, city);
+  const countries = tripCountries(trip, city);
   const checked = new Set(trip.checked ?? []);
   const toggle = (key: string) =>
     onChange({ ...trip, checked: checked.has(key) ? [...checked].filter((k) => k !== key) : [...checked, key] });
@@ -143,7 +145,43 @@ export default function OverviewTab({ trip, city, days, onChange, onOpen }: Prop
           />
         ))}
       </Card>
+
+      {countries.map((c) => (
+        <CountryCard key={c.code} flag={c.city.flag} name={countryName(c.city)} visa={c.visa} info={c.info} />
+      ))}
     </ScrollView>
+  );
+}
+
+/** Davlat haqida bilish kerak: viza, valyuta, SIM, favqulodda raqamlar (bosilsa qo'ng'iroq), rozetka */
+function CountryCard({ flag, name, visa, info }: { flag: string; name: string; visa: string; info: CountryInfo }) {
+  return (
+    <Card>
+      <Text style={st.title}>{tr('{flag} {name}: bilish kerak', { flag, name })}</Text>
+      {!!visa && <Line icon="🛂" text={tr(visa)} sub={tr('Pasport safar oxiridan keyin kamida 6 oy amal qilishi kerak.')} />}
+      <Line icon="💵" text={`${tr('Valyuta')}: ${info.currency}`} sub={tr(info.money)} />
+      <Line icon="📶" text={`${tr('SIM karta')}: ${info.sim}`} />
+      <Line icon="🔌" text={`${tr('Rozetka')}: ${tr(info.plug)}`} />
+      <View style={st.sos}>
+        {info.emergency.map((e) => (
+          <Pressable
+            key={e.num}
+            onPress={() => Linking.openURL(`tel:${e.num}`)}
+            style={st.sosBtn}
+            accessibilityRole="button"
+            accessibilityLabel={`${tr(e.label)} ${e.num}`}
+          >
+            <Text style={st.sosNum}>{e.num}</Text>
+            <Text style={st.sosLabel}>{tr(e.label)}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {info.tips.map((t) => (
+        <Text key={t} style={st.hint}>
+          • {tr(t)}
+        </Text>
+      ))}
+    </Card>
   );
 }
 
@@ -202,6 +240,10 @@ function CheckRow(p: {
 }
 
 const st = StyleSheet.create({
+  sos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 6 },
+  sosBtn: { backgroundColor: '#FDECEC', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center' },
+  sosNum: { fontSize: 16, fontWeight: '800', color: colors.danger },
+  sosLabel: { fontSize: 11, color: colors.danger },
   title: { fontSize: 18, fontWeight: '800', color: colors.text },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 },
   count: { fontSize: 13, color: colors.muted, fontWeight: '600' },
