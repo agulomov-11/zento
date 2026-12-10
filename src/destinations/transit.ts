@@ -123,6 +123,30 @@ export const TRANSIT: Record<string, Transit> = {
     ],
     fallback: { mode: 'taksi', line: 'Taksi', min: 20, cost: 12 },
   },
+  trabzon: {
+    card: 'Shahar ichida dolmuş (marshrutka) va taksi; Sumela va Uzungöl uchun tur yoki ijara mashina.',
+    tips: ['Aeroport shahar markaziga yaqin — taksi ~15 daqiqa.', "Tog'da ob-havo tez o'zgaradi — yengil kurtka oling."],
+    links: [
+      L('Markaz', 'Boztepe', 'taksi', 'Taksi yoki dolmuş', 15, 4),
+      L('Markaz', 'Sumela', 'avtobus', 'Sumela avtobusi (Meydan oldidan)', 60, 6),
+      L('Markaz', 'Uzungöl', 'avtobus', 'Uzungöl avtobusi yoki tur', 120, 10),
+      L('Markaz', 'Atrof', 'taksi', 'Tur yoki ijara mashina', 150, 40),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi', min: 20, cost: 8 },
+  },
+  abudabi: {
+    card: 'Avtobus uchun Hafilat kartasi; masofalar katta — taksi va Uber qulay.',
+    tips: ['Dubaydan E101 avtobusi ~2 soat.', "Yozda kunduzi juda issiq — ochiq havodagi joylarni ertalab yoki kechqurunga qo'ying."],
+    links: [
+      L('Markaz', 'Korniş', 'taksi', 'Taksi', 10, 6),
+      L('Markaz', 'Saadiyat', 'taksi', 'Taksi', 20, 12),
+      L('Markaz', 'Masjid', 'taksi', 'Taksi yoki 94-avtobus', 20, 12),
+      L('Masjid', 'Yas', 'taksi', 'Taksi', 25, 20),
+      L('Saadiyat', 'Yas', 'taksi', 'Taksi', 20, 18),
+      L('Markaz', 'Atrof', 'taksi', 'Safari kompaniyasi transporti', 60, 0),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi', min: 20, cost: 12 },
+  },
   parij: {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [

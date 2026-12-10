@@ -172,6 +172,8 @@ export function searchName(c: City): string {
     xiva: 'Khiva',
     toshkent: 'Tashkent',
     kapadokiya: 'Cappadocia',
+    trabzon: 'Trabzon',
+    abudabi: 'Abu Dhabi',
     parij: 'Paris',
     rim: 'Rome',
     london: 'London',

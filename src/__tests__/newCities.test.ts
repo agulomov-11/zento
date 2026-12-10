@@ -22,10 +22,12 @@ const base: Trip = {
   createdAt: 0,
 };
 
-describe('Yangi shaharlar: Toshkent va Kapadokiya', () => {
+describe('Yangi shaharlar', () => {
   it.each([
     ['Tashkent', 'toshkent', 'uz'],
     ['Kapadokya', 'kapadokiya', 'tr'],
+    ['Trabzon', 'trabzon', 'tr'],
+    ['Abu Dhabi', 'abudabi', 'ae'],
   ])('%s: topiladi, narxi va hamma joy koordinatasi bor', (name, id, country) => {
     const city = matchCity(name)!;
     expect(city.id).toBe(id);
@@ -40,7 +42,7 @@ describe('Yangi shaharlar: Toshkent va Kapadokiya', () => {
   });
 
   it('bir bosishda reja: har kunga joy', () => {
-    for (const destination of ['Toshkent', 'Kapadokiya']) {
+    for (const destination of ['Toshkent', 'Kapadokiya', 'Trabzon', 'Abu-Dabi']) {
       const t = quickPlan({ ...base, destination });
       expect(new Set(t.activities.map((a) => a.date)).size).toBeGreaterThanOrEqual(3);
       expect(t.hotelArea).toBeTruthy();
@@ -50,6 +52,7 @@ describe('Yangi shaharlar: Toshkent va Kapadokiya', () => {
   it('shaharlararo yo‘l bazada: Toshkent–Samarqand poyezdi, Istanbul–Kapadokiya', () => {
     expect(transferOptions({ city: 'toshkent' }, { city: 'samarqand' })[0].name).toBe('Afrosiyob');
     expect(transferOptions({ city: 'kapadokiya' }, { city: 'istanbul' }).some((o) => o.mode === 'bus')).toBe(true);
+    expect(transferOptions({ city: 'dubai' }, { city: 'abudabi' })[0].mode).toBe('bus');
     expect(CITIES.filter((c) => c.id === 'toshkent')).toHaveLength(1);
   });
 });

@@ -270,6 +270,27 @@ export const PLACE_GEO: Record<string, [number, number]> = {
   'kap-derinkuyu': [38.3736, 34.7347],
   'kap-kaymakli': [38.4614, 34.7517],
   'kap-ihlara': [38.25, 34.3],
+  'tzx-sumela': [40.69, 39.6583],
+  'tzx-uzungol': [40.6194, 40.2903],
+  'tzx-boztepe': [40.999, 39.731],
+  'tzx-ayasofya': [41.0047, 39.6928],
+  'tzx-meydan': [41.005, 39.73],
+  'tzx-bazaar': [41.0055, 39.724],
+  'tzx-gulbahar': [41.0036, 39.7114],
+  'tzx-ataturk': [40.9922, 39.6958],
+  'tzx-ayder': [40.95, 41.1],
+  'auh-zayed': [24.4128, 54.475],
+  'auh-louvre': [24.5336, 54.3983],
+  'auh-qasr': [24.4625, 54.3061],
+  'auh-hosn': [24.4823, 54.3549],
+  'auh-corniche': [24.4764, 54.3369],
+  'auh-heritage': [24.4778, 54.3328],
+  'auh-mangrove': [24.4534, 54.4064],
+  'auh-ferrari': [24.4838, 54.6072],
+  'auh-warner': [24.4878, 54.595],
+  'auh-saadiyat-beach': [24.545, 54.425],
+  'auh-souk': [24.487, 54.357],
+  'auh-desert': [24.0, 54.9],
 };
 
 /** Shahar aeroporti: IATA kodi va koordinatasi */
@@ -296,6 +317,8 @@ export const AIRPORTS: Record<string, { code: string; pos: [number, number] }> =
   barselona: { code: 'BCN', pos: [41.2974, 2.0833] },
   toshkent: { code: 'TAS', pos: [41.2579, 69.2812] },
   kapadokiya: { code: 'NAV', pos: [38.7719, 34.5345] },
+  trabzon: { code: 'TZX', pos: [40.9951, 39.7897] },
+  abudabi: { code: 'AUH', pos: [24.4331, 54.6511] },
 };
 
 type Airport = { code: string; pos: [number, number] };

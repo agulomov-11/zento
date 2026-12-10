@@ -9,6 +9,8 @@ export const CITIES_TR: Record<string, CityTr> = {
   buxoro: ['Bukhara', 'Uzbekistan', 'An open-air museum city: Lyabi-Hauz, Poi Kalyan and the Ark.'],
   xiva: ['Khiva', 'Uzbekistan', 'A whole city inside fortress walls — Itchan Kala.'],
   toshkent: ['Tashkent', 'Uzbekistan', 'The capital: old-town mosques, Chorsu Bazaar and palace-like metro stations.'],
+  trabzon: ['Trabzon', 'Turkey', 'The Black Sea coast: Sumela Monastery on a cliff, Lake Uzungöl and green mountains.'],
+  abudabi: ['Abu Dhabi', 'UAE', 'The UAE capital: Sheikh Zayed Mosque, Louvre Abu Dhabi and Yas Island.'],
   kapadokiya: ['Cappadocia', 'Turkey', 'Fairy chimneys, cave hotels and hundreds of balloons at dawn.'],
   parij: ['Paris', 'France', 'The Eiffel Tower, the Louvre, the banks of the Seine and famous cafés.'],
   rim: ['Rome', 'Italy', 'The Colosseum, the Vatican, fountains, pizza and gelato.'],

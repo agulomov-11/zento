@@ -1218,4 +1218,28 @@ export const EN: Record<string, string> = {
   'Göreme–Avanos avtobusi': 'Göreme–Avanos bus',
   'Göreme–Ürgüp avtobusi': 'Göreme–Ürgüp bus',
   'Taksi yoki «Yashil tur»': "Taxi or 'Green Tour'",
+  Boztepe: 'Boztepe',
+  Sumela: 'Sumela',
+  Uzungöl: 'Uzungöl',
+  Saadiyat: 'Saadiyat',
+  Korniş: 'Corniche',
+  Masjid: 'Grand Mosque area',
+  Yas: 'Yas Island',
+  'Shahar ichida dolmuş (marshrutka) va taksi; Sumela va Uzungöl uchun tur yoki ijara mashina.':
+    'Dolmuş minibuses and taxis in town; a tour or rental car for Sumela and Uzungöl.',
+  'Aeroport shahar markaziga yaqin — taksi ~15 daqiqa.': 'The airport is close to the centre — about 15 minutes by taxi.',
+  "Tog'da ob-havo tez o'zgaradi — yengil kurtka oling.": 'Mountain weather changes fast — bring a light jacket.',
+  'Taksi yoki dolmuş': 'Taxi or dolmuş',
+  'Sumela avtobusi (Meydan oldidan)': 'Sumela bus (from Meydan)',
+  'Uzungöl avtobusi yoki tur': 'Uzungöl bus or tour',
+  'Tur yoki ijara mashina': 'Tour or rental car',
+  'Avtobus uchun Hafilat kartasi; masofalar katta — taksi va Uber qulay.':
+    'Hafilat card for buses; distances are long — taxis and Uber are easier.',
+  'Dubaydan E101 avtobusi ~2 soat.': 'The E101 bus from Dubai takes about 2 hours.',
+  "Yozda kunduzi juda issiq — ochiq havodagi joylarni ertalab yoki kechqurunga qo'ying.":
+    'Summer days are very hot — plan outdoor sights for morning or evening.',
+  'Taksi yoki 94-avtobus': 'Taxi or bus 94',
+  'Safari kompaniyasi transporti': 'Safari company transfer',
+  'E101 avtobusi': 'E101 bus',
+  'Tungi avtobus': 'Night bus',
 };
