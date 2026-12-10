@@ -8,6 +8,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { Trip } from './types';
+import { sanitizeTrip } from './tripSchema';
 
 export type Row = { id: string; data: Trip; deleted: boolean };
 
@@ -82,7 +83,15 @@ export async function pullTrips(): Promise<Row[] | null> {
   const sb = supabase();
   if (!sb) return null;
   const { data, error } = await sb.from('trips').select('id, data, deleted');
-  return error ? null : (data as Row[]);
+  if (error) return null;
+  // Boshqa qurilma (ilovaning boshqa versiyasi) yozgan safar ham xavfsiz o'qiladi; o'chirilganlarning mazmuni kerak emas
+  const rows: Row[] = [];
+  for (const r of (data ?? []) as { id: string; data: unknown; deleted: boolean }[]) {
+    const trip = sanitizeTrip(r.data && typeof r.data === 'object' ? { ...r.data, id: r.id } : null);
+    if (r.deleted) rows.push({ id: r.id, deleted: true, data: trip ?? ({ id: r.id, createdAt: 0 } as Trip) });
+    else if (trip) rows.push({ id: r.id, deleted: false, data: trip });
+  }
+  return rows;
 }
 
 /** Sayohatlarni yozadi va o'chirilganlarni belgilaydi; muvaffaqiyatli bo'lsa true */

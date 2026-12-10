@@ -10,7 +10,8 @@ import { Trip } from './types';
 import { CITIES } from './destinations/data';
 import { City, Place } from './destinations/types';
 import { DEFAULT_CURRENCY, formatPrice } from './currency';
-import { DayPlan, matchCity, placeIcon, PlanItem, suggestDayInTrip, suggestTrip, areaLabel } from './planner';
+import { tripCity } from './stops';
+import { DayPlan, placeIcon, PlanItem, suggestDayInTrip, suggestTrip, areaLabel } from './planner';
 import { formatDate, todayISO, tripDays, uid } from './utils';
 import { tr } from './i18n';
 import { areaName, cityIntro as introOf, cityName, countryName, placeName, placeTip } from './i18n/data';
@@ -65,7 +66,7 @@ export async function askZento(question: string, ctx: AIContext): Promise<AIRepl
   // Narxlar: sayohat valyutasida, sayohat bo'lmasa — profil valyutasida
   const currency = trip?.currency ?? ctx.currency ?? DEFAULT_CURRENCY;
   const price: Price = (usd) => formatPrice(usd, currency);
-  const city = trip ? matchCity(trip.destination) : null;
+  const city = trip ? tripCity(trip) : null;
 
   if (
     has(

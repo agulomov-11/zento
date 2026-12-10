@@ -1,11 +1,12 @@
 import { tk, tr } from './i18n';
-import { cityName } from './i18n/data';
-import { countryFees, intercityPrice, MADINA, priceTable } from './destinations/prices';
+import { cityName, countryName } from './i18n/data';
+import { cityPrices, countryFees, intercityPrice, MADINA } from './destinations/prices';
 import { City } from './destinations/types';
 import { estimateFlightUsd, searchLink } from './flights';
 import { bookingLink, departureName } from './links';
-import { HotelStay, hotelStays, roomsOf, travelersOf } from './tripCost';
+import { HotelStay, hotelStays, roomsOf, travelersOf, tripFees } from './tripCost';
 import { Trip } from './types';
+import { stopTitle } from './stops';
 import { isUmraCity, UMRA_DOCS } from './umra';
 import { formatDate, formatRange, tripDays } from './utils';
 
@@ -42,18 +43,30 @@ const COPIES: DocItem = {
 export function tripDocs(trip: Trip, city: City | null): DocItem[] {
   if (!city) return [COPIES];
   if (isUmraCity(city)) return [...UMRA_DOCS, COPIES];
-  const prices = priceTable().cities[city.id] ?? priceTable().default;
-  if (prices.country === 'uz') return [COPIES];
-  const fees = countryFees(prices.country);
+  // Har davlatga o'z vizasi (ko'p shaharli safarda bir nechta davlat bo'lishi mumkin); O'zbekiston ichida — kerak emas
+  const stays = hotelStays(trip, city);
+  const abroad = tripFees(stays).countries.filter((c) => c !== 'uz');
+  if (!abroad.length) return [COPIES];
   const people = travelersOf(trip);
   const days = Math.max(1, tripDays(trip.startDate, trip.endDate).length);
   const items: DocItem[] = [PASSPORT];
-  items.push(
-    fees.visa > 0
-      ? { id: 'visa', title: tk('Viza'), detail: tr('{note} · ~${usd} kishi boshiga', { note: tr(fees.note), usd: fees.visa }) }
-      : { id: 'visa', title: tk('Viza kerak emas'), detail: fees.note ? tr(fees.note) : '' },
-  );
-  if (fees.insurance)
+  abroad.forEach((country, i) => {
+    const fees = countryFees(country);
+    const where = stays.find((s) => cityPrices(s.key).country === country)?.city ?? city;
+    // Birinchi davlat vizasi — eski "visa" kaliti bilan (belgilangani saqlanib qolsin)
+    const id = i === 0 ? 'visa' : `visa-${country}`;
+    const suffix = abroad.length > 1 ? ` · ${countryName(where)}` : '';
+    items.push(
+      fees.visa > 0
+        ? {
+            id,
+            title: tr('Viza') + suffix,
+            detail: tr('{note} · ~${usd} kishi boshiga', { note: tr(fees.note), usd: fees.visa }),
+          }
+        : { id, title: tr('Viza kerak emas') + suffix, detail: fees.note ? tr(fees.note) : '' },
+    );
+  });
+  if (abroad.some((c) => countryFees(c).insurance))
     items.push({
       id: 'insurance',
       title: tk("Tibbiy sug'urta"),
@@ -63,7 +76,8 @@ export function tripDocs(trip: Trip, city: City | null): DocItem[] {
   return items;
 }
 
-const stayTitle = (s: HotelStay, city: City) => (s.key === MADINA ? tr('Madina') : s.key === 'makka' ? tr('Makka') : cityName(city));
+/** Mehmonxona joyi nomi joriy tilda: Madina, Makka yoki bosqich shahri */
+export const stayTitle = (s: HotelStay) => stopTitle({ city: s.cityId, region: s.key === MADINA ? 1 : 0 }, s.city);
 
 /** Hamma bronlar bir joyda: aviabilet (borish-qaytish), har mehmonxona, shaharlararo poyezd */
 export function tripBookings(trip: Trip, city: City | null, from: string): BookingItem[] {
@@ -91,7 +105,7 @@ export function tripBookings(trip: Trip, city: City | null, from: string): Booki
     out.push({
       id: `hotel-${i}`,
       kind: 'hotel',
-      title: tr('Mehmonxona · {place}', { place: stayTitle(s, city) }),
+      title: tr('Mehmonxona · {place}', { place: stayTitle(s) }),
       detail: tr('{dates} · {n} kecha · {r} xona', { dates: formatRange(s.checkin, s.checkout), n: s.nights, r: rooms }),
       url: bookingLink({ stay: s, city, adults: people, rooms, style: trip.style ?? 2 }),
       usd: s.night * s.nights * rooms,
@@ -101,7 +115,7 @@ export function tripBookings(trip: Trip, city: City | null, from: string): Booki
       out.push({
         id: `train-${i}`,
         kind: 'train',
-        title: tr('Haramayn poyezdi · {from} → {to}', { from: stayTitle(s, city), to: stayTitle(next, city) }),
+        title: tr('Haramayn poyezdi · {from} → {to}', { from: stayTitle(s), to: stayTitle(next) }),
         detail: tr('{date} · {n} kishi', { date: formatDate(next.checkin), n: people }),
         url: 'https://sar.hhr.sa',
         usd: intercityPrice(s.key, next.key) * people,

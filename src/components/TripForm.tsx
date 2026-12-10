@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Trip } from '../types';
 import { colors } from '../theme';
-import { DEFAULT_PACKING, parseAmount, parseDate, normTime, todayISO, toISO, uid } from '../utils';
+import { daysBetween, DEFAULT_PACKING, parseAmount, parseDate, normTime, todayISO, toISO, uid } from '../utils';
+import { fitStops, tripCities } from '../stops';
 import { CURRENCIES, CurrencyCode, normCurrency } from '../currency';
 import DateRangeCalendar from './DateRangeCalendar';
 import FlightTimes from './FlightTimes';
@@ -76,12 +77,32 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     setErrors(e);
     if (Object.keys(e).length) return;
 
+    // Manzil boshqa shaharga o'zgarsa — eski shaharning bosqichlari, mehmonxonasi va reys narxi endi to'g'ri emas
+    const dest = destination.trim();
+    const newCity = matchCity(dest);
+    const sameCity = !initial || initial.destination === dest || (!!newCity && tripCities(initial).some((c) => c.id === newCity.id));
+    const reset: Partial<Trip> = sameCity
+      ? // Sanalar o'zgarsa — bosqichlar kechalari yangi muddatga moslanadi
+        { stops: fitStops(initial?.stops, Math.max(0, daysBetween(startDate, endDate))) }
+      : {
+          stops: undefined,
+          hotelArea: undefined,
+          hotelPrice: undefined,
+          flightPrice: undefined,
+          flightSource: undefined,
+          flightId: undefined,
+          flightLink: undefined,
+          flightCheckedAt: undefined,
+          flightFrom: undefined,
+        };
+
     onSave({
       // Formada yo'q maydonlar (mehmonxona hududi, Umra bosqichlari, namoz vaqtlari, reys narxi) saqlanib qoladi
       ...initial,
       id: initial?.id ?? uid(),
       name: name.trim(),
-      destination: destination.trim(),
+      ...reset,
+      destination: dest,
       startDate,
       endDate,
       budget: b,
@@ -98,7 +119,7 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
       departure: dep || undefined,
       // Sanalar yoki manzil o'zgarsa — eski bronlar (boshqa sanalarga) endi "bron qilindi" emas; hujjatlar qoladi
       checked:
-        initial && (initial.startDate !== startDate || initial.endDate !== endDate || initial.destination !== destination.trim())
+        initial && (initial.startDate !== startDate || initial.endDate !== endDate || initial.destination !== dest)
           ? initial.checked?.filter((k) => !k.startsWith('book:'))
           : initial?.checked,
       updatedAt: Date.now(),

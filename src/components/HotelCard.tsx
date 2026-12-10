@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { currencyInfo, fromUsd, toUsd } from '../currency';
-import { hotelArea, MADINA } from '../destinations/prices';
+import { hotelArea } from '../destinations/prices';
 import { City } from '../destinations/types';
 import { tr, useI18n } from '../i18n';
-import { areaName, cityName } from '../i18n/data';
+import { areaName } from '../i18n/data';
+import { stayTitle } from '../overview';
 import { airbnbLink, bookingLink } from '../links';
 import { useLive } from '../store/live';
 import { colors } from '../theme';
@@ -48,7 +49,7 @@ export default function HotelCard({ trip, city, onChange }: Props) {
       {stays.map((s, i) => {
         const q = { stay: s, city, adults: people, rooms, style };
         // Umra shahri ikki qismli: har mehmonxona o'z shahri bilan
-        const town = s.key === MADINA ? tr('Madina') : s.key === 'makka' ? tr('Makka') : cityName(city);
+        const town = stayTitle(s);
         // Hudud shahar o'rtachasidan qanchaga farq qiladi (yaxlitlangan narxdan emas, koeffitsientdan)
         const diff = s.manual ? 0 : Math.round(((hotelArea(s.cityId, s.area)?.factor ?? 1) - 1) * 100);
         return (

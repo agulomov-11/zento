@@ -4,9 +4,10 @@ import { Button, Card, Icon } from '../../components/ui';
 import { currencyInfo, fromUsd } from '../../currency';
 import { City } from '../../destinations/types';
 import { tr, useI18n } from '../../i18n';
-import { areaName, cityName } from '../../i18n/data';
+import { areaName } from '../../i18n/data';
 import { departureName } from '../../links';
-import { BookingItem, bookingKey, DocItem, docKey, tripBookings, tripDocs } from '../../overview';
+import { BookingItem, bookingKey, DocItem, docKey, stayTitle, tripBookings, tripDocs } from '../../overview';
+import { routeLabel } from '../../stops';
 import { STYLE_INFO } from '../../planner';
 import { useLive } from '../../store/live';
 import { useDepartureCode } from '../../store/settings';
@@ -43,8 +44,7 @@ export default function OverviewTab({ trip, city, days, onChange, onOpen }: Prop
   const stays = city ? hotelStays(trip, city).filter((s) => s.nights > 0) : [];
   const stayText = stays
     .map((s) => {
-      const town = s.key === 'madina' ? tr('Madina') : s.key === 'makka' ? tr('Makka') : cityName(city!);
-      return `${town}${s.area && stays.length === 1 ? ` · ${areaName(s.area)}` : ''} · ${tr('{n} kecha', { n: s.nights })}`;
+      return `${stayTitle(s)}${s.area && stays.length === 1 ? ` · ${areaName(s.area)}` : ''} · ${tr('{n} kecha', { n: s.nights })}`;
     })
     .join(' → ');
   const booked = bookings.filter((b) => checked.has(bookingKey(b.id))).length;
@@ -56,7 +56,7 @@ export default function OverviewTab({ trip, city, days, onChange, onOpen }: Prop
       <Card>
         <Text style={st.title}>{tr('Safar xulosasi')}</Text>
         {city?.iata && city.iata !== from ? (
-          <Line icon="✈️" text={`${departureName(from)} → ${cityName(city)}`} sub={formatRange(trip.startDate, trip.endDate)} />
+          <Line icon="✈️" text={`${departureName(from)} → ${routeLabel(trip)}`} sub={formatRange(trip.startDate, trip.endDate)} />
         ) : (
           <Line icon="📅" text={formatRange(trip.startDate, trip.endDate)} />
         )}

@@ -5,7 +5,11 @@
 import { City } from './destinations/types';
 import { tk } from './i18n';
 import { Stop, Trip } from './types';
-import { daysBetween, tripDays } from './utils';
+import { tripNights } from './stops';
+
+// Umumiy bosqich funksiyalari stops.ts da; eski importlar ishlashi uchun shu yerdan ham
+export { stopOn, stopRanges, tripNights } from './stops';
+export type { StopRange } from './stops';
 
 /** Zento bazasidagi Umra shahri: "Makka va Madina" */
 export const UMRA_CITY = 'makka';
@@ -26,9 +30,6 @@ export const umraStart = (trip: Pick<Trip, 'stops'>): UmraStart => (trip.stops?.
 /** Necha kecha Madinada (bosqichlar bo'lmasa — 0) */
 export const madinaNights = (trip: Pick<Trip, 'stops'>) => trip.stops?.find((s) => s.region === MADINA)?.nights ?? 0;
 
-/** Safarning jami kechalari */
-export const tripNights = (trip: Pick<Trip, 'startDate' | 'endDate'>) => Math.max(0, daysBetween(trip.startDate, trip.endDate));
-
 /** Madinaga tavsiya: kechalarning ~40 foizi (kamida 1, Makkaga ham kamida 1 qolsin) */
 export function suggestedMadinaNights(nights: number): number {
   if (nights < 2) return 0;
@@ -46,32 +47,6 @@ export function umraStops(trip: Pick<Trip, 'startDate' | 'endDate'>, start: Umra
   const madinaStop: Stop = { city: UMRA_CITY, region: MADINA, nights: m, hotelArea: 'Masjid an-Nabaviy' };
   const makkaStop: Stop = { city: UMRA_CITY, region: MAKKA, nights: total - m, hotelArea: 'Masjid al-Haram' };
   return start === 'madina' ? [madinaStop, makkaStop] : [makkaStop, madinaStop];
-}
-
-export type StopRange = Stop & { start: string; end: string };
-
-/**
- * Har bosqichning sanalari. Bosqich oxirgi kuni — keyingisiga o'tish kuni (ikkalasida ham bor).
- * Sanalar o'zgargan bo'lsa (kechalar yig'indisi mos kelmasa) — oxirgi bosqich qolgan kunlarni oladi.
- */
-export function stopRanges(trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>): StopRange[] {
-  const days = tripDays(trip.startDate, trip.endDate);
-  if (!trip.stops?.length || !days.length) return [];
-  const out: StopRange[] = [];
-  let i = 0;
-  trip.stops.forEach((s, k) => {
-    const last = k === trip.stops!.length - 1;
-    const j = last ? days.length - 1 : Math.min(days.length - 1, i + Math.max(1, s.nights));
-    out.push({ ...s, start: days[i], end: days[j] });
-    i = j;
-  });
-  return out.filter((r) => r.start <= r.end);
-}
-
-/** Shu kuni qaysi bosqichda (o'tish kunida — keyingisi) */
-export function stopOn(trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>, date: string): StopRange | null {
-  const r = stopRanges(trip);
-  return [...r].reverse().find((s) => s.start <= date && date <= s.end) ?? null;
 }
 
 /** Umra amallari tartibi */

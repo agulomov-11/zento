@@ -7,7 +7,7 @@ import { formatRange, todayISO, toISO } from '../utils';
 import { Icon, IconName, Sheet } from '../components/ui';
 import CityImage from '../components/CityImage';
 import { CITIES } from '../destinations/data';
-import { matchCity } from '../planner';
+import { tripCity } from '../stops';
 import { usePrice } from '../currency';
 import { kindStyle, KindStyle } from '../kinds';
 import { DEPARTURES, departureName, flightLinks, hotelLinks, LinkItem, trainLinks, TripQuery } from '../links';
@@ -38,7 +38,7 @@ export default function ShopScreen({ trips, departure, onDeparture }: Props) {
         key: t.id,
         label: t.destination.split(',')[0],
         trip: t,
-        query: { destination: t.destination, city: matchCity(t.destination), checkin: t.startDate, checkout: t.endDate },
+        query: { destination: t.destination, city: tripCity(t), checkin: t.startDate, checkout: t.endDate },
       }));
     if (own.length) return own;
     // Sayohat bo'lmasa — mashhur shaharlar, 2 haftadan keyin 4 kecha

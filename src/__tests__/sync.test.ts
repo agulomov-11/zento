@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { deleteAccount, remoteAccounts, signIn, signUp } from '../auth';
 import { setSupabaseForTests } from '../supabase';
-import { mergeTrips, Row } from '../sync';
+import { mergeTrips, pullTrips, Row } from '../sync';
 import { Trip } from '../types';
 
 const trip = (id: string, updatedAt: number, name = id): Trip => ({ id, name, createdAt: 1, updatedAt }) as unknown as Trip;
@@ -85,5 +85,30 @@ describe('server hisoblari (Supabase)', () => {
 
     fakeClient({ getSession: async () => ({ data: { session: null } }) }, invoke);
     expect(await deleteAccount('a@b.uz')).toBe(false);
+  });
+});
+
+describe('serverdan safarlarni olish', () => {
+  afterEach(() => setSupabaseForTests(null));
+
+  it("boshqa qurilma yozgan buzuq safar xavfsiz o'qiladi; mazmuni yo'q yozuv tashlanadi; o'chirilgani belgisi bilan qoladi", async () => {
+    const data = [
+      { id: 'a', deleted: false, data: { name: 'Turkiya', stops: [{ city: 'istanbul', nights: 3 }, { nights: 2 }], future: 1 } },
+      { id: 'b', deleted: false, data: null },
+      { id: 'c', deleted: true, data: { id: 'c', createdAt: 5, updatedAt: 9 } },
+    ];
+    setSupabaseForTests({ from: () => ({ select: async () => ({ data, error: null }) }) } as unknown as SupabaseClient);
+    const rows = (await pullTrips())!;
+    expect(rows.map((r) => [r.id, r.deleted])).toEqual([
+      ['a', false],
+      ['c', true],
+    ]);
+    expect(rows[0].data).toMatchObject({ id: 'a', name: 'Turkiya', activities: [], stops: [{ city: 'istanbul', nights: 3 }], future: 1 });
+    expect(rows[1].data.updatedAt).toBe(9);
+  });
+
+  it('server xatosi — null (keyingi safar qayta uriniladi)', async () => {
+    setSupabaseForTests({ from: () => ({ select: async () => ({ data: null, error: { message: 'x' } }) }) } as unknown as SupabaseClient);
+    expect(await pullTrips()).toBeNull();
   });
 });

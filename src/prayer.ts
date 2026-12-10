@@ -15,7 +15,8 @@ import { PLACE_GEO } from './destinations/geo';
 import { City } from './destinations/types';
 import { cityCenter, LatLng } from './itinerary';
 import { PrayerTimes, Trip, TripPrayers } from './types';
-import { MADINA, stopOn, UMRA_CITY } from './umra';
+import { stopCity, stopOn } from './stops';
+import { MADINA, UMRA_CITY } from './umra';
 import { tripDays } from './utils';
 
 export type { PrayerTimes, TripPrayers };
@@ -54,10 +55,15 @@ export const OFFICIAL_SOURCE: Record<string, string> = {
 
 type Spot = { date: string; pos: LatLng; method: Method; school: 0 | 1; tz?: string; utc: number };
 
-/** Shu kuni namoz vaqti qaysi nuqta uchun: Umra safarida — o'sha kuni turgan shahar masjidi */
-function spotOf(trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>, city: City, date: string): Spot {
+/**
+ * Shu kuni namoz vaqti qaysi nuqta uchun: o'sha kuni turgan shahar (ko'p shaharli safarda — bosqich shahri),
+ * Umra safarida — o'sha shahar masjidi
+ */
+function spotOf(trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>, main: City, date: string): Spot {
+  const stop = stopOn(trip, date);
+  const city = (stop && stopCity(stop)) ?? main;
   const umra = city.id === UMRA_CITY;
-  const region = umra ? (stopOn(trip, date)?.region ?? 0) : 0;
+  const region = umra ? (stop?.region ?? 0) : 0;
   const pos: LatLng = umra ? PLACE_GEO[region === MADINA ? 'mak-nabawi' : 'mak-haram'] : cityCenter(city);
   const tz = CITY_TZ[city.id];
   return {

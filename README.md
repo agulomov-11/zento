@@ -104,6 +104,7 @@ src/
 ## Bilish kerak
 
 - **Server (Supabase):** jadvallar va funksiyalar `supabase/` papkasida, o'rnatish — [`supabase/README.md`](supabase/README.md). Server ulanmaguncha aviabiletlar "namuna" deb ko'rsatiladi.
+- **Safar bosqichlari (`src/stops.ts`):** safar bir yoki bir necha shahardan iborat (`Trip.stops`: shahar, kechalar, mehmonxona hududi va narxi). Bosqichsiz eski safar — bitta bosqich deb o'qiladi, ma'lumot o'zgartirilmaydi. Asosiy shahar — `tripCity(trip)` (birinchi bosqich, bo'lmasa manzil). Mehmonxona, narx, viza (har davlatga), namoz vaqtlari — har bosqich o'z shahri bo'yicha. Xotiradan va serverdan kelgan safar `sanitizeTrip` (`src/tripSchema.ts`) orqali o'qiladi: buzuq maydonlar tuzatiladi, bu versiya bilmaydigan maydonlar saqlanadi.
 - **Hisoblar — Supabase Auth.** `.env` da server kalitlari bo'lsa, kirish va ro'yxatdan o'tish serverda, sayohatlar hisob bilan sinxronlanadi (`src/sync.ts`: eng yangi holat g'olib, o'chirilganlar belgilanadi). Kalitlar bo'lmasa (testlar, web namuna) — hisoblar qurilmada, parol tuz bilan SHA-256 orqali xeshlanadi.
 - **Narxlar bazada AQSh dollarida.** Ilova ochilganda (va fondan 30 daqiqadan keyin qaytganda) hammasi yangilanadi (`src/store/live.tsx`):
   - **valyuta kursi** — Markaziy bank (cbu.uz), ochilmasa zaxira manba; internet bo'lmasa — oxirgi olingan kurs;

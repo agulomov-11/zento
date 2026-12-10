@@ -4,7 +4,7 @@ import { RatesContext, Rates, setRates } from '../currency';
 import { PriceTable, setPriceTable } from '../destinations/prices';
 import { canCheckFlight, CHECK_ON_START, checkFlight, flightCheckDue } from '../flightRefresh';
 import { fetchPriceTable, fetchRates, LiveCache, loadLive, saveLive } from '../live';
-import { matchCity } from '../planner';
+import { tripCity } from '../stops';
 import { Trip } from '../types';
 import { useDepartureCode, useSettings } from './settings';
 import { useTrips } from './trips';
@@ -70,7 +70,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   const checkTripFlight = useCallback(
     async (trip: Trip, maxAge: number) => {
-      const city = matchCity(trip.destination);
+      const city = tripCity(trip);
       if (!settingsLoaded || !city || busy.current.has(trip.id)) return;
       if (!canCheckFlight(trip, city, from) || !flightCheckDue(trip, maxAge, from)) return;
       busy.current.add(trip.id);

@@ -73,7 +73,7 @@ export type StayQuery = { stay: HotelStay; city: City; adults: number; rooms: nu
 
 /** Booking'da qidiriladigan joy: "Sultanahmet, Istanbul"; hudud nomi yo'q bo'lsa — shahar */
 export function stayPlace(stay: HotelStay, city: City): string {
-  const town = stay.key === MADINA ? 'Medina' : searchName(city);
+  const town = stay.key === MADINA ? 'Medina' : searchName(stay.city ?? city);
   const search = hotelArea(stay.cityId, stay.area)?.search;
   return search ? `${search}, ${town}` : town;
 }

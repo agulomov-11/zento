@@ -117,7 +117,10 @@ describe('TripForm', () => {
       hotelArea: 'Sultanahmet',
       flightPrice: 280,
       rooms: 2,
-      stops: [{ city: 'makka', region: 1, nights: 2 }],
+      stops: [
+        { city: 'istanbul', nights: 2 },
+        { city: 'antalya', nights: 2 },
+      ],
     };
     await render(<TripForm visible initial={trip} defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
     await fireEvent.press(screen.getByLabelText('Kamaytirish'));

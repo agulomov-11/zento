@@ -1,8 +1,8 @@
 import { City } from './destinations/types';
-import { cityPrices, countryFees, hotelArea, intercityPrice, MADINA, priceTable } from './destinations/prices';
+import { cityPrices, countryFees, hotelArea, intercityPrice, priceTable } from './destinations/prices';
 import { estimateFlightUsd } from './flights';
 import { Trip } from './types';
-import { stopRanges, tripNights } from './umra';
+import { stopCity, stopPriceKey, stopRanges, tripNights } from './stops';
 import { daysBetween } from './utils';
 
 export const travelersOf = (t: Pick<Trip, 'travelers'>) => Math.max(1, Math.round(t.travelers ?? 1));
@@ -33,18 +33,20 @@ export type TripCost = {
   flightKind: 'estimate' | 'auto' | 'picked' | 'manual';
   /** O'rtacha bir xona-kecha narxi */
   hotelNight: number;
-  /** Bir kishi uchun viza */
+  /** Bir kishi uchun viza (hamma davlatlarniki) */
   visaEach: number;
-  /** Viza/sug'urta izohi (birinchi davlat bo'yicha) */
+  /** Viza/sug'urta izohi (vizasi bor birinchi davlat bo'yicha) */
   docsNote: string;
 };
 
-/** Bir mehmonxonada turish: bosqichsiz safarda bitta, Umra'da ikkita (Madina va Makka) */
+/** Bir mehmonxonada turish: bosqichsiz safarda bitta, bosqichli safarda har bosqichga bittadan */
 export type HotelStay = {
   /** Bosqich raqami (bosqichsiz safarda — null) */
   stop: number | null;
   /** Bazadagi shahar id (Madina ham "makka") */
   cityId: string;
+  /** Shu bosqich shahri (ko'p shaharli safarda har bosqichniki o'zi) */
+  city: City;
   /** Narx jadvali kaliti (Madina — "madina") */
   key: string;
   area?: string;
@@ -77,6 +79,7 @@ export function hotelStays(trip: Trip, city: City): HotelStay[] {
         {
           stop: null,
           cityId: city.id,
+          city,
           key: city.id,
           area: trip.hotelArea,
           checkin: trip.startDate,
@@ -90,11 +93,25 @@ export function hotelStays(trip: Trip, city: City): HotelStay[] {
   }
   return ranges.map((r, i) => {
     const nights = Math.max(0, daysBetween(r.start, r.end));
-    const key = r.city === 'makka' && r.region === 1 ? MADINA : r.city;
+    const key = stopPriceKey(r);
     // O'tish kuni oldingi bosqichda hisoblanadi; oxirgi bosqich — ketish kuni bilan
     const days = nights + (i === ranges.length - 1 ? 1 : 0);
-    return stay({ stop: i, cityId: r.city, key, area: r.hotelArea, checkin: r.start, checkout: r.end, nights, days }, r.hotelPrice);
+    const c = stopCity(r, city) ?? city;
+    return stay({ stop: i, cityId: c.id, city: c, key, area: r.hotelArea, checkin: r.start, checkout: r.end, nights, days }, r.hotelPrice);
   });
+}
+
+/** Safardagi davlatlar (tartib bilan, takrorlanmasdan) va ularning viza/sug'urta talablari */
+export function tripFees(stays: Pick<HotelStay, 'key'>[]): { countries: string[]; visa: number; insurance: boolean; note: string } {
+  const countries = [...new Set(stays.map((s) => cityPrices(s.key).country))];
+  const all = countries.map(countryFees);
+  return {
+    countries,
+    visa: all.reduce((n, f) => n + f.visa, 0),
+    insurance: all.some((f) => f.insurance),
+    // Izoh: vizasi bor birinchi davlatniki (bo'lmasa — birinchisiniki)
+    note: (all.find((f) => f.visa > 0) ?? all[0])?.note ?? '',
+  };
 }
 
 /**
@@ -126,7 +143,8 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
     (first.airportTaxi + last.airportTaxi) * cars +
     intercity * people;
 
-  const fees = countryFees(first.country);
+  // Har davlat o'z vizasi bilan (ko'p shaharli safarda bir nechta davlat bo'lishi mumkin); sug'urta — butun safarga bitta
+  const fees = tripFees(segs);
   const docs = fees.visa * people + (fees.insurance ? priceTable().insurancePerDay * days * people : 0);
 
   const lines: CostLine[] = [

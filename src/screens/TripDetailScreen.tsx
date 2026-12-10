@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { CurrencyContext, normCurrency } from '../currency';
-import { matchCity } from '../planner';
+import { tripCity } from '../stops';
 import { colors } from '../theme';
 import { Trip } from '../types';
 import { todayISO, tripDays } from '../utils';
@@ -54,7 +54,9 @@ export default function TripDetailScreen({ trip, onBack, onEdit, onDelete, onCha
   });
   // Sanalar tahrirlanib, tanlangan kun sayohatdan chiqib qolsa — birinchi kun
   const day = days.includes(selectedDay) ? selectedDay : (days[0] ?? trip.startDate);
-  const city = useMemo(() => matchCity(trip.destination), [trip.destination]);
+  // Asosiy shahar: birinchi bosqich yoki manzil
+  const { destination, stops } = trip;
+  const city = useMemo(() => tripCity({ destination, stops }), [destination, stops]);
   // Namoz vaqtlari: Umra safarida doim, boshqa safarlarda — sozlamada yoqilgan bo'lsa
   const prayersOn = usePrayersSetting() || isUmraCity(city);
   const prayers = useTripPrayers(trip, city, prayersOn, onChange);
