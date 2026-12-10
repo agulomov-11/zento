@@ -198,6 +198,42 @@ export const TRANSIT: Record<string, Transit> = {
     ],
     fallback: { mode: 'taksi', line: 'Yandex Go taksi', min: 15, cost: 3 },
   },
+  sanktpeterburg: {
+    card: "Metro uchun «Podorojnik» kartasi yoki kontaktsiz to'lov; Yandex Go taksi.",
+    tips: [
+      'Aeroportdan markazgacha avtobus + metro ~1 soat, taksi ~40 daqiqa.',
+      "Ko'priklar ko'tarilganda (tunda) orollar orasida o'tib bo'lmaydi — mehmonxonaga vaqtida qayting.",
+    ],
+    links: [
+      L('Ermitaj', 'Markaz', 'piyoda', 'Piyoda, Nevskiy bo‘ylab', 10, 0),
+      L('Ermitaj', 'Vasilyevskiy oroli', 'piyoda', "Piyoda, Saroy ko'prigi orqali", 15, 0),
+      L('Markaz', 'Petrograd tomoni', 'metro', 'Metro: Nevskiy prospekti → Gorkovskaya', 10, 1),
+      L('Vasilyevskiy oroli', 'Petrograd tomoni', 'piyoda', 'Piyoda, Birja ko‘prigi orqali', 20, 0),
+      L('Ermitaj', 'Atrof', 'parom', '«Meteor» kateri yoki elektr poyezd', 45, 15),
+    ],
+    fallback: { mode: 'metro', line: 'Metro', min: 15, cost: 1 },
+  },
+  bishkek: {
+    card: 'Marshrutka va avtobus arzon; Yandex Go yoki Namba taksi qulay.',
+    tips: ['Aeroportdan markazgacha taksi ~35 daqiqa.', 'Ala-Archa va Burana uchun taksini kunlik yollash arzonroq.'],
+    links: [
+      L('Markaz', "O'sh bozori", 'taksi', 'Taksi yoki marshrutka', 10, 1.5),
+      L('Markaz', 'Janub', 'taksi', 'Taksi', 15, 2),
+      L('Markaz', 'Atrof', 'taksi', 'Kunlik taksi', 60, 30),
+    ],
+    fallback: { mode: 'taksi', line: 'Yandex Go taksi', min: 15, cost: 2 },
+  },
+  issiqkol: {
+    card: 'Shaharchalar orasida marshrutka; diqqatga sazovor joylarga taksi yoki ijara mashina.',
+    tips: ["Bishkekdan Cho'lpon-Otagacha ~4 soat (marshrutka yoki taksi).", "Qoraqo'l va janubiy sohil uzoq — alohida kun ajrating."],
+    links: [
+      L("Cho'lpon-Ota", 'Shimoliy sohil', 'taksi', 'Taksi yoki marshrutka', 20, 5),
+      L('Shimoliy sohil', "Qoraqo'l", 'taksi', 'Marshrutka yoki taksi', 120, 15),
+      L("Qoraqo'l", 'Janubiy sohil', 'taksi', 'Taksi', 90, 25),
+      L("Cho'lpon-Ota", 'Janubiy sohil', 'taksi', "Taksi (ko'lni aylanib)", 150, 40),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi', min: 30, cost: 10 },
+  },
   parij: {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [

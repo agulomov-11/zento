@@ -172,6 +172,18 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
     plug: G,
     tips: ['Doha metrosi toza va arzon — Travel Card oling.', 'Ommaviy joylarda yelka va tizza yopiq kiyim tavsiya etiladi.'],
   },
+  kg: {
+    currency: 'KGS',
+    money: "Karta shaharda ishlaydi; Issiqko'l va tog'larda naqd som kerak.",
+    sim: 'Beeline, MegaCom, O!',
+    emergency: [
+      { label: 'Umumiy', num: '112' },
+      { label: 'Politsiya', num: '102' },
+      { label: 'Tez yordam', num: '103' },
+    ],
+    plug: CF,
+    tips: ["Issiqko'l mavsumi — iyun–sentabr; tog'da kechalari salqin."],
+  },
   kz: {
     currency: 'KZT',
     money: 'Karta keng ishlaydi (Kaspi QR); naqd tenge ham oling.',
