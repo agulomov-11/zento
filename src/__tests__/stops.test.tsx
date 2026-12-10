@@ -57,9 +57,9 @@ describe('bosqichlar: umumiy model', () => {
   });
 
   it('bazada yo‘q shahar (yangi versiyada qo‘shilgan) — manzil bo‘yicha topiladi, nomi id bilan', () => {
-    const t = { ...base, stops: [{ city: 'kapadokiya', nights: 7 }] };
+    const t = { ...base, stops: [{ city: 'atlantida', nights: 7 }] };
     expect(tripCity(t)?.id).toBe('istanbul');
-    expect(stopTitle({ city: 'kapadokiya' })).toBe('kapadokiya');
+    expect(stopTitle({ city: 'atlantida' })).toBe('atlantida');
   });
 
   it('Umra: Madina va Makka bitta shahar, nomlari alohida', () => {

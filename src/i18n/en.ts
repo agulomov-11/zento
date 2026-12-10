@@ -1194,4 +1194,28 @@ export const EN: Record<string, string> = {
   'Tez yordam': 'Ambulance',
   "Yong'in": 'Fire',
   'Turist politsiyasi': 'Tourist police',
+  Minor: 'Minor',
+  Chilonzor: 'Chilanzar',
+  Göreme: 'Göreme',
+  Uchisar: 'Uçhisar',
+  Ürgüp: 'Ürgüp',
+  Avanos: 'Avanos',
+  Janub: 'South',
+  'Metro va avtobus uchun ATTO kartasi (yoki QR chipta); taksi — Yandex Go.':
+    'ATTO card (or QR ticket) for metro and buses; taxis — Yandex Go.',
+  'Aeroportdan markazgacha taksi ~20 daqiqa.': 'A taxi from the airport to the centre takes ~20 minutes.',
+  'Metro bekatlari ichida suratga olish mumkin.': 'You may take photos inside metro stations.',
+  'Chilonzor yo‘li: Chorsu → Amir Temur xiyoboni': 'Chilanzar line: Chorsu → Amir Timur Square',
+  'Yunusobod yo‘li: Amir Temur xiyoboni → Minor': 'Yunusabad line: Amir Timur Square → Minor',
+  'Chilonzor yo‘li': 'Chilanzar line',
+  'Taksi yoki tur (Chimyon, Chorvoq)': 'Taxi or tour (Chimgan, Charvak)',
+  'Qishloqlar orasida avtobus kam — tur, ijara mashina yoki taksi qulay.':
+    'Few buses between villages — a tour, rental car or taxi is easier.',
+  'Nevşehir yoki Kayseri aeroportidan Göremegacha shattl (oldindan bron).':
+    'Shuttle from Nevşehir or Kayseri airport to Göreme (book ahead).',
+  'Janubdagi yer osti shaharlari va Ihlara uchun bir kunlik «Yashil tur» qulay.':
+    "A one-day 'Green Tour' covers the underground cities and Ihlara in the south.",
+  'Göreme–Avanos avtobusi': 'Göreme–Avanos bus',
+  'Göreme–Ürgüp avtobusi': 'Göreme–Ürgüp bus',
+  'Taksi yoki «Yashil tur»': "Taxi or 'Green Tour'",
 };

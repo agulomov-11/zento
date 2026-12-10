@@ -97,6 +97,32 @@ export const TRANSIT: Record<string, Transit> = {
     ],
     fallback: { mode: 'piyoda', line: 'Piyoda', min: 10, cost: 0 },
   },
+  toshkent: {
+    card: 'Metro va avtobus uchun ATTO kartasi (yoki QR chipta); taksi — Yandex Go.',
+    tips: ['Aeroportdan markazgacha taksi ~20 daqiqa.', 'Metro bekatlari ichida suratga olish mumkin.'],
+    links: [
+      L('Eski shahar', 'Markaz', 'metro', 'Chilonzor yo‘li: Chorsu → Amir Temur xiyoboni', 15, 0.2),
+      L('Markaz', 'Minor', 'metro', 'Yunusobod yo‘li: Amir Temur xiyoboni → Minor', 10, 0.2),
+      L('Eski shahar', 'Chilonzor', 'metro', 'Chilonzor yo‘li', 15, 0.2),
+      L('Markaz', 'Chilonzor', 'taksi', 'Yandex Go taksi', 15, 2),
+      L('Markaz', 'Atrof', 'taksi', 'Taksi yoki tur (Chimyon, Chorvoq)', 100, 30),
+    ],
+    fallback: { mode: 'taksi', line: 'Yandex Go taksi', min: 15, cost: 2 },
+  },
+  kapadokiya: {
+    card: 'Qishloqlar orasida avtobus kam — tur, ijara mashina yoki taksi qulay.',
+    tips: [
+      'Nevşehir yoki Kayseri aeroportidan Göremegacha shattl (oldindan bron).',
+      'Janubdagi yer osti shaharlari va Ihlara uchun bir kunlik «Yashil tur» qulay.',
+    ],
+    links: [
+      L('Göreme', 'Uchisar', 'taksi', 'Taksi', 10, 8),
+      L('Göreme', 'Avanos', 'avtobus', 'Göreme–Avanos avtobusi', 20, 1),
+      L('Göreme', 'Ürgüp', 'avtobus', 'Göreme–Ürgüp avtobusi', 20, 1),
+      L('Uchisar', 'Janub', 'taksi', 'Taksi yoki «Yashil tur»', 45, 30),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi', min: 20, cost: 12 },
+  },
   parij: {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [

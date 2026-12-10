@@ -1,6 +1,7 @@
 import { ASIA_CAUCASUS_CITIES } from './cities/asia-caucasus';
 import { CORE_CITIES } from './cities/core';
 import { EXTENDED_CITIES } from './cities/extended';
+import { NEW_CITIES } from './cities/new';
 import { PLACE_DESC } from './descriptions';
 import { City } from './types';
 
@@ -9,7 +10,7 @@ import { City } from './types';
  * Har bir shahar ma'lumoti `cities/` papkasida (mintaqalar bo'yicha).
  * Narxlar — taxminiy, AQSh dollarida, 1 kishi uchun.
  */
-export const CITIES: City[] = [...CORE_CITIES, ...ASIA_CAUCASUS_CITIES, ...EXTENDED_CITIES].map((c) => ({
+export const CITIES: City[] = [...CORE_CITIES, ...ASIA_CAUCASUS_CITIES, ...EXTENDED_CITIES, ...NEW_CITIES].map((c) => ({
   ...c,
   places: c.places.map((p) => (PLACE_DESC[p.id] ? { ...p, desc: PLACE_DESC[p.id] } : p)),
 }));

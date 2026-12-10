@@ -40,6 +40,7 @@ const CITY_METHOD: Record<string, keyof typeof METHODS> = {
   makka: 'ummalqura',
   istanbul: 'diyanet',
   antalya: 'diyanet',
+  kapadokiya: 'diyanet',
   dubai: 'dubai',
   kualalumpur: 'jakim',
   sharm: 'egypt',
@@ -51,6 +52,7 @@ export const OFFICIAL_SOURCE: Record<string, string> = {
   samarqand: 'muslim.uz',
   buxoro: 'muslim.uz',
   xiva: 'muslim.uz',
+  toshkent: 'muslim.uz',
 };
 
 type Spot = { date: string; pos: LatLng; method: Method; school: 0 | 1; tz?: string; utc: number };

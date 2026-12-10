@@ -19,6 +19,8 @@ export const CITY_TZ: Record<string, { tz: string; utc: number }> = {
   samarqand: { tz: 'Asia/Samarkand', utc: 5 },
   buxoro: { tz: 'Asia/Samarkand', utc: 5 },
   xiva: { tz: 'Asia/Samarkand', utc: 5 },
+  toshkent: { tz: 'Asia/Tashkent', utc: 5 },
+  kapadokiya: { tz: 'Europe/Istanbul', utc: 3 },
   parij: { tz: 'Europe/Paris', utc: 1 },
   rim: { tz: 'Europe/Rome', utc: 1 },
   london: { tz: 'Europe/London', utc: 0 },
@@ -157,6 +159,7 @@ function airlinesFor(city: City): { direct: string[]; via: string[] } {
   const region: Record<string, { direct: string[]; via: string[] }> = {
     istanbul: { direct: ['HY', 'TK', 'PC'], via: ['J2'] },
     antalya: { direct: ['HY', 'XC'], via: ['TK', 'PC'] },
+    kapadokiya: { direct: [], via: ['TK', 'PC'] },
     dubai: { direct: ['HY', 'FZ'], via: ['QR'] },
     boku: { direct: ['J2', 'HY'], via: ['TK'] },
     tbilisi: { direct: ['HY', 'A9'], via: ['J2'] },
@@ -165,7 +168,7 @@ function airlinesFor(city: City): { direct: string[]; via: string[] } {
     seul: { direct: ['HY', 'OZ'], via: ['KC'] },
   };
   if (region[city.id]) return region[city.id];
-  if (['samarqand', 'buxoro', 'xiva'].includes(city.id)) return { direct: ['HY', 'HH', 'C6'], via: [] };
+  if (['samarqand', 'buxoro', 'xiva', 'toshkent'].includes(city.id)) return { direct: ['HY', 'HH', 'C6'], via: [] };
   return { direct: ['HY'], via: ['TK', 'PC', 'FZ', 'J2'] };
 }
 

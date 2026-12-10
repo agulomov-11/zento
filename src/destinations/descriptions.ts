@@ -527,4 +527,38 @@ export const PLACE_DESC: Record<string, string> = {
     '"Barselona" futbol klubining afsonaviy stadioni va muzeyi: kuboklar, Messi zali, kiyinish xonasi va maydon yonidan o\'tish.',
   'bcn-montserrat':
     "Barselonadan 50 km dagi arrasimon tog' cho'qqilari orasidagi benedikt monastiri. Qora Madonna haykali, bolalar xori va tog' yo'laklari.",
+  'tas-hazratiimom':
+    "Eski shaharning diniy markazi: Hazrati Imom jome masjidi, Baroqxon madrasasi va Qaffol Shoshiy maqbarasi. Muyi Muborak kutubxonasida dunyodagi eng qadimiy Qur'onlardan biri — Usmon Mus'hafi saqlanadi.",
+  'tas-chorsu': "Ko'k gumbaz ostidagi qadimiy savdo maydoni: ziravor, quruq meva, non va qatiq qatorlari. Toshkentning eng jonli joyi.",
+  'tas-kukaldosh': 'XVI asrda qurilgan katta madrasa — Toshkentning eng qadimiy saqlangan binolaridan biri. Chorsu bozori yonida.',
+  'tas-amirtemur': "Shahar markazidagi xiyobon va Amir Temur haykali; yonidagi ko'k gumbazli muzeyda Temuriylar davri tarixi.",
+  'tas-mustaqillik': 'Mamlakatning bosh maydoni: Ezgulik arkasi, favvoralar va soyali xiyobonlar.',
+  'tas-metro':
+    "1977-yilda ochilgan metro: har bir bekat o'ziga xos — marmar, ganch va qandillar. Kosmonavtlar va Alisher Navoiy bekatlari ayniqsa chiroyli.",
+  'tas-tarix': "O'zbekiston hududining qadimdan bugungacha bo'lgan tarixi: arxeologik topilmalar, Budda haykallari va qo'lyozmalar.",
+  'tas-sanat':
+    "XX asr boshidagi savdogar uyi: o'ymakor ganch, naqshli shiftlar va milliy hunarmandchilik — kulolchilik, so'zana, zargarlik.",
+  'tas-teatr': "1947-yilda qurilgan opera va balet teatri; har bir zali O'zbekistonning bir viloyati uslubida bezatilgan.",
+  'tas-tashkentcity': "Yangi biznes markaz atrofidagi katta bog': ko'l, favvoralar va kechki chiroqlar.",
+  'tas-magiccity': "Ertak uslubidagi ko'chalar, do'konlar, kafelar va kechki favvora shousi bilan ko'ngilochar bog'.",
+  'tas-minor': "2014-yilda Anhor kanali bo'yida qurilgan oq marmar masjid; kechqurun chiroqlarda ayniqsa chiroyli.",
+  'tas-teleminora':
+    "375 metrli teleminora — Markaziy Osiyodagi eng baland inshoot. 100 metr balandlikdagi kuzatuv maydonidan butun shahar ko'rinadi.",
+  'tas-shahidlar': "Sovet davri qatag'onlari qurbonlari xotirasiga bag'ishlangan muzey va yodgorlik bog'i.",
+  'tas-chimgon':
+    "Toshkentdan ~80 km: Chimyon tog'lari, Amirsoy kanatli yo'li va zumrad rangli Chorvoq suv ombori. Yozda salqin, qishda chang'i.",
+  'kap-shar': "Tong otganda yuzlab havo sharlari vodiylar ustidan ko'tariladi — Kapadokiyaning eng mashhur manzarasi. Parvoz ~1 soat.",
+  'kap-goreme': "Qoyalarga o'yilgan Vizantiya davri cherkov va monastirlari, X–XII asr freskalari bilan. YuNESKO merosi.",
+  'kap-rose': 'Pushti va qizil tusdagi qoyalar orasidagi vodiylar; quyosh botganda ranglar yonadi.',
+  'kap-love': "Baland, ustunga o'xshash peri mo'rilari bilan mashhur vodiy.",
+  'kap-atv': "Vodiylar bo'ylab ATV yoki otda sayr — peri mo'rilari orasidan quyosh botishigacha.",
+  'kap-uchisar': "Butun bir qoya ichiga o'yilgan qal'a — hududning eng baland nuqtasi. Tepadan Göreme va vodiylar ko'rinadi.",
+  'kap-ortahisar': "Qishloq ustida turgan qoya-qal'a; kam gavjum, manzarasi keng.",
+  'kap-urgup': "Ürgüp shaharchasi va «Uch go'zal» — qalpoqli uchta tosh, Kapadokiyaning ramzlaridan biri.",
+  'kap-pasabag': "Rohiblar vodiysi: bir nechta qalpoqli peri mo'rilari, ba'zilarida qadimiy rohib hujralari.",
+  'kap-devrent': "Tuya, delfin va boshqa hayvonlarga o'xshash g'aroyib toshlar vodiysi.",
+  'kap-avanos': "Qizil Irmoq bo'yidagi shaharcha: Xett davridan beri davom etayotgan kulolchilik an'anasi.",
+  'kap-derinkuyu': "85 metr chuqurlikka tushadigan ko'p qavatli yer osti shahri; minglab odam xavf paytida shu yerda yashagan.",
+  'kap-kaymakli': "Derinkuyu bilan tunnel orqali bog'langan yana bir yer osti shahri — omborlar, oshxonalar va cherkov.",
+  'kap-ihlara': "Melendiz daryosi kesib o'tgan 14 km kanyon; qoyalardagi cherkovlar va daryo bo'yidagi piyoda yo'lak.",
 };
