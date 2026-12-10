@@ -23,6 +23,20 @@
     "madina-makka": 60,
     "makka-madina": 60
   },
+  "routes": {
+    "madina-makka": [["train", "Haramayn", 140, 60, "https://sar.hhr.sa"], ["bus", "SAPTCO", 300, 25, "https://www.saptco.com.sa"]],
+    "samarqand-buxoro": [["train", "Afrosiyob", 100, 16, "https://eticket.railway.uz"], ["train", "Sharq", 160, 10, "https://eticket.railway.uz"], ["car", "Taksi", 210, 25, ""]],
+    "buxoro-xiva": [["train", "Tezyurar poyezd", 280, 20, "https://eticket.railway.uz"], ["train", "Yotoqli poyezd", 380, 12, "https://eticket.railway.uz"], ["car", "Taksi", 420, 40, ""]],
+    "samarqand-xiva": [["train", "Afrosiyob", 390, 30, "https://eticket.railway.uz"], ["flight", "", 90, 60, ""]],
+    "istanbul-antalya": [["flight", "", 85, 50, ""], ["bus", "Avtobus", 690, 30, "https://www.obilet.com"]],
+    "tbilisi-boku": [["flight", "", 70, 90, ""], ["train", "Tungi poyezd", 570, 55, "https://ticket.ady.az"]],
+    "parij-london": [["train", "Eurostar", 140, 90, "https://www.eurostar.com"], ["flight", "", 75, 80, ""]],
+    "parij-barselona": [["train", "TGV", 400, 80, "https://www.sncf-connect.com"], ["flight", "", 110, 80, ""]],
+    "parij-rim": [["flight", "", 125, 90, ""], ["train", "Frecciarossa (Milan orqali)", 660, 120, "https://www.sncf-connect.com"]],
+    "rim-barselona": [["flight", "", 110, 80, ""]],
+    "london-barselona": [["flight", "", 125, 90, ""]],
+    "kualalumpur-bangkok": [["flight", "", 125, 70, ""]]
+  },
   "areas": {
     "istanbul": { "Eski shahar": [1.1, "Sultanahmet"], "Beyo'g'lu": [1.0, "Beyoglu"], "Bosfor": [1.25, "Besiktas"], "Osiyo qirg'og'i": [0.85, "Kadikoy"], "Orollar": [0.9, "Adalar"] },
     "antalya": { "Kaleiçi": [1.0, "Kaleici"], "Shahar markazi": [0.85, "Muratpasa"], "Lara": [1.2, "Lara"], "Konyaaltı": [1.0, "Konyaalti"], "Atrof": [0.85, ""] },

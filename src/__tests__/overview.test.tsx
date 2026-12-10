@@ -60,7 +60,8 @@ describe('bronlar', () => {
     expect(b[0].url).toBe(searchLink('TAS', 'JED', '2027-02-01', '2027-02-08', 2));
     expect(b[0].url).toContain('JED08022?'); // 2 kishi
     expect(b[1].url).toContain('ss=Al%20Haram%2C%20Medina');
-    expect(b[2]).toMatchObject({ title: 'Haramayn poyezdi · Madina → Makka', usd: 120 });
+    expect(b[2]).toMatchObject({ id: 'train-0', kind: 'train', title: 'Poyezd · Madina → Makka', url: 'https://sar.hhr.sa', usd: 120 });
+    expect(b[2].detail).toContain('Haramayn · ~2 soat 20 daq · 2 kishi');
     expect(b[3].url).toContain('checkin=2027-02-04&checkout=2027-02-08');
   });
 

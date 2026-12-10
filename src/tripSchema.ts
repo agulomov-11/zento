@@ -7,6 +7,7 @@
  * - Bu versiya bilmaydigan maydonlar saqlanib qoladi: yangi versiyadagi telefon yozgan narsa
  *   eski versiyadagi telefon orqali o'tganda yo'qolmaydi.
  */
+import { TRANSFER_MODES, TransferMode } from './destinations/prices';
 import { Stop, Trip } from './types';
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -27,6 +28,7 @@ export function sanitizeStop(v: unknown): Stop | null {
     else delete stop.region;
   }
   if (v.hotelArea !== undefined && typeof v.hotelArea !== 'string') delete stop.hotelArea;
+  if (v.transfer !== undefined && !TRANSFER_MODES.includes(v.transfer as TransferMode)) delete stop.transfer;
   if (v.hotelPrice !== undefined) {
     const p = optNum(v.hotelPrice);
     if (p === undefined) delete stop.hotelPrice;

@@ -8,6 +8,7 @@ import { areaName } from '../../i18n/data';
 import { departureName } from '../../links';
 import { BookingItem, bookingKey, DocItem, docKey, stayTitle, tripBookings, tripDocs } from '../../overview';
 import { routeLabel } from '../../stops';
+import { MODE_ICON } from '../../transfers';
 import { STYLE_INFO } from '../../planner';
 import { useLive } from '../../store/live';
 import { useDepartureCode } from '../../store/settings';
@@ -18,7 +19,7 @@ import { formatMoney, formatRange } from '../../utils';
 
 type Props = { trip: Trip; city: City | null; days: string[]; onChange: (t: Trip) => void; onOpen: (tab: 'plan' | 'budget') => void };
 
-const KIND_ICON: Record<BookingItem['kind'], string> = { flight: '✈️', hotel: '🏨', train: '🚄' };
+const KIND_ICON: Record<BookingItem['kind'], string> = { ...MODE_ICON, hotel: '🏨' };
 
 /**
  * Safarning umumiy sahifasi: qisqa xulosa (qayerdan-qayerga, shaharlar va kechalar, kishilar, jami narx),

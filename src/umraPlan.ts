@@ -6,6 +6,7 @@
  *  - Makkadan ketish kuni — Vido' tavofi.
  */
 import { cityAirport } from './destinations/geo';
+import { MADINA as MADINA_KEY, routeOptions } from './destinations/prices';
 import { RITES } from './destinations/rites';
 import { City } from './destinations/types';
 import { tr } from './i18n';
@@ -30,7 +31,8 @@ import { tripDays } from './utils';
 export const STATIONS: Record<number, LatLng> = { [MAKKA]: [21.3866, 39.789], [MADINA]: [24.5546, 39.6958] };
 /** Standart poyezd: 15:00 da jo'naydi, ~2 s 20 daq */
 export const TRAIN_DEPART = 15 * 60;
-export const TRAIN_MIN = 140;
+/** Poyezd yo'lda necha daqiqa: shaharlararo yo'llar bazasidan (Haramayn), bo'lmasa ~2 s 20 daq */
+export const trainMin = () => routeOptions(MADINA_KEY, 'makka').find((o) => o.mode === 'train')?.min ?? 140;
 
 const UMRA_REST = 60; // joylashib, biroz dam olib
 /** Umra amallari ketma-ket: tavof 2 s, sa'y 1,5 s, soch 0,5 s */
@@ -92,7 +94,7 @@ export function buildTripItinerary(input: ItineraryInput & { trip: ItineraryInpu
     const last = k === ranges.length - 1;
     const station = STATIONS[region];
     const airport = cityAirport(sub) ?? hotel;
-    const arrival = first ? trip.arrival : hm(TRAIN_DEPART + TRAIN_MIN);
+    const arrival = first ? trip.arrival : hm(TRAIN_DEPART + trainMin());
     const departure = last ? trip.departure : hm(TRAIN_DEPART);
     const clip: Record<string, { start?: number; end?: number }> = {};
     const days = tripDays(r.start, r.end);

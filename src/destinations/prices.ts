@@ -39,7 +39,10 @@ export type PriceTable = {
   /** Bazada yo'q shahar uchun o'rtacha qiymatlar */
   default: CityPrices;
   /** Shaharlararo yo'l: bir kishi, bir tomonga ("madina-makka") */
+  /** Eski (1.1.0 gacha) ilovalar uchun: Madina–Makka poyezd narxi. Yangi kod — routes */
   intercity: Record<string, number>;
+  /** Shaharlararo yo'llar: "a-b" (ikki tomonga ham) → variantlar, birinchisi — tavsiya */
+  routes: Record<string, RouteOption[]>;
   cities: Record<string, CityPrices>;
   /** Shahar hududlari: mehmonxona narxi koeffitsienti va Booking'da qidirish nomi */
   areas: Record<string, Record<string, HotelArea>>;
@@ -47,6 +50,13 @@ export type PriceTable = {
 
 /** Hudud: markazda qimmatroq, chetda arzonroq; search — Booking'da shu nom bilan qidiriladi ('' — shahar bo'yicha) */
 export type HotelArea = { factor: number; search: string };
+
+/** Shaharlararo transport turi */
+export type TransferMode = 'train' | 'bus' | 'flight' | 'car';
+export const TRANSFER_MODES: TransferMode[] = ['train', 'bus', 'flight', 'car'];
+
+/** Shaharlararo yo'l varianti: nomi (Afrosiyob, Eurostar), yo'lda daqiqa, 1 kishi uchun narx (USD), chipta havolasi */
+export type RouteOption = { mode: TransferMode; name: string; min: number; usd: number; url: string };
 
 /** Madina — Makka shahrining 1-hudud guruhi, lekin narxlari alohida */
 export const MADINA = 'madina';
@@ -61,6 +71,19 @@ function cityOk(x: unknown): x is CityPrices {
 }
 function feesOk(x: unknown): x is CountryFees {
   return obj(x) && num(x.visa, 2000) && typeof x.insurance === 'boolean' && typeof x.note === 'string';
+}
+/** Yo'l variantlari: [tur, nom, daqiqa, narx, havola]; noto'g'risi tashlanadi */
+function routesOf(x: unknown): RouteOption[] {
+  if (!Array.isArray(x)) return [];
+  const out: RouteOption[] = [];
+  for (const v of x) {
+    if (!Array.isArray(v)) continue;
+    const [mode, name, min, usd, url] = v;
+    if (!TRANSFER_MODES.includes(mode) || typeof name !== 'string' || !num(min, 48 * 60) || min < 10 || !num(usd, 2000)) continue;
+    // Havola — faqat https (masofadan kelgan jadvalda boshqa narsa ochilmasin)
+    out.push({ mode, name, min, usd, url: typeof url === 'string' && url.startsWith('https://') ? url : '' });
+  }
+  return out;
 }
 function areasOf(x: unknown): Record<string, HotelArea> {
   const out: Record<string, HotelArea> = {};
@@ -91,6 +114,14 @@ export function parsePriceTable(x: unknown, base?: PriceTable): PriceTable | nul
     countries: { ...base?.countries, ...pick(x.countries, feesOk) },
     default: cityOk(x.default) ? x.default : (base?.default ?? Object.values(cities)[0]),
     intercity: { ...base?.intercity, ...pick(x.intercity, (v): v is number => num(v, 2000)) },
+    routes: {
+      ...base?.routes,
+      ...Object.fromEntries(
+        Object.entries(obj(x.routes) ? x.routes : {})
+          .map(([k, v]) => [k, routesOf(v)] as const)
+          .filter(([, v]) => v.length),
+      ),
+    },
     cities: { ...base?.cities, ...cities },
     areas: {
       ...base?.areas,
@@ -116,4 +147,6 @@ export const cityPrices = (key: string): CityPrices => active.cities[key] ?? act
 export const countryFees = (code: string): CountryFees => active.countries[code] ?? { visa: 0, insurance: true, note: '' };
 /** Mehmonxona hududi (shahar id — asosiy shahar, masalan Madina uchun ham "makka") */
 export const hotelArea = (cityId: string, area: string | undefined): HotelArea | null => (area && active.areas[cityId]?.[area]) || null;
-export const intercityPrice = (from: string, to: string) => active.intercity[`${from}-${to}`] ?? 0;
+/** Ikki joy orasidagi ma'lum yo'llar (narx jadvali kalitlari bo'yicha, ikki tomonga ham); yo'q bo'lsa — [] */
+export const routeOptions = (from: string, to: string): RouteOption[] =>
+  active.routes[`${from}-${to}`] ?? active.routes[`${to}-${from}`] ?? [];

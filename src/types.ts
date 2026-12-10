@@ -42,6 +42,8 @@ export type Stop = {
   hotelArea?: string;
   /** Mehmonxona: bir xona, bir kecha, dollarda — foydalanuvchi kiritgan (bron qilgandan keyin) */
   hotelPrice?: number;
+  /** Oldingi bosqichdan bu yerga qanday kelinadi (tanlanmagan bo'lsa — tavsiya qilingani) */
+  transfer?: 'train' | 'bus' | 'flight' | 'car';
 };
 
 /** Namoz vaqtlari: bomdod, quyosh, peshin, asr, shom, xufton ("HH:MM", mahalliy vaqt) */

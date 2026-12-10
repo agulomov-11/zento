@@ -1102,6 +1102,11 @@ export const EN: Record<string, string> = {
   '{from} → {to} · {dates} · {n} kishi': '{from} → {to} · {dates} · {n} people',
   'Mehmonxona · {place}': 'Hotel · {place}',
   '{dates} · {n} kecha · {r} xona': '{dates} · {n} nights · {r} rooms',
-  'Haramayn poyezdi · {from} → {to}': 'Haramain train · {from} → {to}',
-  '{date} · {n} kishi': '{date} · {n} people',
+  Samolyot: 'Plane',
+  Mashina: 'Car',
+  '{mode} · {from} → {to}': '{mode} · {from} → {to}',
+  'Tezyurar poyezd': 'High-speed train',
+  'Yotoqli poyezd': 'Sleeper train',
+  'Tungi poyezd': 'Night train',
+  'Frecciarossa (Milan orqali)': 'Frecciarossa (via Milan)',
 };

@@ -1,12 +1,14 @@
 import { tk, tr } from './i18n';
 import { cityName, countryName } from './i18n/data';
-import { cityPrices, countryFees, intercityPrice, MADINA } from './destinations/prices';
+import { cityPrices, countryFees, MADINA, TransferMode } from './destinations/prices';
 import { City } from './destinations/types';
 import { estimateFlightUsd, searchLink } from './flights';
 import { bookingLink, departureName } from './links';
 import { HotelStay, hotelStays, roomsOf, travelersOf, tripFees } from './tripCost';
 import { Trip } from './types';
+import { formatMin } from './route';
 import { stopTitle } from './stops';
+import { MODE_LABEL, transferLink, tripTransfers } from './transfers';
 import { isUmraCity, UMRA_DOCS } from './umra';
 import { formatDate, formatRange, tripDays } from './utils';
 
@@ -16,7 +18,7 @@ export type DocItem = { id: string; title: string; detail: string; url?: string 
 /** Bron qilinadigan narsa: aviabilet, mehmonxona, poyezd — havola va taxminiy narx bilan */
 export type BookingItem = {
   id: string;
-  kind: 'flight' | 'hotel' | 'train';
+  kind: 'flight' | 'hotel' | TransferMode;
   title: string;
   detail: string;
   url: string;
@@ -110,17 +112,22 @@ export function tripBookings(trip: Trip, city: City | null, from: string): Booki
       url: bookingLink({ stay: s, city, adults: people, rooms, style: trip.style ?? 2 }),
       usd: s.night * s.nights * rooms,
     });
-    const next = stays[i + 1];
-    if (next && isUmraCity(city)) {
-      out.push({
-        id: `train-${i}`,
-        kind: 'train',
-        title: tr('Haramayn poyezdi · {from} → {to}', { from: stayTitle(s), to: stayTitle(next) }),
-        detail: tr('{date} · {n} kishi', { date: formatDate(next.checkin), n: people }),
-        url: 'https://sar.hhr.sa',
-        usd: intercityPrice(s.key, next.key) * people,
-      });
-    }
   });
+  // Shaharlararo yo'l: mehmonxonalar orasiga, o'sha kuni (kalit — "train-0" kabi: tur va qaysi o'tish)
+  for (const t of tripTransfers(trip, city)) {
+    const o = t.chosen;
+    const item: BookingItem = {
+      id: `${o.mode}-${t.to - 1}`,
+      kind: o.mode,
+      title: tr('{mode} · {from} → {to}', { mode: tr(MODE_LABEL[o.mode]), from: t.fromTitle, to: t.toTitle }),
+      detail: [formatDate(t.date), o.name ? tr(o.name) : '', `~${formatMin(o.min)}`, tr('{n} kishi', { n: people })]
+        .filter(Boolean)
+        .join(' · '),
+      url: transferLink(t, trip, people),
+      usd: o.usd * people,
+    };
+    const at = out.findIndex((b) => b.id === `hotel-${t.to}`);
+    out.splice(at < 0 ? out.length : at, 0, item);
+  }
   return out;
 }

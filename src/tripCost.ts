@@ -1,6 +1,7 @@
 import { City } from './destinations/types';
-import { cityPrices, countryFees, hotelArea, intercityPrice, priceTable } from './destinations/prices';
+import { cityPrices, countryFees, hotelArea, priceTable } from './destinations/prices';
 import { estimateFlightUsd } from './flights';
+import { tripTransfers } from './transfers';
 import { Trip } from './types';
 import { stopCity, stopPriceKey, stopRanges, tripNights } from './stops';
 import { daysBetween } from './utils';
@@ -136,8 +137,8 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
 
   const first = cityPrices(segs[0].key);
   const last = cityPrices(segs[segs.length - 1].key);
-  let intercity = 0;
-  for (let i = 1; i < segs.length; i++) intercity += intercityPrice(segs[i - 1].key, segs[i].key);
+  // Shaharlararo yo'l (poyezd, avtobus, samolyot) — tanlangan yoki tavsiya qilingan variant, kishi boshiga
+  const intercity = tripTransfers(trip, city).reduce((n, t) => n + t.chosen.usd, 0);
   const transport =
     segs.reduce((sum, s) => sum + cityPrices(s.key).transport * s.days * people, 0) +
     (first.airportTaxi + last.airportTaxi) * cars +
