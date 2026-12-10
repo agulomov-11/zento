@@ -1133,4 +1133,15 @@ export const EN: Record<string, string> = {
   'Necha kun yetadi: kamida {min}, qulay {comfy} kun': 'How many days: at least {min}, comfortable {comfy}',
   'shoshilinch bo‘ladi': 'it will be rushed',
   "Kunlarni shaharlarga o'zi bo'lish": 'Split days across cities automatically',
+  'Tayyor namunalar': 'Ready templates',
+  '✈️ Qayerdan: {name} — sozlamalarda o‘zgartiriladi': '✈️ From: {name} — change it in settings',
+  'Rejani darhol tuzish': 'Build the plan right away',
+  "«Albatta ko'ring» joylar kunlarga bo'linadi, mehmonxona hududi tavsiya qilinadi. Keyin o'zgartirasiz.":
+    'Must-see places are spread over the days and a hotel area is suggested. You can change it later.',
+  'Umra · 10 kun': 'Umrah · 10 days',
+  'Turkiya · Istanbul + Antalya': 'Turkey · Istanbul + Antalya',
+  'Samarqand · Buxoro · Xiva': 'Samarkand · Bukhara · Khiva',
+  'Dubay · 5 kun': 'Dubai · 5 days',
+  Turkiya: 'Turkey',
+  "O'zbekiston bo'ylab": 'Around Uzbekistan',
 };

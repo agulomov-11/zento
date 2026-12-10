@@ -13,7 +13,7 @@ import { buildItinerary, cityCenter, Itinerary, ItineraryInput, Stay } from './i
 import { formatMin } from './route';
 import { stopCity, stopRanges } from './stops';
 import { MODE_ICON, MODE_LABEL, Transfer, tripTransfers } from './transfers';
-import { Stop } from './types';
+import { Stop, Trip } from './types';
 import { UMRA_CITY } from './umra';
 import { buildUmraItinerary, Extra, mergeStages, regionCity } from './umraPlan';
 
@@ -104,4 +104,14 @@ export function buildTripItinerary(input: TripInput): Itinerary {
   if (ranges.length < 2) return buildItinerary(input);
   if (ranges.every((r) => r.city === UMRA_CITY) && input.city.id === UMRA_CITY) return buildUmraItinerary(input);
   return buildStaged(input);
+}
+
+/** Har bosqichga reja tanlagan (yoki tavsiya qilgan) mehmonxona hududi yoziladi */
+export function withHotels(trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>, plan: Itinerary): Trip['stops'] {
+  if (!trip.stops || !plan.stays) return trip.stops;
+  const ranges = stopRanges(trip);
+  return trip.stops.map((s, i) => {
+    const area = plan.stays?.[ranges.findIndex((r) => r.index === i)]?.area;
+    return area ? { ...s, hotelArea: area } : s;
+  });
 }

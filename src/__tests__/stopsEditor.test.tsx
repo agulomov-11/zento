@@ -134,3 +134,29 @@ describe('TripForm: necha kun yetadi', () => {
     expect((onSave.mock.calls.at(-1)![0] as Trip).stops).toEqual(saved.stops);
   });
 });
+
+describe('TripForm: oson boshlash', () => {
+  it('namuna bosilsa yo‘nalish to‘ladi va reja darhol tuziladi', async () => {
+    const onSave = jest.fn();
+    await render(<TripForm visible defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
+    await fireEvent.press(screen.getByText(/Turkiya · Istanbul \+ Antalya/));
+    expect(screen.getByText("Yo'nalish")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Sayohat qo'shish"));
+    const saved = onSave.mock.calls.at(-1)![0] as Trip;
+    expect(saved.name).toBe('Turkiya');
+    expect(saved.stops?.map((s) => [s.city, s.nights])).toEqual([
+      ['istanbul', 4],
+      ['antalya', 3],
+    ]);
+    expect(saved.activities.length).toBeGreaterThan(3);
+  });
+
+  it('belgini olib tashlansa — bo‘sh reja', async () => {
+    const onSave = jest.fn();
+    await render(<TripForm visible defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
+    await fireEvent.press(screen.getByText(/Dubay · 5 kun/));
+    await fireEvent.press(screen.getByText('Rejani darhol tuzish'));
+    await fireEvent.press(screen.getByText("Sayohat qo'shish"));
+    expect((onSave.mock.calls.at(-1)![0] as Trip).activities).toEqual([]);
+  });
+});

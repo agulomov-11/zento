@@ -15,6 +15,10 @@ import { CITIES } from '../destinations/data';
 import { BudgetStyle } from '../destinations/types';
 import { tr, useI18n } from '../i18n';
 import { cityName } from '../i18n/data';
+import { departureName } from '../links';
+import { quickPlan } from '../quickPlan';
+import { useDepartureCode } from '../store/settings';
+import { TEMPLATES, TripTemplate } from '../templates';
 
 type Props = {
   visible: boolean;
@@ -65,6 +69,9 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
   const [arrival, setArrival] = useState(initial?.arrival ?? '');
   const [departure, setDeparture] = useState(initial?.departure ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Oson boshlash: yangi safarga reja darhol tuziladi (keyin har kunni o'zgartirish mumkin)
+  const [auto, setAuto] = useState(true);
+  const from = useDepartureCode();
   // Bir nechta shahar: yo'nalish (2 tadan kam — bitta shahar, manzil maydonidan)
   const [stops, setStops] = useState<Stop[]>(() => (initial && isMultiCity(initial) ? (initial.stops ?? []) : []));
   const multi = stops.length >= 2;
@@ -79,6 +86,17 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     if (c) setDestination(c.name);
     setStops([]);
   };
+
+  const applyTemplate = (tp: TripTemplate) => {
+    const t = new Date();
+    const a = toISO(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14));
+    setName(tr(tp.name));
+    setDestination(tp.destination);
+    setStops(tp.stops ?? []);
+    setStart(a);
+    setEnd(toISO(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14 + tp.nights)));
+  };
+  const planCity = multi ? firstCity : baseCity;
 
   const submit = () => {
     const e: Record<string, string> = {};
@@ -123,7 +141,7 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
             { stops: fitStops(initial?.stops, nights) }
           : { stops: undefined, hotelArea: undefined, hotelPrice: undefined, ...noFlight };
 
-    onSave({
+    const trip: Trip = {
       // Formada yo'q maydonlar (mehmonxona hududi, Umra bosqichlari, namoz vaqtlari, reys narxi) saqlanib qoladi
       ...initial,
       id: initial?.id ?? uid(),
@@ -150,11 +168,26 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
           ? initial.checked?.filter((k) => !k.startsWith('book:'))
           : initial?.checked,
       updatedAt: Date.now(),
-    });
+    };
+    onSave(!initial && auto && planCity ? quickPlan(trip) : trip);
   };
 
   return (
     <>
+      {!initial && !preset && (
+        <>
+          <Text style={st.label}>{tr('Tayyor namunalar')}</Text>
+          <View style={st.templates}>
+            {TEMPLATES.map((tp) => (
+              <Pressable key={tp.id} onPress={() => applyTemplate(tp)} style={st.template} accessibilityRole="button">
+                <Text style={st.templateText}>
+                  {tp.icon} {tr(tp.title)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
       <Field label={tr('Sayohat nomi')} value={name} onChangeText={setName} placeholder={tr("Masalan: Yozgi ta'til")} error={errors.name} />
       {multi ? (
         <Text style={st.label}>{tr("Yo'nalish")}</Text>
@@ -265,6 +298,20 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
           {tr("💡 Jomadon ro'yxati standart buyumlar bilan to'ldiriladi — keyin o'zgartirishingiz mumkin.")}
         </Text>
       )}
+      {!initial && (
+        <Text style={st.from}>{tr('✈️ Qayerdan: {name} — sozlamalarda o‘zgartiriladi', { name: tr(departureName(from)) })}</Text>
+      )}
+      {!initial && planCity && (
+        <Pressable onPress={() => setAuto(!auto)} style={st.auto} accessibilityRole="checkbox" accessibilityState={{ checked: auto }}>
+          <Icon name={auto ? 'check-square' : 'square'} size={20} color={colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={st.autoTitle}>{tr('Rejani darhol tuzish')}</Text>
+            <Text style={st.autoHint}>
+              {tr("«Albatta ko'ring» joylar kunlarga bo'linadi, mehmonxona hududi tavsiya qilinadi. Keyin o'zgartirasiz.")}
+            </Text>
+          </View>
+        </Pressable>
+      )}
       <Button title={initial ? tr('Saqlash') : tr("Sayohat qo'shish")} onPress={submit} />
     </>
   );
@@ -287,6 +334,20 @@ function CityHint({ destination }: { destination: string }) {
 }
 
 const st = StyleSheet.create({
+  templates: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  template: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: colors.primaryLight,
+  },
+  templateText: { fontSize: 13, fontWeight: '700', color: colors.primary },
+  from: { fontSize: 13, color: colors.muted, marginBottom: 12 },
+  auto: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', marginBottom: 14 },
+  autoTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  autoHint: { fontSize: 12, color: colors.muted, marginTop: 2 },
   people: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
   peopleBtn: {
     width: 40,

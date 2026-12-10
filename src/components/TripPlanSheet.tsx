@@ -4,9 +4,9 @@ import { City, Place } from '../destinations/types';
 import { usePrice } from '../currency';
 import { DayPlan, fitsStyle, MEAL_LABEL, plannedPlaceIds } from '../planner';
 import { DayKind, demand, hotelAreas, isFar, Itinerary, sightMinutes } from '../itinerary';
-import { buildTripItinerary } from '../tripPlan';
+import { buildTripItinerary, withHotels } from '../tripPlan';
 import { tripFlight } from '../tripFlights';
-import { isMultiCity, routeLabel, stopRanges, stopTitle, tripCities } from '../stops';
+import { isMultiCity, routeLabel, stopTitle, tripCities } from '../stops';
 import { tripPrayerTimes } from '../prayer';
 import { kindStyle } from '../kinds';
 import { colors } from '../theme';
@@ -381,16 +381,6 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
       )}
     </>
   );
-}
-
-/** Har bosqichga reja tanlagan (yoki tavsiya qilgan) mehmonxona hududi yoziladi */
-function withHotels(trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>, plan: Itinerary): Trip['stops'] {
-  if (!trip.stops || !plan.stays) return trip.stops;
-  const ranges = stopRanges(trip);
-  return trip.stops.map((s, i) => {
-    const area = plan.stays?.[ranges.findIndex((r) => r.index === i)]?.area;
-    return area ? { ...s, hotelArea: area } : s;
-  });
 }
 
 function pickedFlight(f: Flight, from: string): TripPatch {
