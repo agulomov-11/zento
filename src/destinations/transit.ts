@@ -234,6 +234,29 @@ export const TRANSIT: Record<string, Transit> = {
     ],
     fallback: { mode: 'taksi', line: 'Taksi', min: 30, cost: 10 },
   },
+  bali: {
+    card: "Jamoat transporti deyarli yo'q: Grab/Gojek yoki haydovchili mashina (kunlik ~40 $).",
+    tips: ['Aeroportdan Kutagacha ~20 daqiqa, Ubudgacha ~1,5 soat.', 'Tirbandlik katta — bir kunda bitta hududni rejalang.'],
+    links: [
+      L('Uluvatu', 'Kuta', 'taksi', 'Grab yoki taksi', 40, 8),
+      L('Kuta', 'Seminyak', 'taksi', 'Grab', 20, 4),
+      L('Seminyak', 'Ubud', 'taksi', 'Grab yoki haydovchili mashina', 75, 15),
+      L('Kuta', 'Atrof', 'taksi', 'Tur transporti yoki qayiq', 90, 0),
+    ],
+    fallback: { mode: 'taksi', line: 'Grab yoki Gojek', min: 30, cost: 6 },
+  },
+  phuket: {
+    card: 'Songtey (ochiq avtobus) arzon; Grab va Bolt qulay, tuk-tuk narxini kelishing.',
+    tips: ['Aeroportdan Patonggacha ~45 daqiqa.', 'Orollarga turlar mehmonxonadan olib ketadi; Rassada pristanidan paromlar.'],
+    links: [
+      L('Patong', 'Karon', 'taksi', 'Grab yoki tuk-tuk', 15, 6),
+      L('Karon', 'Janub', 'taksi', 'Grab', 20, 8),
+      L('Patong', 'Phuket Town', 'avtobus', 'Songtey yoki Grab', 30, 1.5),
+      L('Phuket Town', 'Orollar', 'parom', 'Rassada pristanidan qayiq', 60, 0),
+      L('Phuket Town', 'Atrof', 'taksi', 'Tur transporti', 40, 0),
+    ],
+    fallback: { mode: 'taksi', line: 'Grab yoki Bolt', min: 25, cost: 8 },
+  },
   parij: {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [

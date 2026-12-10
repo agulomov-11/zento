@@ -2,6 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 import { CITIES } from '../destinations/data';
 import { PLACE_GEO } from '../destinations/geo';
 import { cityPrices } from '../destinations/prices';
+import prices from '../../data/prices.json';
+import { EN } from '../i18n/en';
 import { daysNeeded } from '../daysNeeded';
 import { matchCity } from '../planner';
 import { quickPlan } from '../quickPlan';
@@ -35,6 +37,8 @@ describe('Yangi shaharlar', () => {
     ['Piter', 'sanktpeterburg', 'ru'],
     ['Bishkek', 'bishkek', 'kg'],
     ['Issyk-Kul', 'issiqkol', 'kg'],
+    ['Bali', 'bali', 'id'],
+    ['Phuket', 'phuket', 'th'],
   ])('%s: topiladi, narxi va hamma joy koordinatasi bor', (name, id, country) => {
     const city = matchCity(name)!;
     expect(city.id).toBe(id);
@@ -73,5 +77,19 @@ describe('Yangi shaharlar', () => {
     expect(transferOptions({ city: 'kapadokiya' }, { city: 'istanbul' }).some((o) => o.mode === 'bus')).toBe(true);
     expect(transferOptions({ city: 'dubai' }, { city: 'abudabi' })[0].mode).toBe('bus');
     expect(CITIES.filter((c) => c.id === 'toshkent')).toHaveLength(1);
+  });
+
+  it('yo‘llar jadvali: ikkala shahar bazada, tur to‘g‘ri, nomi tarjima qilingan', () => {
+    const ids = new Set(CITIES.map((c) => c.id));
+    // Brend nomlari (poyezd/kompaniya) tarjima qilinmaydi
+    const brands = new Set(['Haramayn', 'SAPTCO', 'Afrosiyob', 'Sharq', 'Eurostar', 'TGV']);
+    for (const [key, list] of Object.entries(prices.routes)) {
+      const [a, b] = key.split('-');
+      expect([key, ids.has(a) || a === 'madina', ids.has(b) || b === 'madina']).toEqual([key, true, true]);
+      for (const r of list) {
+        expect(['train', 'bus', 'flight', 'car']).toContain(r[0]);
+        if (r[1]) expect([r[1], r[1] in EN || brands.has(String(r[1]))]).toEqual([r[1], true]);
+      }
+    }
   });
 });

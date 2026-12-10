@@ -184,6 +184,21 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
     plug: CF,
     tips: ["Issiqko'l mavsumi — iyun–sentabr; tog'da kechalari salqin."],
   },
+  id: {
+    currency: 'IDR',
+    money: "Naqd rupiya ko'p kerak (varung va bozorlar); rasmiy almashtirish shoxobchalaridan foydalaning.",
+    sim: 'Telkomsel, XL, Indosat — aeroportda (pasport bilan)',
+    emergency: [
+      { label: 'Umumiy', num: '112' },
+      { label: 'Politsiya', num: '110' },
+      { label: 'Tez yordam', num: '118' },
+    ],
+    plug: CF,
+    tips: [
+      "Balida turist yig'imi (~10 $) — Love Bali saytida to'lanadi.",
+      "Taksi o'rniga Grab yoki Gojek; ibodatxonalarga sarong bilan kiriladi.",
+    ],
+  },
   kz: {
     currency: 'KZT',
     money: 'Karta keng ishlaydi (Kaspi QR); naqd tenge ham oling.',

@@ -373,6 +373,27 @@ export const PLACE_GEO: Record<string, [number, number]> = {
   'ikl-jetioguz': [42.35, 78.22],
   'ikl-skazka': [42.16, 77.37],
   'ikl-barskoon': [42.08, 77.59],
+  'bal-uluwatu': [-8.8291, 115.0849],
+  'bal-padang': [-8.811, 115.103],
+  'bal-kuta': [-8.718, 115.1686],
+  'bal-seminyak': [-8.6913, 115.1563],
+  'bal-tanahlot': [-8.6212, 115.0868],
+  'bal-tegallalang': [-8.4335, 115.279],
+  'bal-monkey': [-8.5188, 115.2585],
+  'bal-ubud': [-8.5069, 115.2625],
+  'bal-tirta': [-8.4153, 115.3153],
+  'bal-nusapenida': [-8.7275, 115.5444],
+  'bal-batur': [-8.242, 115.375],
+  'hkt-patong': [7.8961, 98.295],
+  'hkt-kata': [7.82, 98.298],
+  'hkt-bigbuddha': [7.8277, 98.3127],
+  'hkt-chalong': [7.8466, 98.3369],
+  'hkt-promthep': [7.7609, 98.3058],
+  'hkt-oldtown': [7.8848, 98.388],
+  'hkt-naka': [7.8558, 98.3626],
+  'hkt-phiphi': [7.7407, 98.7784],
+  'hkt-phangnga': [8.275, 98.5014],
+  'hkt-elephant': [8.03, 98.39],
 };
 
 /** Shahar aeroporti: IATA kodi va koordinatasi */
@@ -408,6 +429,8 @@ export const AIRPORTS: Record<string, { code: string; pos: [number, number] }> =
   sanktpeterburg: { code: 'LED', pos: [59.8003, 30.2625] },
   bishkek: { code: 'FRU', pos: [43.0613, 74.4776] },
   issiqkol: { code: 'FRU', pos: [43.0613, 74.4776] },
+  bali: { code: 'DPS', pos: [-8.7482, 115.1675] },
+  phuket: { code: 'HKT', pos: [8.1132, 98.3169] },
 };
 
 type Airport = { code: string; pos: [number, number] };

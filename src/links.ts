@@ -181,6 +181,8 @@ export function searchName(c: City): string {
     sanktpeterburg: 'Saint Petersburg',
     bishkek: 'Bishkek',
     issiqkol: 'Cholpon-Ata',
+    bali: 'Bali',
+    phuket: 'Phuket',
     parij: 'Paris',
     rim: 'Rome',
     london: 'London',

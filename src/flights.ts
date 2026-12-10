@@ -30,6 +30,8 @@ export const CITY_TZ: Record<string, { tz: string; utc: number }> = {
   sanktpeterburg: { tz: 'Europe/Moscow', utc: 3 },
   bishkek: { tz: 'Asia/Bishkek', utc: 6 },
   issiqkol: { tz: 'Asia/Bishkek', utc: 6 },
+  bali: { tz: 'Asia/Makassar', utc: 8 },
+  phuket: { tz: 'Asia/Bangkok', utc: 7 },
   parij: { tz: 'Europe/Paris', utc: 1 },
   rim: { tz: 'Europe/Rome', utc: 1 },
   london: { tz: 'Europe/London', utc: 0 },

@@ -22,6 +22,8 @@ export const CITIES_TR: Record<string, CityTr> = {
     'Kyrgyzstan',
     'A never-freezing lake among mountains: beaches, Jeti-Oguz and Fairy Tale Canyon. Season: June–September.',
   ],
+  bali: ['Bali', 'Indonesia', 'Rice terraces, cliff-top temples and surf beaches.'],
+  phuket: ['Phuket', 'Thailand', 'The Andaman Sea: beaches, the Phi Phi Islands and the Big Buddha.'],
   kapadokiya: ['Cappadocia', 'Turkey', 'Fairy chimneys, cave hotels and hundreds of balloons at dawn.'],
   parij: ['Paris', 'France', 'The Eiffel Tower, the Louvre, the banks of the Seine and famous cafés.'],
   rim: ['Rome', 'Italy', 'The Colosseum, the Vatican, fountains, pizza and gelato.'],
