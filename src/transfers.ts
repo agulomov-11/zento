@@ -107,3 +107,9 @@ export function transferLink(t: Transfer, trip: Pick<Trip, 'stops'>, people: num
   const to = b && (airportFor(b.city, b.region ?? 0)?.code ?? stopCity(b)?.iata);
   return from && to ? searchLink(from, to, t.date, '', people) : '';
 }
+
+/** Rejadagi yo'l ("move-0") qaysi o'tishga tegishli */
+export function transferOf(transfers: Transfer[], placeId?: string): Transfer | null {
+  const m = placeId?.match(/^move-(\d+)$/);
+  return m ? (transfers.find((t) => t.to === Number(m[1]) + 1) ?? null) : null;
+}

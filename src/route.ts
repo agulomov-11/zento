@@ -12,6 +12,7 @@ import {
   freeTimeOfSlots,
   PlanInput,
   placeById,
+  placeCity,
   regionOf,
   toMinutes,
 } from './planner';
@@ -25,7 +26,17 @@ export type Stop = {
   query: string;
   /** Hudud (bazadagi joy bo'lsa) */
   area: string | null;
+  /** Joy shahri (ko'p shaharli safarda har joy o'z shahrida) */
+  city: City | null;
+  /** Shaharlararo yo'l (rejadagi "move-N") */
+  move: boolean;
 };
+
+/** Rejadagi shaharlararo yo'lmi ("move-0" — 1-o'tish) */
+export const isMove = (placeId?: string) => !!placeId && /^move-\d+$/.test(placeId);
+
+/** Vokzal yoki aeroportgacha (va undan) — shahar ichidagi yo'l, xaritada */
+const TO_STATION: Leg = { mode: 'taksi', line: tk('Vokzal yoki aeroportgacha — xaritada ko‘ring'), min: 0, cost: 0, approx: true };
 
 /** Ikki joy orasidagi yo'l */
 export type Leg = {
@@ -69,22 +80,33 @@ export function legBetween(city: City | null, a: string | null, b: string | null
 
 /** Kun rejasidan yo'nalish: vaqt tartibida joylar va ular orasidagi yo'llar */
 export function dayRoute(city: City | null, activities: Activity[]): DayRoute {
+  let last: City | null = null;
   const stops: Stop[] = activities
     .filter((a) => a.placeId || a.place.trim() || a.title.trim())
     .sort((x, y) => (x.time || '99:99').localeCompare(y.time || '99:99'))
     .map((a) => {
-      const place = city && a.placeId ? placeById(city, a.placeId) : null;
+      const move = isMove(a.placeId);
+      const place = city && a.placeId && !move ? placeById(city, a.placeId) : null;
+      // Boshqa shahar joyi (ko'p shaharli safar) — xaritada o'sha shahar bilan qidiriladi
+      // O'zi qo'shgan joy — oldingi joy shahrida deb olinadi
+      const pc = (a.placeId && placeCity(a.placeId)) || (move ? null : last) || city;
+      if (!move) last = pc;
       const text = a.place.trim() && !place ? `${a.title}, ${a.place}` : a.title;
-      const query = place && city ? placeQuery(city, place) : city ? `${text}, ${searchName(city)}` : text;
-      return { activity: a, place, query, area: place ? place.area : null };
+      const query = place && pc ? placeQuery(pc, place) : pc ? `${text}, ${searchName(pc)}` : text;
+      return { activity: a, place, query, area: place ? place.area : null, city: pc, move };
     });
 
   const legs: Leg[] = [];
   for (let i = 1; i < stops.length; i++) {
+    // Shaharlararo yo'lga (vokzal, aeroport) va undan keyin — shahar ichida, xaritada
+    if (stops[i].move || stops[i - 1].move || stops[i].city?.id !== stops[i - 1].city?.id) {
+      legs.push(TO_STATION);
+      continue;
+    }
     let prevArea = stops[i - 1].area;
     // "*" — istalgan hudud: undan oldingi aniq hududni olamiz
     for (let j = i - 1; prevArea === '*' && j > 0; j--) prevArea = stops[j - 1].area;
-    legs.push(legBetween(city, prevArea, stops[i].area));
+    legs.push(legBetween(stops[i].city, prevArea, stops[i].area));
   }
   return {
     stops,
@@ -115,6 +137,17 @@ export function wholeDayUrl(queries: string[]): string | null {
     `https://www.google.com/maps/dir/?api=1&origin=${enc(q[0])}&destination=${enc(q[q.length - 1])}` +
     (way.length ? `&waypoints=${enc(way.join('|'))}` : '') +
     '&travelmode=walking'
+  );
+}
+
+/** Butun safar yo'nalishi (shaharlar ketma-ketligi) Google Maps'da: transport turini xarita o'zi tanlaydi */
+export function tripMapUrl(places: string[]): string | null {
+  const q = places.slice(0, 10);
+  if (q.length < 2) return null;
+  const way = q.slice(1, -1);
+  return (
+    `https://www.google.com/maps/dir/?api=1&origin=${enc(q[0])}&destination=${enc(q[q.length - 1])}` +
+    (way.length ? `&waypoints=${enc(way.join('|'))}` : '')
   );
 }
 

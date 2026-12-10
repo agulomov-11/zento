@@ -169,3 +169,15 @@ export function removeStop(stops: Stop[], i: number): Stop[] {
   if (to === i) delete out[to].transfer;
   return out;
 }
+
+/** Kun shahri: "Buxoro", o'tish kunida — "Samarqand → Buxoro" (bitta shaharli safarda — null) */
+export function dayCityLabel(
+  trip: Pick<Trip, 'startDate' | 'endDate' | 'stops'>,
+  date: string,
+  fallback: City | null = null,
+): string | null {
+  if (!isMultiCity(trip)) return null;
+  const here = stopRanges(trip).filter((r) => r.start <= date && date <= r.end);
+  const titles = here.map((r) => stopTitle(r, fallback)).filter((t, i, a) => a.indexOf(t) === i);
+  return titles.length ? titles.join(' → ') : null;
+}

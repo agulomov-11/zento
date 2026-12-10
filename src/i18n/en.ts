@@ -1125,4 +1125,7 @@ export const EN: Record<string, string> = {
     'Fly to {a}, return from {b}: two one-way tickets (Overview → Bookings).',
   'ikki bir tomonlama bilet': 'two one-way tickets',
   'Aviabilet · bir tomonga': 'Flight · one way',
+  "Safar yo'nalishi": 'Trip route',
+  "Butun yo'nalishni xaritada ochish": 'Open the whole route on the map',
+  'Vokzal yoki aeroportgacha — xaritada ko‘ring': 'To the station or airport — see the map',
 };

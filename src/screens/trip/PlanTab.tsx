@@ -20,6 +20,7 @@ import { formatDate, formatMoney } from '../../utils';
 import { activityCost } from '../../budget';
 import { isUmraCity, umraStart } from '../../umra';
 import { isMultiCity, routeLabel, stopCity, stopRanges } from '../../stops';
+import { isMove } from '../../route';
 import { common } from './styles';
 import { tr, useI18n } from '../../i18n';
 import { activityNote, activityTitle, areaName, cityName } from '../../i18n/data';
@@ -187,6 +188,8 @@ export default function PlanTab({ trip, city, day, dayActivities, prayers, onCha
   );
 }
 
+const MOVE_STYLE = { icon: 'navigation' as const, color: '#B3263A', bg: '#FDE8EB' };
+
 /** Ko'p shaharli safarda shu kunning bosqichi: shahri va faqat o'sha bosqich sanalari (o'tish kunida — keyingi shahar) */
 function dayStage(trip: Trip, day: string) {
   if (!isMultiCity(trip)) return null;
@@ -225,7 +228,8 @@ function ActivityRow({
   onRemove: () => void;
 }) {
   const place = city && a.placeId ? placeById(city, a.placeId) : null;
-  const k = place ? kindStyle(place) : null;
+  // Shaharlararo yo'l (rejadagi "move-N") — transport belgisi bilan
+  const k = place ? kindStyle(place) : isMove(a.placeId) ? MOVE_STYLE : null;
   const note = activityNote(a, place);
   // Diqqatga sazovor joy — rasmli kartochka; ovqat va o'z ishlari — oddiy qator
   if (place && place.kind !== 'ovqat') {

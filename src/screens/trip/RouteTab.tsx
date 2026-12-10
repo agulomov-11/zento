@@ -20,11 +20,17 @@ import {
   Readiness,
   routeReadiness,
   Stop,
+  tripMapUrl,
   wholeDayUrl,
 } from '../../route';
 import { colors, shadow } from '../../theme';
 import { Trip } from '../../types';
 import { formatDate, tripDays } from '../../utils';
+import { dayCityLabel, isMultiCity, stopRanges, stopTitle, tripCities } from '../../stops';
+import { searchName } from '../../links';
+import { CITIES } from '../../destinations/data';
+import { MODE_ICON, MODE_LABEL, Transfer, transferLink, transferOf, tripTransfers } from '../../transfers';
+import { travelersOf } from '../../tripCost';
 import DayChips from './DayChips';
 import { tr, useI18n } from '../../i18n';
 import { activityNote, activityTitle, areaName, cityName, placeDesc } from '../../i18n/data';
@@ -93,7 +99,7 @@ function Locked({ trip, readiness, onGoPlan }: { trip: Trip; readiness: Readines
 
 // ───────────── Butun sayohat ─────────────
 
-type DayData = { date: string; index: number; route: DayRoute };
+type DayData = { date: string; index: number; route: DayRoute; place: string | null };
 
 function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | null; day: string; onSelectDay: (d: string) => void }) {
   useI18n();
@@ -106,9 +112,12 @@ function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | 
     const all = tripDays(trip.startDate, trip.endDate);
     return all.map((date, index) => {
       const acts = trip.activities.filter((a) => a.date === date);
-      return { date, index, route: dayRoute(city, acts) };
+      return { date, index, route: dayRoute(city, acts), place: dayCityLabel(trip, date, city) };
     });
   }, [trip, city]);
+  // Ko'p shaharli safar: har shahar transporti va shaharlararo yo'llar
+  const cities = useMemo(() => (city ? tripCities(trip).filter((c) => TRANSIT[c.id]) : []), [trip, city]);
+  const transfers = useMemo(() => tripTransfers(trip, city), [trip, city]);
 
   const totals = useMemo(() => {
     let places = 0;
@@ -142,7 +151,10 @@ function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | 
           {totals.entry > 0 && <SumPill icon="tag" text={tr('{sum} kirish', { sum: formatUsd(totals.entry) })} />}
         </View>
 
-        {city && <TransitCard city={city} />}
+        {isMultiCity(trip) && <TripRouteCard trip={trip} city={city} transfers={transfers} />}
+        {cities.map((c) => (
+          <TransitCard key={c.id} city={c} />
+        ))}
 
         {data.map((d) => (
           <View
@@ -157,7 +169,7 @@ function Itinerary({ trip, city, day, onSelectDay }: { trip: Trip; city: City | 
               }
             }}
           >
-            <DaySection trip={trip} data={d} />
+            <DaySection trip={trip} data={d} transfers={transfers} />
           </View>
         ))}
         <Text style={st.note}>{tr("Vaqt va narxlar taxminiy (1 kishi uchun). Aniq jadvalni xaritadagi yo'nalishdan tekshiring.")}</Text>
@@ -173,6 +185,45 @@ function SumPill({ icon, text }: { icon: IconName; text: string }) {
       <Text style={st.pillText} numberOfLines={1}>
         {text}
       </Text>
+    </View>
+  );
+}
+
+/** Ko'p shaharli safar: shaharlar ketma-ketligi, kechalari va orasidagi yo'l; butun yo'nalish xaritada */
+function TripRouteCard({ trip, city, transfers }: { trip: Trip; city: City | null; transfers: Transfer[] }) {
+  useI18n();
+  const ranges = stopRanges(trip);
+  const names = ranges.map((r) => {
+    const c = CITIES.find((x) => x.id === r.city);
+    return c ? searchName(c) : r.city;
+  });
+  const url = tripMapUrl(names.filter((n, i) => n !== names[i - 1]));
+  return (
+    <View style={st.transit}>
+      <Text style={st.transitTitle}>{tr("Safar yo'nalishi")}</Text>
+      <View style={{ gap: 4, marginTop: 6 }}>
+        {ranges.map((r, i) => {
+          const t = transfers.find((x) => x.to === i);
+          return (
+            <View key={`${r.city}-${i}`}>
+              {t && (
+                <Text style={st.routeWay}>
+                  {MODE_ICON[t.chosen.mode]} {tr(MODE_LABEL[t.chosen.mode])} · ~{formatMin(t.chosen.min)} · {formatDate(t.date)}
+                </Text>
+              )}
+              <Text style={st.routeCity}>
+                {i + 1}. {stopTitle(r, city)} · {tr('{n} kecha', { n: r.nights })}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+      {url && (
+        <Pressable onPress={() => Linking.openURL(url)} style={({ pressed }) => [st.allBtn, pressed && { opacity: 0.85 }]}>
+          <Icon name="map" size={16} color={colors.primary} />
+          <Text style={st.allBtnText}>{tr("Butun yo'nalishni xaritada ochish")}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -245,7 +296,7 @@ function buildEntries(trip: Trip, d: DayData): Entry[] {
   return out;
 }
 
-function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
+function DaySection({ trip, data, transfers }: { trip: Trip; data: DayData; transfers: Transfer[] }) {
   useI18n();
   const formatUsd = usePrice();
   const { route, date, index } = data;
@@ -263,6 +314,7 @@ function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={st.dayDate}>{formatDate(date, true)}</Text>
+          {data.place && <Text style={st.dayCity}>{data.place}</Text>}
           {areas.length > 0 && (
             <Text style={st.dayAreas} numberOfLines={2}>
               {areas.map(areaName).filter(Boolean).join(' · ')}
@@ -299,7 +351,18 @@ function DaySection({ trip, data }: { trip: Trip; data: DayData }) {
               case 'leg':
                 return <LegRow key={`l-${e.to.activity.id}`} leg={e.leg} from={e.from} to={e.to} />;
               default:
-                return <StopRow key={e.stop.activity.id} stop={e.stop} last={last} />;
+                return e.stop.move ? (
+                  <MoveRow
+                    key={e.stop.activity.id}
+                    stop={e.stop}
+                    transfer={transferOf(transfers, e.stop.activity.placeId)}
+                    people={travelersOf(trip)}
+                    trip={trip}
+                    last={last}
+                  />
+                ) : (
+                  <StopRow key={e.stop.activity.id} stop={e.stop} last={last} />
+                );
             }
           })}
         </View>
@@ -373,6 +436,57 @@ function StopRow({ stop, last }: { stop: Stop; last: boolean }) {
         <Text style={st.stopMeta} numberOfLines={1}>
           {meta.filter(Boolean).join(' · ')}
         </Text>
+      </Pressable>
+    </Row>
+  );
+}
+
+/** Shaharlararo yo'l: poyezd, avtobus, samolyot — chipta havolasi bilan */
+function MoveRow({
+  stop,
+  transfer,
+  people,
+  trip,
+  last,
+}: {
+  stop: Stop;
+  transfer: Transfer | null;
+  people: number;
+  trip: Trip;
+  last: boolean;
+}) {
+  useI18n();
+  const formatUsd = usePrice();
+  const o = transfer?.chosen;
+  const url = transfer ? transferLink(transfer, trip, people) : '';
+  return (
+    <Row time={stop.activity.time || '—'} last={last} dot={<View style={[st.dot, { backgroundColor: '#B3263A' }]} />}>
+      <Pressable
+        onPress={() => url && Linking.openURL(url)}
+        disabled={!url}
+        style={({ pressed }) => [st.move, pressed && { opacity: 0.75 }]}
+        accessibilityRole={url ? 'link' : undefined}
+      >
+        <Text style={st.moveIcon}>{o ? MODE_ICON[o.mode] : '🧭'}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={st.stopTitle} numberOfLines={2}>
+            {transfer ? `${transfer.fromTitle} → ${transfer.toTitle}` : activityTitle(stop.activity, null)}
+          </Text>
+          {o && (
+            <Text style={st.stopMeta} numberOfLines={1}>
+              {[
+                tr(MODE_LABEL[o.mode]),
+                o.name ? tr(o.name) : '',
+                `~${formatMin(o.min)}`,
+                formatUsd(o.usd),
+                o.estimate ? tr('taxminiy') : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          )}
+        </View>
+        {!!url && <Icon name="external-link" size={14} color={colors.muted} />}
       </Pressable>
     </Row>
   );
@@ -574,6 +688,11 @@ const st = StyleSheet.create({
   content: { flex: 1, paddingLeft: 8, paddingBottom: 14 },
   stopTitle: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.text },
   done: { textDecorationLine: 'line-through', color: colors.muted },
+  routeCity: { fontSize: 14, fontWeight: '700', color: colors.text },
+  routeWay: { fontSize: 12, color: colors.muted, marginLeft: 14, marginVertical: 2 },
+  dayCity: { fontSize: 13, fontWeight: '700', color: colors.primary, marginTop: 1 },
+  move: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FDE8EB', borderRadius: 14, padding: 10 },
+  moveIcon: { fontSize: 20 },
   stopDesc: { fontSize: 13, color: colors.text, lineHeight: 19, marginTop: 3, opacity: 0.85 },
   stopMeta: { fontSize: 12, color: colors.muted, marginTop: 4 },
   leg: {

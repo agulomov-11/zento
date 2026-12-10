@@ -1,7 +1,20 @@
 import { describe, expect, it } from '@jest/globals';
 import { CITIES } from '../destinations/data';
 import { TRANSIT } from '../destinations/transit';
-import { dayAreas, dayFlights, dayFreeTime, dayRoute, directionsUrl, formatMin, legBetween, routeReadiness, wholeDayUrl } from '../route';
+import {
+  dayAreas,
+  dayFlights,
+  dayFreeTime,
+  dayRoute,
+  directionsUrl,
+  formatMin,
+  legBetween,
+  routeReadiness,
+  tripMapUrl,
+  wholeDayUrl,
+} from '../route';
+import { dayCityLabel } from '../stops';
+import { transferOf, tripTransfers } from '../transfers';
 import { Activity } from '../types';
 
 const istanbul = CITIES.find((c) => c.id === 'istanbul')!;
@@ -133,4 +146,64 @@ describe('dayFreeTime va dayAreas', () => {
     expect(free).not.toBeNull();
     expect(dayAreas(r)).toEqual(p.area === '*' ? [] : [p.area]);
   });
+});
+
+describe('ko‘p shaharli kun (o‘tish kuni)', () => {
+  const sam = CITIES.find((c) => c.id === 'samarqand')!;
+  const bux = CITIES.find((c) => c.id === 'buxoro')!;
+  const r = dayRoute(sam, [
+    act('09:00', sam.places[0].id),
+    act('11:00', 'move-0', 'Poyezd · Samarqand → Buxoro'),
+    act('14:00', bux.places[0].id),
+    act('16:00', bux.places[1].id),
+    act('18:00', undefined, 'O‘zim qo‘shgan joy'),
+  ]);
+
+  it('har joy o‘z shahri bilan qidiriladi, yo‘l — alohida belgilanadi', () => {
+    expect(r.stops.map((s) => s.city?.id)).toEqual(['samarqand', 'samarqand', 'buxoro', 'buxoro', 'buxoro']);
+    expect(r.stops[2].query).toMatch(/Bukhara$/);
+    expect(r.stops[0].query).toMatch(/Samarkand$/);
+    expect(r.stops[1].move).toBe(true);
+    expect(r.stops[1].place).toBeNull();
+    // O'zim qo'shgan joy — oldingi joy shahrida
+    expect(r.stops[4].query).toMatch(/Bukhara$/);
+  });
+
+  it('yo‘lga va yo‘ldan — vokzal/aeroportgacha, keyin Buxoro transporti', () => {
+    expect(r.legs[0].line).toMatch(/Vokzal yoki aeroport/);
+    expect(r.legs[1].line).toMatch(/Vokzal yoki aeroport/);
+    expect(r.legs[2]).toEqual(legBetween(bux, bux.places[0].area, bux.places[1].area));
+  });
+});
+
+describe('kun shahri va yo‘l', () => {
+  const trip = {
+    startDate: '2027-04-01',
+    endDate: '2027-04-05',
+    stops: [
+      { city: 'samarqand', nights: 2 },
+      { city: 'buxoro', nights: 2 },
+    ],
+  };
+  it('dayCityLabel: o‘tish kunida ikki shahar, bitta shaharli safarda — null', () => {
+    expect(dayCityLabel(trip, '2027-04-02', null)).toBe('Samarqand');
+    expect(dayCityLabel(trip, '2027-04-03', null)).toBe('Samarqand → Buxoro');
+    expect(dayCityLabel(trip, '2027-04-05', null)).toBe('Buxoro');
+    expect(dayCityLabel({ ...trip, stops: undefined }, '2027-04-02', null)).toBeNull();
+  });
+  it('transferOf: "move-0" — birinchi o‘tish', () => {
+    const t = tripTransfers(trip, null);
+    expect(transferOf(t, 'move-0')?.toTitle).toBe('Buxoro');
+    expect(transferOf(t, 'move-1')).toBeNull();
+    expect(transferOf(t, 'sam-registon')).toBeNull();
+  });
+});
+
+it('tripMapUrl: shaharlar ketma-ketligi Google Maps yo‘nalishida', () => {
+  expect(tripMapUrl(['Samarkand'])).toBeNull();
+  const u = tripMapUrl(['Samarkand', 'Bukhara', 'Khiva'])!;
+  expect(u).toContain('origin=Samarkand');
+  expect(u).toContain('destination=Khiva');
+  expect(u).toContain('waypoints=Bukhara');
+  expect(u).not.toContain('travelmode');
 });

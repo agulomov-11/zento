@@ -98,14 +98,13 @@ export function matchCity(destination: string): City | null {
 
 export const cityById = (id: string) => CITIES.find((c) => c.id === id) ?? null;
 
-let allPlaces: Map<string, Place> | null = null;
+let allPlaces: Map<string, { place: Place; city: City }> | null = null;
+const placeIndex = () => (allPlaces ??= new Map(CITIES.flatMap((c) => c.places.map((p) => [p.id, { place: p, city: c }] as const))));
 /** Joy id bo'yicha: avval shu shahardan, so'ng Umra amallari va boshqa shaharlardan (ko'p shaharli safar) */
-export const placeById = (city: City, id: string): Place | null => {
-  const own = city.places.find((p) => p.id === id) ?? RITES[id];
-  if (own) return own;
-  allPlaces ??= new Map(CITIES.flatMap((c) => c.places.map((p) => [p.id, p] as const)));
-  return allPlaces.get(id) ?? null;
-};
+export const placeById = (city: City, id: string): Place | null =>
+  city.places.find((p) => p.id === id) ?? RITES[id] ?? placeIndex().get(id)?.place ?? null;
+/** Joy qaysi shaharda (bazadagi joy bo'lsa) */
+export const placeCity = (id: string): City | null => placeIndex().get(id)?.city ?? null;
 
 // ───────────── Temp (kuniga nechta ish) ─────────────
 
