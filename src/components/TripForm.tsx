@@ -106,7 +106,10 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
       flightFrom: undefined,
     };
     // Reys birinchi shaharga: u o'zgarsa — eski reys narxi endi to'g'ri emas
-    const sameStart = !initial || tripCity(initial)?.id === newCity?.id || (!newCity && initial.destination === dest);
+    // Qaytish oxirgi shahardan: u ham o'zgarsa — reys narxi eskirgan
+    const lastOf = (list?: Stop[]) => (list && list.length >= 2 ? list[list.length - 1].city : undefined);
+    const sameEnd = !initial || (lastOf(initial.stops) ?? tripCity(initial)?.id) === (multi ? lastOf(stops) : newCity?.id);
+    const sameStart = sameEnd && (!initial || tripCity(initial)?.id === newCity?.id || (!newCity && initial.destination === dest));
     const wasMulti = !!initial && isMultiCity(initial);
     const sameCity = !initial || initial.destination === dest || (!!newCity && tripCities(initial).some((c) => c.id === newCity.id));
     const kept = wasMulti ? initial?.stops?.find((x) => x.city === newCity?.id) : undefined;

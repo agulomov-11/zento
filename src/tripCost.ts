@@ -1,7 +1,7 @@
 import { City } from './destinations/types';
 import { cityPrices, countryFees, hotelArea, priceTable } from './destinations/prices';
-import { estimateFlightUsd } from './flights';
 import { tripTransfers } from './transfers';
+import { tripFlight } from './tripFlights';
 import { Trip } from './types';
 import { stopCity, stopPriceKey, stopRanges, tripNights } from './stops';
 import { daysBetween } from './utils';
@@ -32,6 +32,8 @@ export type TripCost = {
   flightEach: number;
   /** Aviabilet narxi qayerdan: taxminiy (masofaga qarab), eng arzon reys, tanlangan reys yoki qo'lda */
   flightKind: 'estimate' | 'auto' | 'picked' | 'manual';
+  /** Borish va qaytish boshqa shahardan: ikki bir tomonlama bilet */
+  openJaw: boolean;
   /** O'rtacha bir xona-kecha narxi */
   hotelNight: number;
   /** Bir kishi uchun viza (hamma davlatlarniki) */
@@ -130,7 +132,9 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
   const days = segs.reduce((n, s) => n + s.days, 0);
   const cars = Math.ceil(people / 4);
 
-  const flightEach = trip.flightPrice ?? estimateFlightUsd(from, city);
+  // Borish birinchi shaharga, qaytish oxirgisidan (boshqa shahar bo'lsa — ikki bir tomonlama bilet)
+  const fl = tripFlight(trip, city, from);
+  const flightEach = trip.flightPrice ?? fl?.usd ?? 0;
   const hotel = segs.reduce((sum, s) => sum + s.night * s.nights * rooms, 0);
   const food = segs.reduce((sum, s) => sum + cityPrices(s.key).food[style] * s.days * people, 0);
   const sightsEach = trip.activities.filter((a) => a.kind !== 'ovqat' && a.cost && a.cost > 0).reduce((s, a) => s + (a.cost ?? 0), 0);
@@ -166,6 +170,7 @@ export function tripCost(trip: Trip, city: City | null, from = 'TAS'): TripCost 
     nights,
     days,
     flightEach,
+    openJaw: !!fl?.openJaw,
     // Internetda hali tekshirilmagan "eng arzon" (namuna reys) — taxminiy
     flightKind:
       trip.flightPrice === undefined || (trip.flightSource === 'auto' && !trip.flightCheckedAt)

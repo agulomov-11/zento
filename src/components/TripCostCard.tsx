@@ -64,6 +64,7 @@ export default function TripCostCard({ trip, city, onChange }: Props) {
         if (!l.usd) return tr("Uchish shahringizning o'zi");
         return [
           `${people} × ${money(cost.flightEach)}`,
+          cost.openJaw ? tr('ikki bir tomonlama bilet') : '',
           FLIGHT_KIND[cost.flightKind](),
           // Reys narxi kurs va jadvaldan alohida tekshiriladi — o'z vaqti bilan
           (cost.flightKind === 'auto' || cost.flightKind === 'picked') && trip.flightCheckedAt ? ago(trip.flightCheckedAt) : '',

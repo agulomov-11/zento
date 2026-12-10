@@ -5,6 +5,7 @@ import { usePrice } from '../currency';
 import { DayPlan, fitsStyle, MEAL_LABEL, plannedPlaceIds } from '../planner';
 import { DayKind, demand, hotelAreas, isFar, Itinerary, sightMinutes } from '../itinerary';
 import { buildTripItinerary } from '../tripPlan';
+import { tripFlight } from '../tripFlights';
 import { isMultiCity, routeLabel, stopRanges, stopTitle, tripCities } from '../stops';
 import { tripPrayerTimes } from '../prayer';
 import { kindStyle } from '../kinds';
@@ -94,7 +95,10 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
   const from = useDepartureCode();
   // Reys tanlansa vaqtlar o'zi yoziladi; bileti bor yoki reys yo'q bo'lsa — qo'lda
   const [flight, setFlight] = useState<Flight | null>(null);
-  const [manual, setManual] = useState(!!(trip.arrival || trip.departure) || !city.iata || city.iata === from);
+  // Boshqa shahardan qaytilsa (open-jaw) — borish-qaytish reyslari ro'yxati to'g'ri kelmaydi, vaqtlar qo'lda
+  const legs = tripFlight(trip, city, from);
+  const openJaw = !!legs?.openJaw;
+  const [manual, setManual] = useState(!!(trip.arrival || trip.departure) || !city.iata || city.iata === from || openJaw);
   const pickFlight = (f: Flight) => {
     setFlight(f);
     setArrival(hhmm(f.out.arrive));
@@ -185,7 +189,15 @@ function Wizard({ trip, city, prayers, onApply, onStep }: Pick<Props, 'trip' | '
                 arrivalDate={trip.startDate}
                 departureDate={trip.endDate}
               />
-              {!!city.iata && city.iata !== from && (
+              {openJaw && (
+                <Text style={st.hint}>
+                  {tr('Borish — {a}ga, qaytish — {b}dan: ikkita bir tomonlama bilet (Umumiy → Bronlar).', {
+                    a: legs?.out.toName ?? '',
+                    b: legs?.back.fromName ?? '',
+                  })}
+                </Text>
+              )}
+              {!!city.iata && city.iata !== from && !openJaw && (
                 <Pressable onPress={() => setManual(false)} hitSlop={6}>
                   <Text style={st.link}>{tr('Reyslarni ko‘rsatish')}</Text>
                 </Pressable>

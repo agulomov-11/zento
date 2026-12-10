@@ -1121,4 +1121,8 @@ export const EN: Record<string, string> = {
   "Yana shahar qo'shish": 'Add another city',
   "Bir nechta shahar: yana shahar qo'shish": 'Several cities: add another city',
   'Har shaharga kamida 1 kecha kerak': 'Each city needs at least 1 night',
+  'Borish — {a}ga, qaytish — {b}dan: ikkita bir tomonlama bilet (Umumiy → Bronlar).':
+    'Fly to {a}, return from {b}: two one-way tickets (Overview → Bookings).',
+  'ikki bir tomonlama bilet': 'two one-way tickets',
+  'Aviabilet · bir tomonga': 'Flight · one way',
 };

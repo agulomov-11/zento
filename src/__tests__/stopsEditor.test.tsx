@@ -74,7 +74,8 @@ describe('TripForm: bir nechta shahar', () => {
     expect(onSave).toHaveBeenLastCalledWith(
       expect.objectContaining({
         destination: 'Samarqand',
-        flightPrice: 120,
+        // Endi Xivadan qaytiladi — eski (Samarqanddan qaytish) reys narxi tozalanadi
+        flightPrice: undefined,
         stops: [
           { city: 'samarqand', nights: 2 },
           { city: 'buxoro', nights: 2 },
@@ -82,7 +83,7 @@ describe('TripForm: bir nechta shahar', () => {
         ],
       }),
     );
-    // Buxoroni boshiga: birinchi shahar o'zgardi — reys narxi endi eski
+    // Buxoroni boshiga: birinchi shahar o'zgardi
     await fireEvent.press(screen.getAllByLabelText('Yuqoriga')[1]);
     await fireEvent.press(screen.getByText('Saqlash'));
     const saved = onSave.mock.calls.at(-1)![0] as Trip;
@@ -105,6 +106,7 @@ describe('TripForm: bir nechta shahar', () => {
     // Nom va manzil maydonlari
     expect(screen.getAllByDisplayValue('Samarqand')).toHaveLength(2);
     await fireEvent.press(screen.getByText('Saqlash'));
-    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ stops: undefined, hotelArea: 'Registon', flightPrice: 120 }));
+    // Qaytish endi Buxorodan emas, Samarqanddan — reys narxi qayta hisoblanadi
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ stops: undefined, hotelArea: 'Registon', flightPrice: undefined }));
   });
 });

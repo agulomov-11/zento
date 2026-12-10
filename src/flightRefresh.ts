@@ -1,5 +1,6 @@
 import { City } from './destinations/types';
 import { FlightQuery, FlightResult, searchFlights } from './flights';
+import { tripFlight } from './tripFlights';
 import { Trip } from './types';
 import { todayISO } from './utils';
 
@@ -18,6 +19,8 @@ export const CHECK_ON_OPEN = 30 * 60_000;
  */
 export function canCheckFlight(trip: Trip, city: City | null, from: string, today = todayISO()): boolean {
   if (!city?.iata || city.iata === from) return false;
+  // Boshqa shahardan qaytilsa (open-jaw) — borish-qaytish qidiruvi to'g'ri kelmaydi, narx taxminiy qoladi
+  if (tripFlight(trip, city, from)?.openJaw) return false;
   if (trip.flightSource === 'manual') return false;
   if (trip.flightPrice !== undefined && !trip.flightSource) return false;
   return trip.startDate > today && trip.endDate >= trip.startDate;

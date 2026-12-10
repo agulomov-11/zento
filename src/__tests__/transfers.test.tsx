@@ -110,7 +110,7 @@ describe('safardagi yo‘llar', () => {
     expect(transport() - before).toBe(20);
     setPriceTable(null);
     const b = tripBookings(base, city('samarqand'), 'TAS');
-    expect(b.map((x) => x.id)).toEqual(['flight', 'hotel-0', 'train-0', 'hotel-1', 'train-1', 'hotel-2']);
+    expect(b.map((x) => x.id)).toEqual(['flight', 'hotel-0', 'train-0', 'hotel-1', 'train-1', 'hotel-2', 'flight-back']);
     expect(b[2]).toMatchObject({ title: 'Poyezd · Samarqand → Buxoro', url: 'https://eticket.railway.uz', usd: 32 });
     expect(b[2].detail).toBe('4-aprel · Afrosiyob · ~1 soat 40 daq · 2 kishi');
   });

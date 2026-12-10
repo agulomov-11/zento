@@ -214,9 +214,15 @@ export function sampleFlights({ from, city, depart, ret }: FlightQuery): Flight[
  */
 export function estimateFlightUsd(from: string, city: City): number {
   const dest = AIRPORTS[city.id]?.pos;
-  if (!city.iata || !dest || city.iata === from) return 0;
-  const base = 60 + km(TASHKENT, dest) * 0.085;
-  return Math.round((base * 1.05) / 5) * 5 * 2;
+  if (!city.iata || !dest) return 0;
+  return oneWayFlightUsd(from, city.iata, dest) * 2;
+}
+
+/** Bir tomonga taxminiy narx (bir kishi): shu aeroportga yoki undan. Uchish aeroportining o'zi — 0 */
+export function oneWayFlightUsd(from: string, code: string, pos: [number, number]): number {
+  if (code === from) return 0;
+  const base = 60 + km(TASHKENT, pos) * 0.085;
+  return Math.round((base * 1.05) / 5) * 5;
 }
 
 /** Aviasales'da shu sanalarga qidiruv (hamkor raqami bilan) */

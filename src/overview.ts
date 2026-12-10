@@ -1,9 +1,10 @@
 import { tk, tr } from './i18n';
-import { cityName, countryName } from './i18n/data';
+import { countryName } from './i18n/data';
 import { cityPrices, countryFees, MADINA, TransferMode } from './destinations/prices';
 import { City } from './destinations/types';
-import { estimateFlightUsd, searchLink } from './flights';
-import { bookingLink, departureName } from './links';
+import { searchLink } from './flights';
+import { legLink, tripFlight } from './tripFlights';
+import { bookingLink } from './links';
 import { HotelStay, hotelStays, roomsOf, travelersOf, tripFees } from './tripCost';
 import { Trip } from './types';
 import { formatMin } from './route';
@@ -87,20 +88,42 @@ export function tripBookings(trip: Trip, city: City | null, from: string): Booki
   const people = travelersOf(trip);
   const rooms = roomsOf(trip);
   const out: BookingItem[] = [];
-  if (city.iata && city.iata !== from) {
+  const fl = tripFlight(trip, city, from);
+  // Qaytish bileti (open-jaw) — oxirida, oxirgi mehmonxonadan keyin
+  const back: BookingItem[] = [];
+  if (fl && !fl.openJaw) {
     out.push({
       id: 'flight',
       kind: 'flight',
       title: tr('Aviabilet'),
       detail: tr('{from} → {to} · {dates} · {n} kishi', {
-        from: departureName(from),
-        to: cityName(city),
+        from: fl.out.fromName,
+        to: fl.out.toName,
         dates: formatRange(trip.startDate, trip.endDate),
         n: people,
       }),
-      url: trip.flightLink ?? searchLink(from, city.iata, trip.startDate, trip.endDate, people),
-      usd: (trip.flightPrice ?? estimateFlightUsd(from, city)) * people,
+      url: trip.flightLink ?? searchLink(from, fl.out.to, trip.startDate, trip.endDate, people),
+      usd: (trip.flightPrice ?? fl.usd) * people,
     });
+  } else if (fl) {
+    // Open-jaw: ikki bir tomonlama bilet; kiritilgan narx bo'lsa — taxminiy ulush bo'yicha bo'linadi
+    const share = fl.usd ? fl.out.usd / fl.usd : 0.5;
+    const total = trip.flightPrice ?? fl.usd;
+    const legs = [
+      { id: 'flight', leg: fl.out, usd: Math.round(total * share) },
+      { id: 'flight-back', leg: fl.back, usd: total - Math.round(total * share) },
+    ];
+    // Uydagi shahardan boshlansa (yoki unda tugasa) — o'sha tomonga bilet kerak emas
+    for (const { id, leg, usd } of legs.filter((l) => l.leg.from !== l.leg.to)) {
+      (id === 'flight' ? out : back).push({
+        id,
+        kind: 'flight',
+        title: tr('Aviabilet · bir tomonga'),
+        detail: tr('{from} → {to} · {dates} · {n} kishi', { from: leg.fromName, to: leg.toName, dates: formatDate(leg.date), n: people }),
+        url: legLink(leg, people),
+        usd: usd * people,
+      });
+    }
   }
   const stays = hotelStays(trip, city).filter((s) => s.nights > 0);
   stays.forEach((s, i) => {
@@ -129,5 +152,5 @@ export function tripBookings(trip: Trip, city: City | null, from: string): Booki
     const at = out.findIndex((b) => b.id === `hotel-${t.to}`);
     out.splice(at < 0 ? out.length : at, 0, item);
   }
-  return out;
+  return [...out, ...back];
 }

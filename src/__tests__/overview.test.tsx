@@ -56,9 +56,12 @@ describe('hujjatlar', () => {
 describe('bronlar', () => {
   it('Umra: aviabilet, Madina mehmonxonasi, poyezd, Makka mehmonxonasi — havolalari bilan', () => {
     const b = tripBookings(umra, city('makka'), 'TAS');
-    expect(ids(b)).toEqual(['flight', 'hotel-0', 'train-0', 'hotel-1']);
-    expect(b[0].url).toBe(searchLink('TAS', 'JED', '2027-02-01', '2027-02-08', 2));
-    expect(b[0].url).toContain('JED08022?'); // 2 kishi
+    // Madinaga uchib boriladi, Jiddadan qaytiladi (open-jaw): ikkita bir tomonlama bilet
+    expect(ids(b)).toEqual(['flight', 'hotel-0', 'train-0', 'hotel-1', 'flight-back']);
+    expect(b[0].url).toBe(searchLink('TAS', 'MED', '2027-02-01', '', 2));
+    expect(b[0].title).toBe('Aviabilet · bir tomonga');
+    expect(b[4].url).toBe(searchLink('JED', 'TAS', '2027-02-08', '', 2));
+    expect(b[4].detail).toContain('Makka → Toshkent');
     expect(b[1].url).toContain('ss=Al%20Haram%2C%20Medina');
     expect(b[2]).toMatchObject({ id: 'train-0', kind: 'train', title: 'Poyezd · Madina → Makka', url: 'https://sar.hhr.sa', usd: 120 });
     expect(b[2].detail).toContain('Haramayn · ~2 soat 20 daq · 2 kishi');
