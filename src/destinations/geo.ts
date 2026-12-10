@@ -315,6 +315,31 @@ export const PLACE_GEO: Record<string, [number, number]> = {
   'cai-felucca': [30.05, 31.225],
   'cai-tower': [30.0459, 31.2243],
   'cai-saqqara': [29.8713, 31.2165],
+  'hrg-giftun': [27.19, 33.95],
+  'hrg-orange': [27.17, 33.97],
+  'hrg-beach': [27.17, 33.83],
+  'hrg-marina': [27.2269, 33.8458],
+  'hrg-mosque': [27.233, 33.842],
+  'hrg-dahar': [27.255, 33.817],
+  'hrg-submarine': [27.2, 33.84],
+  'hrg-diving': [27.205, 33.845],
+  'hrg-aquarium': [27.1186, 33.8258],
+  'hrg-desert': [27.2, 33.7],
+  'hrg-elgouna': [27.395, 33.678],
+  'hrg-luxor': [25.7, 32.64],
+  'kzn-kremlin': [55.7986, 49.1064],
+  'kzn-qolsharif': [55.7982, 49.1052],
+  'kzn-museum': [55.7962, 49.1104],
+  'kzn-bauman': [55.7897, 49.1189],
+  'kzn-petropavl': [55.794, 49.116],
+  'kzn-sloboda': [55.779, 49.114],
+  'kzn-marjani': [55.7783, 49.1166],
+  'kzn-chakchak': [55.779, 49.118],
+  'kzn-family': [55.8125, 49.1083],
+  'kzn-embankment': [55.807, 49.115],
+  'kzn-temple': [55.8037, 48.9744],
+  'kzn-sviyazhsk': [55.7703, 48.6589],
+  'kzn-bolgar': [54.98, 49.06],
 };
 
 /** Shahar aeroporti: IATA kodi va koordinatasi */
@@ -345,6 +370,8 @@ export const AIRPORTS: Record<string, { code: string; pos: [number, number] }> =
   abudabi: { code: 'AUH', pos: [24.4331, 54.6511] },
   doha: { code: 'DOH', pos: [25.2731, 51.6081] },
   qohira: { code: 'CAI', pos: [30.1219, 31.4056] },
+  hurgada: { code: 'HRG', pos: [27.1783, 33.7994] },
+  qozon: { code: 'KZN', pos: [55.6062, 49.2787] },
 };
 
 type Airport = { code: string; pos: [number, number] };

@@ -175,6 +175,29 @@ export const TRANSIT: Record<string, Transit> = {
     ],
     fallback: { mode: 'taksi', line: 'Uber yoki Careem', min: 25, cost: 4 },
   },
+  hurgada: {
+    card: "Metro yo'q: marshrutka (mikroavtobus) arzon, taksi narxini oldindan kelishing.",
+    tips: ['Aeroportdan mehmonxonagacha taksi ~15–25 daqiqa.', 'Orollarga turlar mehmonxonadan olib ketadi — oldindan bron qiling.'],
+    links: [
+      L('El Dahar', 'Marina', 'avtobus', 'Marshrutka', 10, 0.3),
+      L('Marina', 'Sakkala', 'piyoda', 'Piyoda', 15, 0),
+      L('Sakkala', 'Plyaj zonasi', 'avtobus', 'Marshrutka yoki taksi', 15, 1),
+      L('Marina', 'Orollar', 'parom', 'Tur qayig‘i (marinadan)', 60, 0),
+      L('Sakkala', 'Atrof', 'taksi', 'Tur transporti yoki taksi', 40, 10),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi (narxni oldindan kelishing)', min: 15, cost: 4 },
+  },
+  qozon: {
+    card: "Metro (bitta yo'l), avtobus va tramvay; Yandex Go taksi arzon.",
+    tips: ['Aeroportdan markazgacha aeroekspress poyezdi yoki taksi ~30 daqiqa.', 'Qishda juda sovuq — issiq kiyim oling.'],
+    links: [
+      L('Kreml', 'Bauman', 'piyoda', 'Piyoda', 5, 0),
+      L('Bauman', 'Eski tatar mahallasi', 'metro', "Metro: Kremlyovskaya → Tuqay ko'li", 10, 0.5),
+      L('Kreml', 'Kazanka', 'piyoda', "Piyoda, Milliy ko'prik orqali", 20, 0),
+      L('Kreml', 'Atrof', 'taksi', 'Taksi, elektr poyezd yoki tur', 60, 10),
+    ],
+    fallback: { mode: 'taksi', line: 'Yandex Go taksi', min: 15, cost: 3 },
+  },
   parij: {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [

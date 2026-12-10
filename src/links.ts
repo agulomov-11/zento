@@ -176,6 +176,8 @@ export function searchName(c: City): string {
     abudabi: 'Abu Dhabi',
     doha: 'Doha',
     qohira: 'Cairo',
+    hurgada: 'Hurghada',
+    qozon: 'Kazan',
     parij: 'Paris',
     rim: 'Rome',
     london: 'London',

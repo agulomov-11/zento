@@ -13,6 +13,8 @@ export const CITIES_TR: Record<string, CityTr> = {
   abudabi: ['Abu Dhabi', 'UAE', 'The UAE capital: Sheikh Zayed Mosque, Louvre Abu Dhabi and Yas Island.'],
   doha: ['Doha', 'Qatar', 'The Museum of Islamic Art, Souq Waqif and skyscrapers by the sea.'],
   qohira: ['Cairo', 'Egypt', 'The Giza pyramids, the Nile and Islamic Cairo of a thousand minarets.'],
+  hurgada: ['Hurghada', 'Egypt', 'The Red Sea: coral reefs, boat trips to the islands and desert safaris.'],
+  qozon: ['Kazan', 'Russia', 'The capital of Tatarstan: Kul Sharif Mosque, the Kremlin and Tatar cuisine.'],
   kapadokiya: ['Cappadocia', 'Turkey', 'Fairy chimneys, cave hotels and hundreds of balloons at dawn.'],
   parij: ['Paris', 'France', 'The Eiffel Tower, the Louvre, the banks of the Seine and famous cafés.'],
   rim: ['Rome', 'Italy', 'The Colosseum, the Vatican, fountains, pizza and gelato.'],

@@ -30,6 +30,8 @@ describe('Yangi shaharlar', () => {
     ['Abu Dhabi', 'abudabi', 'ae'],
     ['Doha', 'doha', 'qa'],
     ['Cairo', 'qohira', 'eg'],
+    ['Hurghada', 'hurgada', 'eg'],
+    ['Kazan', 'qozon', 'ru'],
   ])('%s: topiladi, narxi va hamma joy koordinatasi bor', (name, id, country) => {
     const city = matchCity(name)!;
     expect(city.id).toBe(id);
@@ -44,7 +46,7 @@ describe('Yangi shaharlar', () => {
   });
 
   it('bir bosishda reja: har kunga joy', () => {
-    for (const destination of ['Toshkent', 'Kapadokiya', 'Trabzon', 'Abu-Dabi', 'Doha', 'Qohira']) {
+    for (const destination of ['Toshkent', 'Kapadokiya', 'Trabzon', 'Abu-Dabi', 'Doha', 'Qohira', "Hurg'ada", 'Qozon']) {
       const t = quickPlan({ ...base, destination });
       expect(new Set(t.activities.map((a) => a.date)).size).toBeGreaterThanOrEqual(3);
       expect(t.hotelArea).toBeTruthy();

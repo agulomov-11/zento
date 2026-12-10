@@ -45,6 +45,8 @@ const CITY_METHOD: Record<string, keyof typeof METHODS> = {
   abudabi: 'dubai',
   doha: 'dubai',
   qohira: 'egypt',
+  hurgada: 'egypt',
+  qozon: 'russia',
   dubai: 'dubai',
   kualalumpur: 'jakim',
   sharm: 'egypt',
