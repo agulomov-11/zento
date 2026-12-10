@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Trip } from '../types';
+import { Stop, Trip } from '../types';
 import { colors } from '../theme';
 import { daysBetween, DEFAULT_PACKING, parseAmount, parseDate, normTime, todayISO, toISO, uid } from '../utils';
-import { fitStops, tripCities } from '../stops';
+import { balanceStops, fitStops, isMultiCity, tripCities, tripCity } from '../stops';
+import StopsEditor from './StopsEditor';
+import { UMRA_CITY } from '../umra';
 import { CURRENCIES, CurrencyCode, normCurrency } from '../currency';
 import DateRangeCalendar from './DateRangeCalendar';
 import FlightTimes from './FlightTimes';
@@ -63,11 +65,26 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
   const [arrival, setArrival] = useState(initial?.arrival ?? '');
   const [departure, setDeparture] = useState(initial?.departure ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Bir nechta shahar: yo'nalish (2 tadan kam — bitta shahar, manzil maydonidan)
+  const [stops, setStops] = useState<Stop[]>(() => (initial && isMultiCity(initial) ? (initial.stops ?? []) : []));
+  const multi = stops.length >= 2;
+  const nights = Math.max(0, daysBetween(startDate, endDate));
+  const shown = multi ? balanceStops(stops, nights) : null;
+  const baseCity = matchCity(destination);
+  const firstCity = multi ? CITIES.find((c) => c.id === stops[0].city) : null;
+  const changeStops = (next: Stop[]) => {
+    if (next.length >= 2) return setStops(next);
+    // Bitta shahar qoldi — u manzil maydoniga qaytadi
+    const c = next[0] && CITIES.find((x) => x.id === next[0].city);
+    if (c) setDestination(c.name);
+    setStops([]);
+  };
 
   const submit = () => {
     const e: Record<string, string> = {};
     if (!name.trim()) e.name = tr('Sayohat nomini kiriting');
-    if (!destination.trim()) e.destination = tr('Manzilni kiriting');
+    if (!multi && !destination.trim()) e.destination = tr('Manzilni kiriting');
+    if (multi && !shown) e.stops = tr('Har shaharga kamida 1 kecha kerak');
     if (!parseDate(startDate) || !parseDate(endDate) || endDate < startDate) e.dates = tr('Kalendardan sanalarni tanlang');
     const b = budget.trim() ? parseAmount(budget) : 0;
     if (Number.isNaN(b) || b < 0) e.budget = tr('Raqam kiriting');
@@ -78,23 +95,30 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
     if (Object.keys(e).length) return;
 
     // Manzil boshqa shaharga o'zgarsa — eski shaharning bosqichlari, mehmonxonasi va reys narxi endi to'g'ri emas
-    const dest = destination.trim();
-    const newCity = matchCity(dest);
+    const dest = multi && firstCity ? firstCity.name : destination.trim();
+    const newCity = multi && firstCity ? firstCity : matchCity(dest);
+    const noFlight: Partial<Trip> = {
+      flightPrice: undefined,
+      flightSource: undefined,
+      flightId: undefined,
+      flightLink: undefined,
+      flightCheckedAt: undefined,
+      flightFrom: undefined,
+    };
+    // Reys birinchi shaharga: u o'zgarsa — eski reys narxi endi to'g'ri emas
+    const sameStart = !initial || tripCity(initial)?.id === newCity?.id || (!newCity && initial.destination === dest);
+    const wasMulti = !!initial && isMultiCity(initial);
     const sameCity = !initial || initial.destination === dest || (!!newCity && tripCities(initial).some((c) => c.id === newCity.id));
-    const reset: Partial<Trip> = sameCity
-      ? // Sanalar o'zgarsa — bosqichlar kechalari yangi muddatga moslanadi
-        { stops: fitStops(initial?.stops, Math.max(0, daysBetween(startDate, endDate))) }
-      : {
-          stops: undefined,
-          hotelArea: undefined,
-          hotelPrice: undefined,
-          flightPrice: undefined,
-          flightSource: undefined,
-          flightId: undefined,
-          flightLink: undefined,
-          flightCheckedAt: undefined,
-          flightFrom: undefined,
-        };
+    const kept = wasMulti ? initial?.stops?.find((x) => x.city === newCity?.id) : undefined;
+    const reset: Partial<Trip> = multi
+      ? { stops: shown ?? undefined, ...(sameStart ? {} : noFlight) }
+      : wasMulti
+        ? // Ko'p shaharlidan bitta shaharga: o'sha shaharning mehmonxonasi qoladi
+          { stops: undefined, hotelArea: kept?.hotelArea, hotelPrice: kept?.hotelPrice, ...(sameStart ? {} : noFlight) }
+        : sameCity
+          ? // Sanalar o'zgarsa — bosqichlar kechalari yangi muddatga moslanadi
+            { stops: fitStops(initial?.stops, nights) }
+          : { stops: undefined, hotelArea: undefined, hotelPrice: undefined, ...noFlight };
 
     onSave({
       // Formada yo'q maydonlar (mehmonxona hududi, Umra bosqichlari, namoz vaqtlari, reys narxi) saqlanib qoladi
@@ -129,17 +153,35 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
   return (
     <>
       <Field label={tr('Sayohat nomi')} value={name} onChangeText={setName} placeholder={tr("Masalan: Yozgi ta'til")} error={errors.name} />
-      <Field
-        label={tr('Manzil (shahar)')}
-        value={destination}
-        onChangeText={setDestination}
-        placeholder={tr('Masalan: Istanbul')}
-        error={errors.destination}
-      />
-      <CityHint destination={destination} />
+      {multi ? (
+        <Text style={st.label}>{tr("Yo'nalish")}</Text>
+      ) : (
+        <>
+          <Field
+            label={tr('Manzil (shahar)')}
+            value={destination}
+            onChangeText={setDestination}
+            placeholder={tr('Masalan: Istanbul')}
+            error={errors.destination}
+          />
+          <CityHint destination={destination} />
+        </>
+      )}
+      {(multi || (baseCity && baseCity.id !== UMRA_CITY)) && (
+        <StopsEditor
+          base={firstCity ?? baseCity ?? CITIES[0]}
+          stops={stops}
+          shown={shown}
+          nights={nights}
+          startDate={startDate}
+          endDate={endDate}
+          onChange={changeStops}
+        />
+      )}
+      {errors.stops ? <Text style={st.error}>{errors.stops}</Text> : null}
       <Text style={st.label}>{tr('Sanalar')}</Text>
       <DateRangeCalendar
-        destination={photoFor}
+        destination={firstCity?.name ?? photoFor}
         start={startDate}
         end={endDate}
         minDate={initial ? undefined : todayISO()}

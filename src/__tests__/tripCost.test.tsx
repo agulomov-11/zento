@@ -123,7 +123,8 @@ describe('TripForm', () => {
       ],
     };
     await render(<TripForm visible initial={trip} defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
-    await fireEvent.press(screen.getByLabelText('Kamaytirish'));
+    // Kishilar soni (yo'nalish qatorlarida ham "Kamaytirish" bor — oxirgisi kishilar)
+    await fireEvent.press(screen.getAllByLabelText('Kamaytirish').at(-1)!);
     await fireEvent.press(screen.getByText('Saqlash'));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ hotelArea: 'Sultanahmet', flightPrice: 280, stops: trip.stops, travelers: 1, rooms: 1 }),

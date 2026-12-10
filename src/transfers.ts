@@ -9,8 +9,8 @@ import { City } from './destinations/types';
 import { searchLink } from './flights';
 import { tk } from './i18n';
 import { km } from './itinerary';
-import { stopCity, stopPriceKey, stopRanges, stopTitle, StopRange } from './stops';
-import { Trip } from './types';
+import { stopCity, stopPriceKey, stopRanges, stopTitle } from './stops';
+import { Stop, Trip } from './types';
 
 export type TransferOption = RouteOption & {
   /** Bazada yo'q — masofaga qarab taxmin qilingan */
@@ -42,7 +42,7 @@ export const MODE_LABEL: Record<TransferMode, string> = {
 const FLY_KM = 450;
 
 /** Bazada yo'q yo'l: aeroportlar orasidagi masofa bo'yicha */
-function estimated(a: StopRange, b: StopRange): TransferOption[] {
+function estimated(a: Pick<Stop, 'city' | 'region'>, b: Pick<Stop, 'city' | 'region'>): TransferOption[] {
   const pa = airportFor(a.city, a.region ?? 0)?.pos;
   const pb = airportFor(b.city, b.region ?? 0)?.pos;
   if (!pa || !pb) return [];
@@ -68,7 +68,7 @@ function estimated(a: StopRange, b: StopRange): TransferOption[] {
 }
 
 /** Ikki bosqich orasidagi variantlar: bazadagilari, bo'lmasa — taxmin */
-export function transferOptions(a: StopRange, b: StopRange): TransferOption[] {
+export function transferOptions(a: Pick<Stop, 'city' | 'region'>, b: Pick<Stop, 'city' | 'region'>): TransferOption[] {
   const known = routeOptions(stopPriceKey(a), stopPriceKey(b));
   return known.length ? known.map((o) => ({ ...o, estimate: false })) : estimated(a, b);
 }

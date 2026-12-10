@@ -1112,4 +1112,13 @@ export const EN: Record<string, string> = {
   "Har shaharda mehmonxona alohida: Zento tanlangan joylaringizga qarab eng qulay hududni tavsiya qiladi. Shaharlar orasidagi yo'l — rejada o'tish kuni.":
     'Each city has its own hotel: Zento suggests the handiest area for the places you pick. The trip between cities is a transfer day in the plan.',
   '{city} ({dates}): mehmonxona — {area}.': '{city} ({dates}): hotel — {area}.',
+  Yuqoriga: 'Move up',
+  'Olib tashlash': 'Remove',
+  "Har shaharga kamida 1 kecha kerak: kunlarni ko'paytiring yoki shaharni olib tashlang.":
+    'Each city needs at least 1 night: add days or remove a city.',
+  "Oxirgi shahar qolgan kechalarni oladi. Yo'l turini bosib almashtiring.":
+    'The last city gets the remaining nights. Tap the transport to change it.',
+  "Yana shahar qo'shish": 'Add another city',
+  "Bir nechta shahar: yana shahar qo'shish": 'Several cities: add another city',
+  'Har shaharga kamida 1 kecha kerak': 'Each city needs at least 1 night',
 };

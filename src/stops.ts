@@ -122,3 +122,50 @@ export function fitStops(stops: Stop[] | undefined, nights: number): Stop[] | un
   if (diff > 0) out[out.length - 1] = { ...out[out.length - 1], nights: out[out.length - 1].nights + diff };
   return out;
 }
+
+/**
+ * Safar formasidagi yo'nalish: kechalar jami safar kechalariga teng bo'ladi. Oxirgi bosqich qolganini oladi;
+ * qolgani yetmasa — oldingilaridan oxiridan boshlab bittadan olinadi (har biriga kamida 1 kecha).
+ * Kecha bosqichlardan kam bo'lsa — null (formada xato).
+ */
+export function balanceStops(stops: Stop[], nights: number): Stop[] | null {
+  if (stops.length < 2) return stops;
+  if (nights < stops.length) return null;
+  const out = stops.map((s) => ({ ...s, nights: Math.max(1, Math.round(s.nights) || 1) }));
+  const last = out.length - 1;
+  let rest = nights - out.slice(0, last).reduce((n, s) => n + s.nights, 0);
+  for (let i = last - 1; rest < 1 && i >= 0; i--) {
+    const take = Math.min(out[i].nights - 1, 1 - rest);
+    out[i] = { ...out[i], nights: out[i].nights - take };
+    rest += take;
+  }
+  out[last] = { ...out[last], nights: rest };
+  return out;
+}
+
+/** Yangi shahar qo'shiladi, kechalar teng bo'linadi (ortig'i — oldingilariga) */
+export function addStop(stops: Stop[], city: string, nights: number): Stop[] {
+  const list = [...stops, { city, nights: 1 }];
+  const each = Math.floor(nights / list.length);
+  const extra = nights - each * list.length;
+  return list.map((s, i) => ({ ...s, nights: Math.max(1, each + (i < extra ? 1 : 0)) }));
+}
+
+/** Bosqich bir pog'ona yuqoriga/pastga; yo'l turi (transfer) endi boshqa yo'lga tegishli — tozalanadi */
+export function moveStop(stops: Stop[], i: number, dir: -1 | 1): Stop[] {
+  const j = i + dir;
+  if (j < 0 || j >= stops.length) return stops;
+  const out = stops.map(({ transfer: _t, ...s }) => s as Stop);
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}
+
+/** Bosqich olib tashlanadi; uning kechalari keyingisiga (oxirgisi bo'lsa — oldingisiga) qo'shiladi */
+export function removeStop(stops: Stop[], i: number): Stop[] {
+  const out = stops.filter((_, k) => k !== i).map((s) => ({ ...s }));
+  if (!out.length) return out;
+  const to = Math.min(i, out.length - 1);
+  out[to].nights += stops[i].nights;
+  if (to === i) delete out[to].transfer;
+  return out;
+}

@@ -211,25 +211,24 @@ describe('safar tahririda bosqichlar', () => {
     flightId: 'f1',
   };
 
-  it('manzil bosqichlardagi boshqa shaharga o‘zgarsa — bosqichlar va reys qoladi', async () => {
+  it('ko‘p shaharli safarda manzil o‘rnida yo‘nalish; birinchi shahar o‘zgarmasa — reys qoladi', async () => {
     const onSave = jest.fn();
     await render(<TripForm visible initial={trip} defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
-    await fireEvent.changeText(screen.getByPlaceholderText('Masalan: Istanbul'), 'Antalya');
+    expect(screen.queryByPlaceholderText('Masalan: Istanbul')).toBeNull();
     await fireEvent.press(screen.getByText('Saqlash'));
     expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ stops: trip.stops, flightPrice: 300, flightId: 'f1' }));
   });
 
-  it('manzil butunlay boshqa shaharga o‘zgarsa — eski bosqichlar, mehmonxona va reys narxi tozalanadi', async () => {
+  it('birinchi shahar olib tashlansa — bitta shahar (Antalya), reys narxi tozalanadi', async () => {
     const onSave = jest.fn();
     await render(<TripForm visible initial={trip} defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
-    await fireEvent.changeText(screen.getByPlaceholderText('Masalan: Istanbul'), 'Dubai');
+    await fireEvent.press(screen.getAllByLabelText('Olib tashlash')[0]);
     await fireEvent.press(screen.getByText('Saqlash'));
     const saved = onSave.mock.calls[0][0] as Trip;
-    expect(saved.destination).toBe('Dubai');
+    expect(saved.destination).toBe('Antalya');
     expect(saved.stops).toBeUndefined();
-    expect(saved.hotelPrice).toBeUndefined();
     expect(saved.flightPrice).toBeUndefined();
     expect(saved.flightId).toBeUndefined();
-    expect(tripCity(saved)?.id).toBe('dubai');
+    expect(tripCity(saved)?.id).toBe('antalya');
   });
 });
