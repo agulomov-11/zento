@@ -1,6 +1,6 @@
 # Zento: Travel Planner — Privacy Policy
 
-_Last updated: 6 December 2026_
+_Last updated: 10 December 2026_
 
 Zento ("the app", "we") helps you plan trips: choose a destination, pick flights, build a day-by-day plan, track
 your budget and packing list. This policy explains what data the app handles and why.
@@ -35,6 +35,11 @@ App settings (language, currency, departure city) are stored only on your device
 - **Aladhan** (api.aladhan.com) provides prayer times. The app sends only the trip city's coordinates, the dates and
   the calculation method; no account or personal data is sent. If it cannot be reached, times are calculated on the
   device.
+- **Exchange rates** (cbu.uz, open.er-api.com) and our **price table** (GitHub / jsDelivr) are downloaded to show
+  prices in your currency. These are plain downloads: nothing about you or your trips is sent.
+- **Wikimedia Commons** serves place and city photos. Your device loads the images directly; no personal data is sent.
+- **Zento AI assistant** currently answers on your phone from the app's own database: your questions are not sent
+  anywhere. If this changes, we will update this policy before the change.
 
 ## Security
 
