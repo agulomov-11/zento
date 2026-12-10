@@ -2,66 +2,342 @@
 <html lang="uz">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1a2e" />
     <title>Zento — email tasdiqlandi</title>
+    <link rel="icon" href="zento-logo.png" />
     <style>
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         min-height: 100vh;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
-        background: linear-gradient(160deg, #3a3aa8, #5b5bd6 55%, #7a6ff0);
+        padding: 24px 18px;
+        font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         color: #1a1a2e;
+        background:
+          radial-gradient(120% 60% at 85% 15%, rgba(38, 140, 120, 0.55), transparent 60%),
+          radial-gradient(90% 50% at 10% 45%, rgba(38, 140, 120, 0.35), transparent 65%),
+          linear-gradient(170deg, #0b1a2e 0%, #10304a 55%, #143a52 100%);
+        background-attachment: fixed;
+      }
+      .lang {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .lang button {
+        border: 0;
+        background: transparent;
+        color: #dfe6f3;
+        font: 700 13px/1 inherit;
+        font-family: inherit;
+        padding: 8px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .lang button.on {
+        background: #fff;
+        color: #0b1a2e;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        color: #fff;
+        font-weight: 800;
+        font-size: 22px;
+        letter-spacing: 0.3px;
+      }
+      .brand img {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
       }
       .card {
+        width: 100%;
+        max-width: 400px;
         background: #fff;
-        border-radius: 24px;
-        padding: 32px 28px;
-        max-width: 360px;
-        margin: 24px;
+        border-radius: 28px;
+        padding: 0 26px 26px;
         text-align: center;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
       }
-      .ok {
-        width: 64px;
-        height: 64px;
+      .hero {
+        margin: 0 -26px 22px;
+        padding: 34px 0 30px;
+        background: linear-gradient(160deg, #ececfc 0%, #fff1e6 100%);
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before,
+      .hero::after {
+        content: '';
+        position: absolute;
         border-radius: 50%;
-        background: #e3f7f1;
-        color: #12a07a;
-        font-size: 34px;
-        line-height: 64px;
-        margin: 0 auto 16px;
+        background: rgba(91, 91, 214, 0.08);
+      }
+      .hero::before {
+        width: 140px;
+        height: 140px;
+        top: -40px;
+        left: -30px;
+      }
+      .hero::after {
+        width: 100px;
+        height: 100px;
+        bottom: -30px;
+        right: -10px;
+        background: rgba(240, 138, 60, 0.12);
+      }
+      .badge {
+        position: relative;
+        z-index: 1;
+        width: 96px;
+        height: 96px;
+        margin: 0 auto;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #12a07a;
+        box-shadow:
+          0 0 0 10px rgba(18, 160, 122, 0.15),
+          0 12px 28px rgba(18, 160, 122, 0.35);
+        animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+      }
+      .badge.bad {
+        background: #f08a3c;
+        box-shadow:
+          0 0 0 10px rgba(240, 138, 60, 0.15),
+          0 12px 28px rgba(240, 138, 60, 0.35);
+      }
+      .badge svg {
+        width: 50px;
+        height: 50px;
+      }
+      .badge path {
+        stroke-dasharray: 60;
+        stroke-dashoffset: 60;
+        animation: draw 0.45s 0.35s ease-out forwards;
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.4);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
       }
       h1 {
-        font-size: 22px;
+        font-size: 25px;
+        line-height: 1.25;
         margin: 0 0 10px;
       }
       p {
         color: #5c6370;
-        line-height: 1.5;
-        margin: 0 0 8px;
+        font-size: 15.5px;
+        line-height: 1.55;
+        margin: 0 0 22px;
       }
-      .en {
-        margin-top: 18px;
-        padding-top: 14px;
-        border-top: 1px solid #eee;
-        font-size: 14px;
+      .btn {
+        display: block;
+        width: 100%;
+        padding: 16px;
+        border-radius: 16px;
+        font-weight: 800;
+        font-size: 16px;
+        text-decoration: none;
+        background: #5b5bd6;
+        color: #fff;
+        box-shadow: 0 10px 22px rgba(91, 91, 214, 0.35);
       }
-      a {
+      .btn:active {
+        transform: translateY(1px);
+        background: #4343b0;
+      }
+      .link {
+        display: inline-block;
+        margin-top: 16px;
         color: #5b5bd6;
         font-weight: 700;
+        font-size: 14.5px;
+        text-decoration: none;
+      }
+      .steps {
+        text-align: left;
+        margin: 22px 0 0;
+        padding: 16px 16px 4px;
+        border-radius: 16px;
+        background: #f6f7fb;
+        font-size: 14px;
+        color: #5c6370;
+      }
+      .steps div {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        line-height: 1.45;
+      }
+      .steps b {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ececfc;
+        color: #5b5bd6;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      footer {
+        margin-top: 20px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 12.5px;
+        text-align: center;
+        line-height: 1.6;
+      }
+      footer a {
+        color: rgba(255, 255, 255, 0.85);
       }
     </style>
   </head>
   <body>
-    <div class="card">
-      <div class="ok">✓</div>
-      <h1>Email tasdiqlandi!</h1>
-      <p>Endi Zento ilovasiga qayting va email hamda parolingiz bilan <b>Kirish</b> tugmasini bosing.</p>
-      <p><a href="./">Yoki web versiyani oching</a></p>
-      <p class="en"><b>Email confirmed!</b> Go back to the Zento app and sign in with your email and password.</p>
+    <div class="lang" role="group" aria-label="Til / Language">
+      <button type="button" data-l="uz">O'zbek</button>
+      <button type="button" data-l="en">English</button>
     </div>
+
+    <div class="brand"><img src="zento-logo.png" alt="" />Zento</div>
+
+    <main class="card">
+      <div class="hero">
+        <div class="badge" id="badge">
+          <svg viewBox="0 0 50 50" fill="none" aria-hidden="true">
+            <path id="mark" d="M13 26l8 8 16-17" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      <h1 data-t="title"></h1>
+      <p data-t="text"></p>
+
+      <a class="btn" id="open" href="zento://sign-in" data-t="open"></a>
+      <a class="link" href="./" data-t="web"></a>
+
+      <div class="steps" id="steps">
+        <div><b>1</b><span data-t="s1"></span></div>
+        <div><b>2</b><span data-t="s2"></span></div>
+      </div>
+    </main>
+
+    <footer>
+      <span data-t="help"></span> <a href="mailto:zentour.support@gmail.com">zentour.support@gmail.com</a><br />
+      © Zento: Travel Planner
+    </footer>
+
+    <script>
+      var T = {
+        uz: {
+          doc: 'Zento — email tasdiqlandi',
+          title: 'Email tasdiqlandi!',
+          text: 'Tabriklaymiz! Hisobingiz faollashtirildi. Endi Zento ilovasiga qayting va sayohatingizni rejalashtiring.',
+          open: 'Zento ilovasini ochish',
+          web: 'Yoki web versiyada davom eting →',
+          s1: 'Ilovada «Kirish» tugmasini bosing.',
+          s2: 'Ro‘yxatdan o‘tgan email va parolingizni kiriting.',
+          help: 'Savol bormi?',
+          badTitle: 'Havola eskirgan',
+          badText:
+            'Bu tasdiqlash havolasi eskirgan yoki allaqachon ishlatilgan. Ilovada qaytadan kiring — kerak bo‘lsa, yangi xat yuboriladi.',
+          s1bad: 'Ilovada shu email bilan «Kirish» ni bosing.',
+          s2bad: 'Yangi xat kelsa, undagi tugmani 1 soat ichida bosing.',
+        },
+        en: {
+          doc: 'Zento — email confirmed',
+          title: 'Email confirmed!',
+          text: 'Congratulations! Your account is now active. Head back to the Zento app and start planning your trip.',
+          open: 'Open the Zento app',
+          web: 'Or continue on the web →',
+          s1: 'Tap “Sign in” in the app.',
+          s2: 'Enter the email and password you signed up with.',
+          help: 'Questions?',
+          badTitle: 'This link has expired',
+          badText: 'This confirmation link has expired or was already used. Sign in again in the app — a new email will be sent if needed.',
+          s1bad: 'Tap “Sign in” in the app with the same email.',
+          s2bad: 'When the new email arrives, tap its button within 1 hour.',
+        },
+      };
+
+      // Supabase xato bo'lsa manzilga #error_code=otp_expired kabi qo'shadi
+      var q = new URLSearchParams((location.hash || '').slice(1) + '&' + (location.search || '').slice(1));
+      var bad = !!(q.get('error') || q.get('error_code'));
+
+      // Android: intent havola — ilova bo'lmasa web versiyaga o'tadi
+      var web = new URL('./', location.href).href;
+      if (/android/i.test(navigator.userAgent)) {
+        document.getElementById('open').href =
+          'intent://sign-in#Intent;scheme=zento;package=uz.zento.app;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+      }
+
+      if (bad) {
+        document.getElementById('badge').classList.add('bad');
+        document.getElementById('mark').setAttribute('d', 'M25 13v15M25 36v1');
+      }
+
+      function setLang(l) {
+        if (!T[l]) l = 'uz';
+        var t = T[l];
+        document.documentElement.lang = l;
+        document.title = bad ? 'Zento — ' + t.badTitle : t.doc;
+        document.querySelectorAll('[data-t]').forEach(function (el) {
+          var k = el.getAttribute('data-t');
+          if (bad && (k === 'title' || k === 'text' || k === 's1' || k === 's2')) {
+            k = { title: 'badTitle', text: 'badText', s1: 's1bad', s2: 's2bad' }[k];
+          }
+          el.textContent = t[k];
+        });
+        document.querySelectorAll('.lang button').forEach(function (b) {
+          b.className = b.getAttribute('data-l') === l ? 'on' : '';
+        });
+        try {
+          localStorage.setItem('zento-lang', l);
+        } catch (e) {}
+      }
+
+      document.querySelectorAll('.lang button').forEach(function (b) {
+        b.onclick = function () {
+          setLang(b.getAttribute('data-l'));
+        };
+      });
+
+      var saved = null;
+      try {
+        saved = localStorage.getItem('zento-lang');
+      } catch (e) {}
+      var nav = (navigator.language || '').toLowerCase();
+      setLang(q.get('lang') || saved || (nav.indexOf('en') === 0 ? 'en' : 'uz'));
+    </script>
   </body>
 </html>
