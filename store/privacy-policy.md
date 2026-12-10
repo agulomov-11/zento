@@ -72,4 +72,4 @@ If we change this policy, we will update the date above and, for important chang
 
 ## Contact
 
-Email: **CONTACT_EMAIL**
+Email: **zentour.support@gmail.com**

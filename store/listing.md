@@ -63,12 +63,12 @@ umra,umrah,sayohat,reja,byudjet,trip,travel,itinerary,budget,planner,halal,safar
 | `store/screenshots/1-home.png` … `5-budget.png` | 540×960 (9:16) | Phone screenshots (2–8 ta) |
 
 ## Topshirish tartibi (Play Console)
-1. **Maxfiylik siyosati:** `store/privacy-policy.md` dagi `CONTACT_EMAIL` o'rniga ilova uchun aloqa emailini yozing.
+1. **Maxfiylik siyosati:** aloqa emaili — zentour.support@gmail.com.
    Havola: https://github.com/agulomov-11/zento/blob/main/store/privacy-policy.md
 2. **Ilova kontenti:** `store/data-safety.md` dagi javoblar bo'yicha — Ma'lumotlar xavfsizligi, Reklama (yo'q),
    Kirish huquqi (mehmon rejimi — login kerak emas), Kontent reytingi, Maqsadli auditoriya.
 3. **Do'kon sahifasi:** nom, qisqa va to'liq tavsif (yuqorida), ikonka, banner, skrinshotlar; toifa — Travel & Local;
-   aloqa emaili.
+   aloqa emaili — zentour.support@gmail.com.
 4. **Yopiq test (shaxsiy akkaunt uchun majburiy):** AAB'ni "Closed testing" trekiga yuklang, kamida **12 tester**
    **14 kun** davomida ilovani o'rnatib tursin. Shundan keyingina "Production access" so'raladi.
 5. **Production:** shu AAB'ni Production trekiga ko'chiring (yoki yangi relizda tanlang), "Reliz izohlari"ni yozing,

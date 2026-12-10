@@ -11,7 +11,7 @@ kodiga mos (1.3.0). Maxfiylik siyosati: `store/privacy-policy.md`.
 | Hamma ma'lumot shifrlangan holda uzatiladimi? | **Ha** (HTTPS) |
 | Foydalanuvchi ma'lumotini o'chirishni so'ray oladimi? | **Ha** — ilovada: Profil → Sozlamalar → Hisobni o'chirish |
 | Hisob ilova ichida ochiladimi? | **Ha** (email/parol yoki Google) |
-| Hisobni o'chirish havolasi (web) | Maxfiylik siyosati sahifasi (o'chirish bo'limi) yoki email orqali so'rov |
+| Hisobni o'chirish havolasi (web) | Maxfiylik siyosati sahifasi (o'chirish bo'limi) yoki zentour.support@gmail.com ga so'rov |
 
 ## 2. To'planadigan ma'lumotlar
 
