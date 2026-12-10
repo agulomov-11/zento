@@ -1128,4 +1128,9 @@ export const EN: Record<string, string> = {
   "Safar yo'nalishi": 'Trip route',
   "Butun yo'nalishni xaritada ochish": 'Open the whole route on the map',
   'Vokzal yoki aeroportgacha — xaritada ko‘ring': 'To the station or airport — see the map',
+  'Kam: kamida {min} kun kerak': 'Too short: at least {min} days needed',
+  'Qulay: {comfy} kun': 'Comfortable: {comfy} days',
+  'Necha kun yetadi: kamida {min}, qulay {comfy} kun': 'How many days: at least {min}, comfortable {comfy}',
+  'shoshilinch bo‘ladi': 'it will be rushed',
+  "Kunlarni shaharlarga o'zi bo'lish": 'Split days across cities automatically',
 };

@@ -110,3 +110,27 @@ describe('TripForm: bir nechta shahar', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ stops: undefined, hotelArea: 'Registon', flightPrice: undefined }));
   });
 });
+
+describe('TripForm: necha kun yetadi', () => {
+  it('bitta shaharga maslahat, ko‘p shaharda kunlarni o‘zi bo‘lish', async () => {
+    const onSave = jest.fn();
+    const short = { ...trip, destination: 'Istanbul', name: 'Istanbul', endDate: '2027-04-02' };
+    await render(<TripForm visible initial={short} defaultCurrency="USD" onClose={() => {}} onSave={onSave} />);
+    expect(screen.getByTestId('days-needed').props.children.join('')).toMatch(/Necha kun yetadi: kamida \d, qulay \d kun — shoshilinch/);
+    await render(
+      <TripForm visible initial={{ ...short, endDate: '2027-04-09' }} defaultCurrency="USD" onClose={() => {}} onSave={onSave} />,
+    );
+    await fireEvent.press(screen.getByText("Bir nechta shahar: yana shahar qo'shish"));
+    await fireEvent.press(screen.getByText(/Xiva/));
+    // Qo'shilganda kunlar ehtiyojga qarab bo'linadi: Istanbulga ko'proq
+    await fireEvent.press(screen.getByText('Saqlash'));
+    const saved = onSave.mock.calls.at(-1)![0] as Trip;
+    expect(saved.stops!.map((s) => s.city)).toEqual(['istanbul', 'xiva']);
+    expect(saved.stops![0].nights).toBeGreaterThan(saved.stops![1].nights);
+    // Qo'lda o'zgartirilsa — "o'zi bo'lish" tugmasi qaytaradi
+    await fireEvent.press(screen.getAllByLabelText('Kamaytirish')[0]);
+    await fireEvent.press(screen.getByText("Kunlarni shaharlarga o'zi bo'lish"));
+    await fireEvent.press(screen.getByText('Saqlash'));
+    expect((onSave.mock.calls.at(-1)![0] as Trip).stops).toEqual(saved.stops);
+  });
+});

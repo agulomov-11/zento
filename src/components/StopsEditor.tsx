@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CITIES } from '../destinations/data';
 import { City } from '../destinations/types';
 import { usePrice } from '../currency';
+import { daysNeeded, splitNights, stopDaysNeeded, tripDaysNeeded } from '../daysNeeded';
 import { tr, useI18n } from '../i18n';
 import { cityName } from '../i18n/data';
 import { formatMin } from '../route';
@@ -40,9 +41,12 @@ export default function StopsEditor({ base, stops, shown, nights, startDate, end
   const used = new Set(list.map((s) => s.city));
   const addable = CITIES.filter((c) => c.id !== UMRA_CITY && !used.has(c.id));
   const ranges = shown ? stopRanges({ startDate, endDate, stops: shown }) : [];
+  const need = multi ? tripDaysNeeded(stops) : daysNeeded(base);
+  const split = multi ? splitNights(stops, nights) : stops;
+  const canSplit = multi && nights >= stops.length && split.some((s, i) => s.nights !== (shown?.[i]?.nights ?? stops[i].nights));
 
   const pick = (id: string) => {
-    onChange(addStop(list, id, nights));
+    onChange(splitNights(addStop(list, id, nights), nights));
     setPicking(false);
   };
   const setNights = (i: number, n: number) => onChange(stops.map((s, k) => (k === i ? { ...s, nights: n } : s)));
@@ -63,6 +67,7 @@ export default function StopsEditor({ base, stops, shown, nights, startDate, end
           const n = shown?.[i]?.nights ?? s.nights;
           const opts = i > 0 ? transferOptions(stops[i - 1], s) : [];
           const way = opts.find((o) => o.mode === s.transfer) ?? opts[0];
+          const d = stopDaysNeeded(s);
           return (
             <View key={`${s.city}-${i}`}>
               {way && (
@@ -87,6 +92,11 @@ export default function StopsEditor({ base, stops, shown, nights, startDate, end
                     {tr('{n} kecha', { n })}
                     {ranges[i] ? ` · ${formatRange(ranges[i].start, ranges[i].end)}` : ''}
                   </Text>
+                  {d && (
+                    <Text style={[st.need, n < d.min && st.short]}>
+                      {n < d.min ? tr('Kam: kamida {min} kun kerak', { min: d.min }) : tr('Qulay: {comfy} kun', { comfy: d.comfy })}
+                    </Text>
+                  )}
                 </View>
                 {!last && (
                   <>
@@ -107,6 +117,16 @@ export default function StopsEditor({ base, stops, shown, nights, startDate, end
         })}
       {multi && !shown && (
         <Text style={st.error}>{tr("Har shaharga kamida 1 kecha kerak: kunlarni ko'paytiring yoki shaharni olib tashlang.")}</Text>
+      )}
+      <Text style={[st.hint, nights < need.min && st.short]} testID="days-needed">
+        {tr('Necha kun yetadi: kamida {min}, qulay {comfy} kun', need)}
+        {nights < need.min ? ` — ${tr('shoshilinch bo‘ladi')}` : ''}
+      </Text>
+      {canSplit && (
+        <Pressable onPress={() => onChange(split)} style={st.add} accessibilityRole="button">
+          <Icon name="sliders" size={16} color={colors.primary} />
+          <Text style={st.addText}>{tr("Kunlarni shaharlarga o'zi bo'lish")}</Text>
+        </Pressable>
       )}
       {multi && <Text style={st.hint}>{tr("Oxirgi shahar qolgan kechalarni oladi. Yo'l turini bosib almashtiring.")}</Text>}
 
@@ -193,5 +213,7 @@ const st = StyleSheet.create({
   },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
   hint: { fontSize: 12, color: colors.muted, marginTop: 4 },
+  need: { fontSize: 11, color: colors.muted, marginTop: 1 },
+  short: { color: colors.danger },
   error: { fontSize: 13, color: colors.danger, marginTop: 4 },
 });
