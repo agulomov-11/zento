@@ -121,4 +121,12 @@ describe('safar tahriri', () => {
     await fireEvent.press(screen.getByText('Saqlash'));
     expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ destination: 'Antalya', checked: ['doc:passport'] }));
   });
+
+  it('byudjetga moslab tuzilgan reja: uslub pasaygani va olib tashlangan joylar ko‘rsatiladi', async () => {
+    const trip: Trip = { ...base, budget: 500, currency: 'USD', style: 1, budgetFit: { chosen: 3, removed: 2, fits: false } };
+    await render(<OverviewTab trip={trip} city={city('istanbul')} days={[]} onChange={() => {}} onOpen={() => {}} />);
+    const note = screen.getByTestId('budget-fit');
+    expect(note.props.children).toContain('Hashamatli');
+    expect(note.props.children).toContain('2 ta pullik joy');
+  });
 });

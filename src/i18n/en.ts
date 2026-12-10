@@ -1358,4 +1358,11 @@ export const EN: Record<string, string> = {
   "Kelganda viza (e-VOA), 30 kun; Bali turist yig'imi alohida": 'Visa on arrival (e-VOA), 30 days; Bali tourist levy is separate',
   "Taksi (Qozog'iston orqali)": 'Taxi (via Kazakhstan)',
   'Taksi (Kegen orqali)': 'Taxi (via Kegen)',
+  "💰 Byudjetga qarab: sig'sa — tanlangan uslubda, sig'masa — arzonroq reja tuziladi.":
+    'Budget-aware: if it fits, the plan uses your chosen style; if not, a cheaper plan is made.',
+  '💰 Byudjetga moslab «{style}» uslubda tuzildi (siz «{chosen}» tanlagan edingiz).':
+    'Fitted to your budget: planned as “{style}” (you chose “{chosen}”).',
+  'Qimmat {n} ta pullik joy rejadan olib tashlandi.': '{n} expensive paid places were left out of the plan.',
+  "Asosiy xarajat — aviabilet va mehmonxona: kunlarni kamaytirish yoki sanalarni o'zgartirish arzonlashtiradi.":
+    'Most of the cost is flights and hotels: fewer days or other dates will make it cheaper.',
 };

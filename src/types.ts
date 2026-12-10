@@ -71,6 +71,11 @@ export type Trip = {
   createdAt: number;
   /** Byudjet uslubi: 1 — tejamkor, 2 — o'rtacha, 3 — hashamatli */
   style?: 1 | 2 | 3;
+  /**
+   * Reja byudjetga moslab tuzilgan bo'lsa: foydalanuvchi tanlagan uslub (style undan arzonroq bo'lishi mumkin),
+   * olib tashlangan pullik joylar soni va reja byudjetga sig'dimi
+   */
+  budgetFit?: { chosen: 1 | 2 | 3; removed: number; fits: boolean };
   /** Birinchi kuni shaharga yetib kelish vaqti (HH:MM), ixtiyoriy */
   arrival?: string;
   /** Oxirgi kuni ketish (reys) vaqti (HH:MM), ixtiyoriy */

@@ -16,7 +16,7 @@ import { BudgetStyle } from '../destinations/types';
 import { tr, useI18n } from '../i18n';
 import { cityName } from '../i18n/data';
 import { departureName } from '../links';
-import { quickPlan } from '../quickPlan';
+import { planForBudget } from '../budgetPlan';
 import { useDepartureCode } from '../store/settings';
 import { TEMPLATES, TripTemplate } from '../templates';
 
@@ -157,6 +157,8 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
       packing: initial?.packing ?? DEFAULT_PACKING.map((n) => ({ id: uid(), name: n, packed: false })),
       createdAt: initial?.createdAt ?? Date.now(),
       style,
+      // Uslub yoki byudjet qo'lda o'zgarsa — "byudjetga moslab tuzildi" belgisi endi to'g'ri emas
+      budgetFit: initial && initial.style === style && initial.budget === b ? initial.budgetFit : undefined,
       travelers,
       // Kishilar kamaysa — xonalar ham kishidan oshmaydi
       rooms: initial?.rooms !== undefined ? Math.min(initial.rooms, travelers) : undefined,
@@ -169,7 +171,7 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
           : initial?.checked,
       updatedAt: Date.now(),
     };
-    onSave(!initial && auto && planCity ? quickPlan(trip) : trip);
+    onSave(!initial && auto && planCity ? planForBudget(trip, from) : trip);
   };
 
   return (
@@ -309,6 +311,9 @@ function TripFormBody({ initial, preset, defaultCurrency, onSave }: Omit<Props, 
             <Text style={st.autoHint}>
               {tr("«Albatta ko'ring» joylar kunlarga bo'linadi, mehmonxona hududi tavsiya qilinadi. Keyin o'zgartirasiz.")}
             </Text>
+            {budget.trim() ? (
+              <Text style={st.autoHint}>{tr("💰 Byudjetga qarab: sig'sa — tanlangan uslubda, sig'masa — arzonroq reja tuziladi.")}</Text>
+            ) : null}
           </View>
         </Pressable>
       )}

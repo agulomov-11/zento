@@ -33,6 +33,7 @@ export default function OverviewTab({ trip, city, days, onChange, onOpen }: Prop
   const people = travelersOf(trip);
   const rooms = roomsOf(trip);
   const style = STYLE_INFO[trip.style ?? 2];
+  const fit = trip.budgetFit;
   const cost = tripCost(trip, city, from);
   const step = currencyInfo(trip.currency).step;
   const money = (usd: number) => formatMoney(Math.round(fromUsd(usd, trip.currency) / step) * step, trip.currency);
@@ -95,6 +96,24 @@ export default function OverviewTab({ trip, city, days, onChange, onOpen }: Prop
                 {over > 0
                   ? tr('Byudjetdan {money} oshadi', { money: formatMoney(over, trip.currency) })
                   : tr("Byudjetga sig'adi, {money} qoladi", { money: formatMoney(-over, trip.currency) })}
+              </Text>
+            )}
+            {!!fit && (fit.chosen !== (trip.style ?? 2) || fit.removed > 0 || !fit.fits) && (
+              <Text style={st.muted} testID="budget-fit">
+                {[
+                  fit.chosen !== (trip.style ?? 2)
+                    ? tr('💰 Byudjetga moslab «{style}» uslubda tuzildi (siz «{chosen}» tanlagan edingiz).', {
+                        style: tr(style.label),
+                        chosen: tr(STYLE_INFO[fit.chosen].label),
+                      })
+                    : '',
+                  fit.removed > 0 ? tr('Qimmat {n} ta pullik joy rejadan olib tashlandi.', { n: fit.removed }) : '',
+                  fit.fits
+                    ? ''
+                    : tr("Asosiy xarajat — aviabilet va mehmonxona: kunlarni kamaytirish yoki sanalarni o'zgartirish arzonlashtiradi."),
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               </Text>
             )}
           </View>
