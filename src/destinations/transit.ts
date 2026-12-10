@@ -147,6 +147,34 @@ export const TRANSIT: Record<string, Transit> = {
     ],
     fallback: { mode: 'taksi', line: 'Taksi', min: 20, cost: 12 },
   },
+  doha: {
+    card: 'Doha metrosi uchun Travel Card; Karwa taksi yoki Uber.',
+    tips: [
+      "Aeroportdan markazgacha metro (Qizil yo'l) ~20 daqiqa.",
+      "Yozda kunduzi juda issiq — ochiq havodagi joylarni kechqurunga qo'ying.",
+    ],
+    links: [
+      L('Souq', 'Msheireb', 'piyoda', 'Piyoda', 10, 0),
+      L('Msheireb', 'Korniş', 'metro', 'Metro', 10, 1),
+      L('Korniş', 'West Bay', 'metro', "Qizil yo'l metrosi", 10, 1),
+      L('West Bay', 'Katara', 'metro', "Qizil yo'l metrosi", 10, 1),
+      L('Katara', 'Pearl', 'taksi', 'Taksi', 10, 6),
+      L('Souq', 'Atrof', 'taksi', 'Safari kompaniyasi transporti', 90, 0),
+    ],
+    fallback: { mode: 'taksi', line: 'Karwa taksi yoki Uber', min: 15, cost: 8 },
+  },
+  qohira: {
+    card: 'Metro arzon, lekin gavjum; Uber va Careem qulay va xavfsiz.',
+    tips: ['Aeroportdan markazgacha Uber ~45 daqiqa (tirbandlikka qarab).', "Ko'chani kesib o'tishda ehtiyot bo'ling — svetofor kam."],
+    links: [
+      L('Markaz', 'Islomiy Qohira', 'taksi', 'Uber yoki taksi', 15, 3),
+      L('Markaz', 'Zamalek', 'taksi', 'Uber yoki taksi', 10, 2),
+      L('Markaz', 'Qibtiy Qohira', 'metro', '1-yo‘l metrosi: Sadat → Mar Girgis', 15, 0.5),
+      L('Markaz', 'Giza', 'taksi', 'Uber', 45, 6),
+      L('Giza', 'Atrof', 'taksi', 'Taksi yoki tur', 40, 15),
+    ],
+    fallback: { mode: 'taksi', line: 'Uber yoki Careem', min: 25, cost: 4 },
+  },
   parij: {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [

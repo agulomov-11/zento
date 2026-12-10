@@ -291,6 +291,30 @@ export const PLACE_GEO: Record<string, [number, number]> = {
   'auh-saadiyat-beach': [24.545, 54.425],
   'auh-souk': [24.487, 54.357],
   'auh-desert': [24.0, 54.9],
+  'doh-mia': [25.295, 51.539],
+  'doh-souq': [25.2867, 51.533],
+  'doh-nmq': [25.2875, 51.548],
+  'doh-corniche': [25.3036, 51.525],
+  'doh-dhow': [25.295, 51.535],
+  'doh-msheireb': [25.286, 51.527],
+  'doh-imam': [25.306, 51.507],
+  'doh-westbay': [25.319, 51.529],
+  'doh-katara': [25.36, 51.526],
+  'doh-pearl': [25.37, 51.55],
+  'doh-desert': [24.6, 51.33],
+  'cai-pyramids': [29.9792, 31.1342],
+  'cai-gem': [29.9947, 31.1197],
+  'cai-egyptian': [30.0478, 31.2336],
+  'cai-khalili': [30.0477, 31.2623],
+  'cai-azhar': [30.0457, 31.2627],
+  'cai-muizz': [30.051, 31.261],
+  'cai-citadel': [30.0287, 31.2599],
+  'cai-sultanhasan': [30.0322, 31.2564],
+  'cai-azharpark': [30.04, 31.265],
+  'cai-coptic': [30.005, 31.23],
+  'cai-felucca': [30.05, 31.225],
+  'cai-tower': [30.0459, 31.2243],
+  'cai-saqqara': [29.8713, 31.2165],
 };
 
 /** Shahar aeroporti: IATA kodi va koordinatasi */
@@ -319,6 +343,8 @@ export const AIRPORTS: Record<string, { code: string; pos: [number, number] }> =
   kapadokiya: { code: 'NAV', pos: [38.7719, 34.5345] },
   trabzon: { code: 'TZX', pos: [40.9951, 39.7897] },
   abudabi: { code: 'AUH', pos: [24.4331, 54.6511] },
+  doha: { code: 'DOH', pos: [25.2731, 51.6081] },
+  qohira: { code: 'CAI', pos: [30.1219, 31.4056] },
 };
 
 type Airport = { code: string; pos: [number, number] };

@@ -164,6 +164,14 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
     plug: CF,
     tips: ["Migratsiya kartasini yo'qotmang; 15 kundan ortiq qolsangiz — ro'yxatdan o'tish (mehmonxona qiladi)."],
   },
+  qa: {
+    currency: 'QAR',
+    money: 'Karta deyarli hamma joyda; ozroq naqd riyol bozor va taksi uchun.',
+    sim: 'Ooredoo, Vodafone — aeroportda turist SIM',
+    emergency: [{ label: 'Umumiy', num: '999' }],
+    plug: G,
+    tips: ['Doha metrosi toza va arzon — Travel Card oling.', 'Ommaviy joylarda yelka va tizza yopiq kiyim tavsiya etiladi.'],
+  },
   kz: {
     currency: 'KZT',
     money: 'Karta keng ishlaydi (Kaspi QR); naqd tenge ham oling.',
