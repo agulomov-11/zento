@@ -199,6 +199,67 @@ export const COUNTRY_INFO: Record<string, CountryInfo> = {
       "Taksi o'rniga Grab yoki Gojek; ibodatxonalarga sarong bilan kiriladi.",
     ],
   },
+  sg: {
+    currency: 'SGD',
+    money: 'Karta hamma joyda; hawker markazlarida naqd yoki QR.',
+    sim: 'Singtel, StarHub, M1 — aeroportda turist SIM',
+    emergency: [
+      { label: 'Politsiya', num: '999' },
+      { label: 'Tez yordam', num: '995' },
+    ],
+    plug: G,
+    tips: ["Saqich olib kirish va ko'chaga axlat tashlash — katta jarima.", 'Halol taomni MUIS halol belgisidan toping.'],
+  },
+  jp: {
+    currency: 'JPY',
+    money: "Naqd iyena ko'p joyda hali kerak; 7-Eleven bankomatlari xorijiy kartani qabul qiladi.",
+    sim: 'Aeroportda turist SIM yoki eSIM',
+    emergency: [
+      { label: 'Politsiya', num: '110' },
+      { label: 'Tez yordam', num: '119' },
+      { label: "Yong'in", num: '119' },
+    ],
+    plug: 'A (ikki yassi tish, 100 V) — adapter oling',
+    tips: [
+      'Halol restoranlarni Halal Gourmet Japan ilovasidan toping; katta bekatlarda namozxona bor.',
+      'Choy puli berilmaydi; transportda telefonda gaplashilmaydi.',
+    ],
+  },
+  mv: {
+    currency: 'MVR',
+    money: 'Dollar va karta keng qabul qilinadi; mahalliy orollarda ozroq naqd rufiya.',
+    sim: 'Dhiraagu, Ooredoo — aeroportda',
+    emergency: [
+      { label: 'Politsiya', num: '119' },
+      { label: 'Tez yordam', num: '102' },
+      { label: "Yong'in", num: '118' },
+    ],
+    plug: 'G va D — universal adapter oling',
+    tips: [
+      'Musulmon davlat: mahalliy orollarda yopiq kiyim, spirtli ichimlik faqat kurort orollarida.',
+      "Uchishdan 96 soat oldin IMUGA onlayn deklaratsiyasini to'ldiring.",
+    ],
+  },
+  om: {
+    currency: 'OMR',
+    money: 'Karta keng qabul qilinadi; bozorlar uchun ozroq naqd rial.',
+    sim: 'Omantel, Ooredoo — aeroportda',
+    emergency: [{ label: 'Umumiy', num: '9999' }],
+    plug: G,
+    tips: ["Juma kuni ko'p do'konlar tushgacha yopiq.", 'Ommaviy joylarda yelka va tizza yopiq kiyim.'],
+  },
+  vn: {
+    currency: 'VND',
+    money: "Naqd dong keng ishlatiladi; Grab va katta do'konlarda karta.",
+    sim: 'Viettel, Vinaphone, Mobifone — aeroportda',
+    emergency: [
+      { label: 'Politsiya', num: '113' },
+      { label: 'Tez yordam', num: '115' },
+      { label: "Yong'in", num: '114' },
+    ],
+    plug: 'A/C (aralash, 220 V) — universal adapter oling',
+    tips: ['Halol taom kam — hind va malay restoranlarini oldindan belgilang.', 'Grab yoki ishonchli taksi kompaniyalaridan foydalaning.'],
+  },
   kz: {
     currency: 'KZT',
     money: 'Karta keng ishlaydi (Kaspi QR); naqd tenge ham oling.',

@@ -13,14 +13,14 @@
 | Telefon ekrani | Zento | — |
 
 ## Qisqa tavsif (Play Market, 80 belgigacha)
-- **uz:** Umra, Turkiya, Dubay va 33 shahar: byudjetingizga mos kunma-kun reja. (69)
-- **en:** Umrah, Turkey, Dubai & 33 cities: a day-by-day plan that fits your budget. (74)
+- **uz:** Umra, Turkiya, Dubay va 47 shahar: byudjetingizga mos kunma-kun reja. (69)
+- **en:** Umrah, Turkey, Dubai & 47 cities: a day-by-day plan that fits your budget. (74)
 
 ## To'liq tavsif — o'zbekcha
 Zento — tashvishsiz sayohat uchun rejalashtiruvchi. Shaharni va sanani tanlang — Zento bir bosishda butun safar rejasini tuzib beradi.
 
 🕋 **Umra** — Madina va Makka kechalari o'zi bo'linadi, Haramayn poyezdi, ehrom, tavof va sa'y bosqichma-bosqich; kerakli hujjatlar ro'yxati va har kunlik namoz vaqtlari.
-🌍 **33 shahar** — Istanbul, Antalya, Kapadokiya, Dubay, Abu-Dabi, Doha, Qohira, Samarqand, Buxoro, Xiva, Toshkent, Olmaota, Bishkek, Issiqko'l, Moskva, Qozon, Parij, Rim, Kuala-Lumpur, Bangkok, Bali, Phuket va boshqalar.
+🌍 **47 shahar, 25 davlat** — Istanbul, Antalya, Alanya, Kapadokiya, Dubay, Abu-Dabi, Doha, Qohira, Jidda, Maskat, Samarqand, Buxoro, Xiva, Shahrisabz, Termiz, Farg'ona, Nukus, Toshkent, Olmaota, Bishkek, Issiqko'l, Moskva, Qozon, Parij, Rim, Kuala-Lumpur, Bangkok, Bali, Phuket, Singapur, Tokio, Maldiv, Nyachang, Batumi va boshqalar.
 🧭 **Aqlli reja** — yaqin joylar bir kunga, uzoqlari alohida kunga, mehmonxonadan boshlab, ortga qaytmasdan; tushlik va kechki ovqat yo'l ustidagi halol joylarda; namoz vaqtlari hisobga olinadi.
 🛫 **Ko'p shaharli safar** — masalan, Istanbul + Antalya yoki Samarqand · Buxoro · Xiva: kechalar shaharlarga bo'linadi, shaharlararo poyezd, avtobus yoki samolyot narxi va vaqti bilan.
 💰 **Byudjetga mos** — byudjetingizni yozing: sig'sa — tanlagan uslubingizda (tejamkor, o'rtacha, hashamatli), sig'masa — arzonroq reja tuziladi. Aviabilet, mehmonxona, ovqat, transport, viza — hammasi taxminiy narx bilan.
@@ -36,7 +36,7 @@ Narxlar taxminiy — mo'ljal uchun. Umra uchun O'zbekiston fuqarolari haj-umra.g
 Zento is a stress-free travel planner. Pick a city and dates — Zento builds the whole trip plan in one tap.
 
 🕋 **Umrah** — nights split between Madinah and Makkah, the Haramain train, ihram, tawaf and sa'i step by step; a document checklist and daily prayer times.
-🌍 **33 cities** — Istanbul, Antalya, Cappadocia, Dubai, Abu Dhabi, Doha, Cairo, Samarkand, Bukhara, Khiva, Tashkent, Almaty, Bishkek, Issyk-Kul, Moscow, Kazan, Paris, Rome, Kuala Lumpur, Bangkok, Bali, Phuket and more.
+🌍 **47 cities in 25 countries** — Istanbul, Antalya, Alanya, Cappadocia, Dubai, Abu Dhabi, Doha, Cairo, Jeddah, Muscat, Samarkand, Bukhara, Khiva, Shahrisabz, Termez, Fergana, Nukus, Tashkent, Almaty, Bishkek, Issyk-Kul, Moscow, Kazan, Paris, Rome, Kuala Lumpur, Bangkok, Bali, Phuket, Singapore, Tokyo, the Maldives, Nha Trang, Batumi and more.
 🧭 **Smart plan** — nearby places share a day, far ones get their own, starting from your hotel with no backtracking; lunch and dinner at halal places on the way; prayer times are respected.
 🛫 **Multi-city trips** — e.g. Istanbul + Antalya or Samarkand · Bukhara · Khiva: nights split between cities, with train, bus or flight options, prices and times.
 💰 **Fits your budget** — enter a budget: if it fits, the plan uses your chosen style (budget, standard, luxury); if not, a cheaper plan is made. Flights, hotels, food, transport and visas — all with estimated prices.
@@ -75,7 +75,7 @@ umra,umrah,sayohat,reja,byudjet,trip,travel,itinerary,budget,planner,halal,safar
    davlatlar — hammasi (yoki O'zbekiston + kerakli davlatlar), "Ko'rib chiqishga yuborish".
 
 ### Reliz izohlari (1.3.0)
-- uz: Byudjetga mos reja: pulingiz yetmasa — arzonroq reja. 33 shahar: Bali, Phuket, Doha, Qohira, Bishkek va boshqalar.
+- uz: Byudjetga mos reja: pulingiz yetmasa — arzonroq reja. 47 shahar: Tokio, Singapur, Maldiv, Maskat, Batumi, Termiz va boshqalar.
   Ko'p shaharli safar, Umra yo'riqnomasi, davlat haqida ma'lumot. Reja endi bo'sh kun qoldirmaydi.
-- en: Budget-aware plans: a cheaper plan when the budget is tight. 33 cities incl. Bali, Phuket, Doha, Cairo, Bishkek.
+- en: Budget-aware plans: a cheaper plan when the budget is tight. 47 cities incl. Tokyo, Singapore, the Maldives, Muscat, Batumi, Termez.
   Multi-city trips, Umrah guide, country info. Plans no longer leave empty days.

@@ -257,6 +257,148 @@ export const TRANSIT: Record<string, Transit> = {
     ],
     fallback: { mode: 'taksi', line: 'Grab yoki Bolt', min: 25, cost: 8 },
   },
+  jidda: {
+    card: "Metro yo'q: Uber, Careem yoki taksi; kunduzi issiqda piyoda yurish qiyin.",
+    tips: ['Aeroportdan Al-Baladgacha ~30 daqiqa.', 'Haramayn poyezdi Jiddadan Makkaga ~35 daqiqa, Madinaga ~2 soat.'],
+    links: [
+      L('Al-Balad', 'Kornish', 'taksi', 'Uber yoki Careem', 15, 6),
+      L('Kornish', 'Obhur', 'taksi', 'Uber yoki Careem', 30, 12),
+      L('Al-Balad', 'Atrof', 'taksi', 'Taksi', 45, 0),
+    ],
+    fallback: { mode: 'taksi', line: 'Uber yoki Careem', min: 20, cost: 8 },
+  },
+  batumi: {
+    card: 'Shahar kichik: piyoda va velosiped; uzoqroq joylarga Bolt yoki avtobus.',
+    tips: ['Aeroportdan markazgacha ~15 daqiqa.', "Gonio va Botanika bog'iga avtobus yoki Bolt bilan."],
+    links: [
+      L('Eski shahar', 'Bulvar', 'piyoda', 'Piyoda', 10, 0),
+      L('Bulvar', 'Atrof', 'taksi', 'Bolt yoki avtobus', 25, 5),
+      L('Eski shahar', 'Atrof', 'avtobus', 'Avtobus yoki Bolt', 30, 1),
+    ],
+    fallback: { mode: 'taksi', line: 'Bolt', min: 15, cost: 4 },
+  },
+  turkiston: {
+    card: "Shahar kichik: Yandex Go arzon; Arslonbob va O'trorga mashina yollang.",
+    tips: ['Toshkentdan mashinada ~4–5 soat (Shimkent orqali).', 'Yozda kunduzi juda issiq — ziyoratni ertalab qiling.'],
+    links: [L('Yassaviy', 'Yangi shahar', 'taksi', 'Yandex Go', 8, 1.5), L('Yassaviy', 'Atrof', 'taksi', 'Haydovchili mashina', 60, 0)],
+    fallback: { mode: 'taksi', line: 'Yandex Go', min: 10, cost: 2 },
+  },
+  shorja: {
+    card: "Metro yo'q: taksi (hisoblagich bilan) yoki Careem; Dubayga avtobus.",
+    tips: [
+      'Aeroportdan markazgacha ~20 daqiqa.',
+      'Dubayga kechki tirbandlikda 1 soatgacha ketadi.',
+      'Ommaviy joylarda yopiq kiyim; spirtli ichimlik taqiqlangan.',
+    ],
+    links: [
+      L('Eski shahar', 'Al-Majaz', 'taksi', 'Taksi yoki Careem', 10, 4),
+      L('Al-Majaz', 'Al-Qasba', 'taksi', 'Taksi yoki Careem', 8, 3),
+      L('Al-Qasba', 'Atrof', 'taksi', 'Taksi', 45, 0),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi yoki Careem', min: 15, cost: 5 },
+  },
+  alanya: {
+    card: 'Markaz kichik: piyoda, dolmush va shahar avtobuslari (Alanyakart).',
+    tips: ['Antalya aeroportidan ~2 soat, Gazipasha aeroportidan ~40 daqiqa.', "Qal'aga yo'l tik — teleferik yoki avtobus bilan chiqing."],
+    links: [L('Markaz', "Qal'a", 'avtobus', 'Avtobus yoki teleferik', 15, 1.5), L('Markaz', 'Atrof', 'taksi', 'Taksi yoki dolmush', 25, 0)],
+    fallback: { mode: 'avtobus', line: 'Dolmush', min: 15, cost: 1.2 },
+  },
+  singapur: {
+    card: "MRT metro tez va toza; bank kartasi yoki EZ-Link bilan to'lanadi.",
+    tips: ['Aeroportdan markazgacha MRT bilan ~1 soat, taksida ~25 daqiqa.', 'Metroda ovqat va ichimlik taqiqlangan — jarima katta.'],
+    links: [
+      L('Marina Bay', 'Kampong Glam', 'metro', 'MRT', 15, 1.5),
+      L('Marina Bay', 'Chinatown', 'metro', 'MRT', 10, 1.2),
+      L('Chinatown', 'Sentosa', 'monorels', 'MRT va Sentosa Express', 30, 3),
+      L('Marina Bay', 'Atrof', 'taksi', 'Grab yoki taksi', 35, 0),
+    ],
+    fallback: { mode: 'metro', line: 'MRT', min: 20, cost: 1.5 },
+  },
+  tokio: {
+    card: 'Metro va JR poyezdlari aniq va tez: Suica yoki Pasmo kartasi.',
+    tips: ['Haneda aeroportidan markazgacha ~30 daqiqa, Naritadan ~1 soat.', 'Ertalab 8–9 da poyezdlar juda gavjum.'],
+    links: [
+      L('Asakusa', 'Ginza', 'metro', 'Ginza liniyasi', 20, 1.5),
+      L('Ginza', 'Shibuya', 'metro', 'Ginza liniyasi', 20, 1.5),
+      L('Shibuya', 'Shinjuku', 'poyezd', 'JR Yamanote', 8, 1.3),
+      L('Shinjuku', 'Atrof', 'avtobus', 'Tezyurar avtobus', 120, 15),
+    ],
+    fallback: { mode: 'metro', line: 'Metro yoki JR', min: 25, cost: 1.8 },
+  },
+  maldiv: {
+    card: 'Orollar orasida parom va tezyurar qayiq; Maleda piyoda yoki taksi.',
+    tips: [
+      "Aeroport Hulhule orolida: Malega ko'prik orqali ~15 daqiqa.",
+      "Kurort orollariga transfer gidrosamolyot yoki qayiqda — narxi mehmonxonaga bog'liq.",
+      "Mahalliy orollarda spirtli ichimlik yo'q, yopiq kiyim kerak.",
+    ],
+    links: [
+      L('Male', 'Hulhumale', 'taksi', 'Taksi yoki avtobus', 20, 3),
+      L('Male', 'Orollar', 'parom', 'Parom yoki tezyurar qayiq', 90, 10),
+      L('Hulhumale', 'Orollar', 'parom', 'Tezyurar qayiq', 60, 25),
+    ],
+    fallback: { mode: 'parom', line: 'Qayiq', min: 45, cost: 10 },
+  },
+  maskat: {
+    card: 'Jamoat transporti kam: ilova orqali taksi yoki ijaraga mashina.',
+    tips: ['Aeroportdan Mutrahgacha ~35 daqiqa.', "Vodiy va tog'larga ijaraga mashina qulay — yo'llar yaxshi."],
+    links: [
+      L('Qurum', 'Mutrah', 'taksi', 'Taksi (ilova orqali)', 20, 10),
+      L('Mutrah', 'Eski Maskat', 'taksi', 'Taksi', 10, 5),
+      L('Qurum', 'Atrof', 'taksi', 'Ijaraga mashina', 120, 0),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi (ilova orqali)', min: 20, cost: 10 },
+  },
+  nyachang: {
+    card: "Grab va taksi arzon; plyaj bo'yida piyoda; orollarga turlar mehmonxonadan olib ketadi.",
+    tips: ['Kamran aeroportidan markazgacha ~45 daqiqa.', "Yomg'irli mavsum — oktabr–dekabr; eng yaxshi vaqt — fevral–avgust."],
+    links: [
+      L('Plyaj', 'Shimol', 'taksi', 'Grab', 10, 2),
+      L('Plyaj', 'Orollar', 'parom', "Tur qayig'i yoki kanat yo'li", 30, 0),
+      L('Shimol', 'Atrof', 'taksi', 'Grab', 35, 8),
+    ],
+    fallback: { mode: 'taksi', line: 'Grab', min: 15, cost: 3 },
+  },
+  shahrisabz: {
+    card: 'Shahar kichik — markaz piyoda aylaniladi; Samarqanddan taksi Tahtaqoracha dovoni orqali ~1,5 soat.',
+    tips: [
+      'Eng yaqin aeroport — Qarshi (~100 km); Samarqanddan kelish qulayroq.',
+      "Qishda dovon yo'li yopilishi mumkin — Kitob orqali aylanma yo'l bor.",
+    ],
+    links: [L('Markaz', 'Dorut Tilovat', 'piyoda', 'Piyoda', 15, 0), L('Markaz', 'Atrof', 'taksi', 'Taksi', 60, 12)],
+    fallback: { mode: 'piyoda', line: 'Piyoda', min: 15, cost: 0 },
+  },
+  termiz: {
+    card: 'Shahar ichida taksi arzon (ilova orqali); yodgorliklar orasida taksi yollash qulay.',
+    tips: ['Yozda harorat 45°C gacha — ziyoratni ertalab qiling.', 'Toshkentdan samolyotda ~1,5 soat yoki tungi poyezdda.'],
+    links: [
+      L('Markaz', 'Qadimiy Termiz', 'taksi', 'Taksi', 15, 2),
+      L('Markaz', 'Sharqiy', 'taksi', 'Taksi', 15, 2),
+      L('Qadimiy Termiz', 'Sharqiy', 'taksi', 'Taksi', 20, 3),
+      L('Markaz', 'Atrof', 'taksi', 'Taksi', 60, 15),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi', min: 15, cost: 2 },
+  },
+  fargona: {
+    card: 'Vodiy shaharlari orasida taksi yoki marshrutka; shahar ichida taksi arzon.',
+    tips: [
+      "Toshkentdan poyezdda Qamchiq dovoni orqali ~5 soat — manzarali yo'l.",
+      "Marg'ilonning Kumtepa bozori faqat payshanba va yakshanba ertalab.",
+    ],
+    links: [
+      L("Farg'ona", "Marg'ilon", 'taksi', 'Taksi', 20, 3),
+      L("Farg'ona", "Qo'qon", 'taksi', 'Taksi', 90, 15),
+      L("Marg'ilon", "Qo'qon", 'taksi', 'Taksi', 75, 12),
+      L("Farg'ona", 'Atrof', 'taksi', 'Taksi', 60, 10),
+    ],
+    fallback: { mode: 'taksi', line: 'Taksi', min: 30, cost: 5 },
+  },
+  nukus: {
+    card: "Shahar ichida taksi; Mo'ynoq va qal'alarga haydovchili mashina yollash kerak.",
+    tips: ["Mo'ynoqqa yo'l ~3 soat — erta chiqing.", 'Xivadan avtomobilda ~3 soat, Toshkentdan samolyotda ~1,5 soat.'],
+    links: [L('Markaz', 'Mizdahkan', 'taksi', 'Taksi', 25, 5), L('Markaz', 'Atrof', 'taksi', 'Haydovchili mashina', 180, 60)],
+    fallback: { mode: 'taksi', line: 'Taksi', min: 15, cost: 2 },
+  },
   parij: {
     card: "Navigo Easy kartasiga 't+' chiptalar yuklang yoki telefon bilan to'lang.",
     tips: [

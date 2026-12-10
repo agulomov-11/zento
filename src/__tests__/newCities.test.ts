@@ -39,6 +39,20 @@ describe('Yangi shaharlar', () => {
     ['Issyk-Kul', 'issiqkol', 'kg'],
     ['Bali', 'bali', 'id'],
     ['Phuket', 'phuket', 'th'],
+    ['Shahrisabz', 'shahrisabz', 'uz'],
+    ['Termez', 'termiz', 'uz'],
+    ['Fergana', 'fargona', 'uz'],
+    ['Nukus', 'nukus', 'uz'],
+    ['Singapore', 'singapur', 'sg'],
+    ['Tokyo', 'tokio', 'jp'],
+    ['Maldives', 'maldiv', 'mv'],
+    ['Muscat', 'maskat', 'om'],
+    ['Nha Trang', 'nyachang', 'vn'],
+    ['Jeddah', 'jidda', 'sa'],
+    ['Batumi', 'batumi', 'ge'],
+    ['Turkistan', 'turkiston', 'kz'],
+    ['Sharjah', 'shorja', 'ae'],
+    ['Alanya', 'alanya', 'tr'],
   ])('%s: topiladi, narxi va hamma joy koordinatasi bor', (name, id, country) => {
     const city = matchCity(name)!;
     expect(city.id).toBe(id);
@@ -65,6 +79,20 @@ describe('Yangi shaharlar', () => {
       'Sankt-Peterburg',
       'Bishkek',
       "Issiqko'l",
+      'Jidda',
+      'Batumi',
+      'Turkiston',
+      'Shorja',
+      'Alanya',
+      'Singapur',
+      'Tokio',
+      'Maldiv',
+      'Maskat',
+      'Nyachang',
+      'Shahrisabz',
+      'Termiz',
+      "Farg'ona",
+      'Nukus',
     ]) {
       const t = quickPlan({ ...base, destination });
       expect(new Set(t.activities.map((a) => a.date)).size).toBeGreaterThanOrEqual(3);

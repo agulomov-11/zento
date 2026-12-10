@@ -46,6 +46,20 @@ export const CITY_TZ: Record<string, { tz: string; utc: number }> = {
   moskva: { tz: 'Europe/Moscow', utc: 3 },
   olmaota: { tz: 'Asia/Almaty', utc: 5 },
   barselona: { tz: 'Europe/Madrid', utc: 1 },
+  jidda: { tz: 'Asia/Riyadh', utc: 3 },
+  batumi: { tz: 'Asia/Tbilisi', utc: 4 },
+  turkiston: { tz: 'Asia/Almaty', utc: 5 },
+  shorja: { tz: 'Asia/Dubai', utc: 4 },
+  alanya: { tz: 'Europe/Istanbul', utc: 3 },
+  singapur: { tz: 'Asia/Singapore', utc: 8 },
+  tokio: { tz: 'Asia/Tokyo', utc: 9 },
+  maldiv: { tz: 'Indian/Maldives', utc: 5 },
+  maskat: { tz: 'Asia/Muscat', utc: 4 },
+  nyachang: { tz: 'Asia/Ho_Chi_Minh', utc: 7 },
+  shahrisabz: { tz: 'Asia/Samarkand', utc: 5 },
+  termiz: { tz: 'Asia/Samarkand', utc: 5 },
+  fargona: { tz: 'Asia/Tashkent', utc: 5 },
+  nukus: { tz: 'Asia/Samarkand', utc: 5 },
 };
 
 /** O'zbekiston aeroportlari — hammasi bitta mintaqada */
@@ -185,9 +199,20 @@ function airlinesFor(city: City): { direct: string[]; via: string[] } {
     olmaota: { direct: ['KC', 'HY'], via: ['C6'] },
     makka: { direct: ['HY', 'SV'], via: ['FZ'] },
     seul: { direct: ['HY', 'OZ'], via: ['KC'] },
+    jidda: { direct: ['HY', 'SV'], via: ['FZ', 'XY'] },
+    batumi: { direct: ['HY'], via: ['A9', 'J2'] },
+    turkiston: { direct: ['KC'], via: ['KC'] },
+    shorja: { direct: ['G9', 'HY'], via: ['FZ'] },
+    alanya: { direct: ['XC', 'HY'], via: ['TK', 'PC'] },
+    singapur: { direct: ['QR', 'EK'], via: ['TK'] },
+    tokio: { direct: ['TK'], via: ['OZ', 'KC'] },
+    maldiv: { direct: ['HY'], via: ['FZ', 'QR', 'EK'] },
+    maskat: { direct: ['WY'], via: ['FZ', 'QR'] },
+    nyachang: { direct: ['HY'], via: ['KC'] },
   };
   if (region[city.id]) return region[city.id];
-  if (['samarqand', 'buxoro', 'xiva', 'toshkent'].includes(city.id)) return { direct: ['HY', 'HH', 'C6'], via: [] };
+  if (['samarqand', 'buxoro', 'xiva', 'toshkent', 'shahrisabz', 'termiz', 'fargona', 'nukus'].includes(city.id))
+    return { direct: ['HY', 'HH', 'C6'], via: [] };
   return { direct: ['HY'], via: ['TK', 'PC', 'FZ', 'J2'] };
 }
 

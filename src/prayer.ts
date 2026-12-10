@@ -49,6 +49,10 @@ const CITY_METHOD: Record<string, keyof typeof METHODS> = {
   qozon: 'russia',
   sanktpeterburg: 'russia',
   bali: 'jakim',
+  singapur: 'jakim',
+  jidda: 'ummalqura',
+  shorja: 'dubai',
+  alanya: 'diyanet',
   dubai: 'dubai',
   kualalumpur: 'jakim',
   sharm: 'egypt',
@@ -61,6 +65,10 @@ export const OFFICIAL_SOURCE: Record<string, string> = {
   buxoro: 'muslim.uz',
   xiva: 'muslim.uz',
   toshkent: 'muslim.uz',
+  shahrisabz: 'muslim.uz',
+  termiz: 'muslim.uz',
+  fargona: 'muslim.uz',
+  nukus: 'muslim.uz',
 };
 
 type Spot = { date: string; pos: LatLng; method: Method; school: 0 | 1; tz?: string; utc: number };

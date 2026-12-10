@@ -22,7 +22,7 @@ Bitta TypeScript kodi (Expo SDK 58, React Native 0.88) **Android, iPhone va web*
 | **Valyuta**          | Narxlar so'm, USD yoki RUB'da (taxminiy kurs bilan).                                                                                                                                                                          |
 | **Tillar**           | O'zbekcha va inglizcha. Kirish sahifasidagi tugmalardan yoki Profil → ⚙ Sozlamalar → Til orqali almashadi; joylar, shaharlar, transport va AI javoblari ham tarjima qilingan.                                                 |
 
-Bazada **20 ta shahar** bor (Istanbul, Dubay, Samarqand, Makka va Madina, Parij, Seul, Bangkok va boshqalar) — har birida joylar, ish vaqtlari, narxlar, hududlar va jamoat transporti.
+Bazada **47 ta shahar, 25 davlat** bor (Istanbul, Dubay, Samarqand, Makka va Madina, Parij, Seul, Bangkok, Tokio, Singapur, Maldiv, Termiz va boshqalar) — har birida joylar, ish vaqtlari, narxlar, hududlar va jamoat transporti.
 
 ## Ishga tushirish
 
@@ -69,7 +69,7 @@ src/
 ├── components/               qayta ishlatiladigan UI (ui.tsx — tugma, karta, Sheet va h.k.)
 ├── destinations/             shaharlar bazasi
 │   ├── data.ts               CITIES, POPULAR_CITIES — yagona kirish nuqtasi
-│   ├── cities/               shaharlar ma'lumoti (core, asia-caucasus, extended)
+│   ├── cities/               shaharlar ma'lumoti (core, asia-caucasus, extended, new)
 │   ├── transit.ts            shahar transporti va hududlar orasidagi yo'llar
 │   ├── photos.ts             shahar rasmlari (litsenziyalari bilan)
 │   ├── placePhotos.ts        joylar rasmlari (Wikimedia Commons havolalari, mualliflari bilan)
