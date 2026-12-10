@@ -535,17 +535,18 @@ function nearestMeal(
   used: Set<string>,
   maxKm: number,
   next?: LatLng,
+  fresh = false,
 ): Place | null {
   let best: Place | null = null;
   let bestScore = Infinity;
   for (const p of city.places) {
-    if (p.kind !== 'ovqat' || p.meal !== meal) continue;
+    if (p.kind !== 'ovqat' || p.meal !== meal || (fresh && used.has(p.id))) continue;
     const pos = posOf(city, p);
     const d = km(at, pos);
     if (d > maxKm) continue;
     const detour = next ? d + km(pos, next) - km(at, next) : d;
     const tier = p.tier ?? 2;
-    const score = detour * 2 + (tier > style ? (tier - style) * 8 : (style - tier) * 2.5) + (used.has(p.id) ? 10 : 0);
+    const score = detour * 2 + (tier > style ? (tier - style) * 8 : (style - tier) * 2.5) + (used.has(p.id) ? 20 : 0);
     if (score < bestScore) {
       bestScore = score;
       best = p;
@@ -682,10 +683,12 @@ function routeOrder(city: City, ordered: Place[], win: DayWindow, hotel: LatLng,
   };
 
   const addMeal = (meal: MealType, when: number, next?: LatLng): boolean => {
-    // Shahar ichida yaqinda topilmasa — biroz kengroq qidiriladi (tashqarida emas: u yerda mahalliy kafe)
-    const m =
-      nearestMeal(city, meal, at, style, usedMeals, mealKm, next) ??
-      (far ? null : nearestMeal(city, meal, at, style, usedMeals, mealKm * 2, next));
+    // Shahar ichida yaqinda topilmasa — biroz kengroq qidiriladi (tashqarida emas: u yerda mahalliy kafe).
+    // Avval hali borilmagan joy (biroz uzoqroq bo'lsa ham), keyin — takror
+    const find = (fresh: boolean) =>
+      nearestMeal(city, meal, at, style, usedMeals, mealKm, next, fresh) ??
+      (far ? null : nearestMeal(city, meal, at, style, usedMeals, mealKm * 2, next, fresh));
+    const m = find(true) ?? find(false);
     if (!m) {
       mealsSkipped = true;
       // Shahar tashqarisida restoran bazada yo'q — mahalliy kafe uchun vaqt qoldiriladi
